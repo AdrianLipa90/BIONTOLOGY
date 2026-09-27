@@ -257,3 +257,24 @@ v0.2 promotes only the executable representation layer.
 It does not promote strong relational universality, physical phase carriers, cross-domain isomorphism, biological identity, or arithmetic-to-biological equivalence.
 
 Those remain separate hypotheses requiring domain-specific evidence.
+
+
+## 13. Executable adapter boundary
+
+The phase foundation now includes src/biontology/adapters.py.
+
+The runtime contract is intentionally one-way:
+
+\[
+\boxed{
+\text{domain state}
+\longrightarrow
+\text{PhaseObservation}.
+}
+\]
+
+PhaseAdapter is a protocol. FunctionalPhaseAdapter is the minimal implementation for a fixed RelationalPhaseLaw plus a domain-specific integer displacement extractor.
+
+The adapter layer does not infer domain semantics, does not perform reverse translation, and does not promote representation to homomorphism or isomorphism.
+
+A future On-Primes bridge should therefore expose arithmetic periods, targets, and displacement data through this adapter surface rather than copying arithmetic proofs into the BIONTOLOGY foundation.
