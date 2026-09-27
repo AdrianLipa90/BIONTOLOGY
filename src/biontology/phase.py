@@ -75,6 +75,22 @@ class PhaseChannel:
 
 
 @dataclass(frozen=True, slots=True)
+class PhaseObservation:
+    """One exact observation of a displacement through a finite phase law."""
+
+    displacement: int
+    signature: tuple[ModularPhase, ...]
+    hits: tuple[bool, ...]
+    common_modulus: int
+
+    def __post_init__(self) -> None:
+        if self.common_modulus <= 0:
+            raise ValueError("common_modulus must be positive")
+        if len(self.signature) != len(self.hits):
+            raise ValueError("signature and hit vector must have equal length")
+
+
+@dataclass(frozen=True, slots=True)
 class RelationalPhaseLaw:
     """Finite exact phase signature for an integer-valued relational displacement."""
 
@@ -103,6 +119,23 @@ class RelationalPhaseLaw:
 
     def hit_vector(self, displacement: int) -> tuple[bool, ...]:
         return tuple(channel.is_hit(displacement) for channel in self.channels)
+
+    @property
+    def refinement_tower(self) -> "PhaseRefinementTower":
+        return PhaseRefinementTower(tuple(channel.modulus for channel in self.channels))
+
+    @property
+    def common_modulus(self) -> int:
+        return self.refinement_tower.final_modulus
+
+    def observe(self, displacement: int) -> PhaseObservation:
+        displacement = int(displacement)
+        return PhaseObservation(
+            displacement=displacement,
+            signature=self.encode(displacement),
+            hits=self.hit_vector(displacement),
+            common_modulus=self.common_modulus,
+        )
 
 
 @dataclass(frozen=True, slots=True)
