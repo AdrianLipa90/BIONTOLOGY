@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "biontology"
-version = "0.1.0"
-description = "Executable foundation for relational-system Biontology"
+version = "0.2.0"
+description = "Executable relational-system and modular-phase foundation for Biontology"
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
