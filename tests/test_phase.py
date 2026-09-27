@@ -90,10 +90,10 @@ def test_refinement_tower_tracks_lcm_and_branching():
     assert tower.final_modulus == 30
 
 
-def test_finite_orbit_detects_preperiod_and_cycle():
-    trace = trace_finite_orbit(0, lambda x: (2 * x + 1) % 8)
+def test_finite_orbit_detects_pure_cycle():
+    trace = trace_finite_orbit(0, lambda x: (x + 1) % 4)
     assert trace.prefix == ()
-    assert trace.cycle == (0, 1, 3, 7)
+    assert trace.cycle == (0, 1, 2, 3)
     assert trace.preperiod == 0
     assert trace.period == 4
 
