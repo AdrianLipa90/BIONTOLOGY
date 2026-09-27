@@ -53,6 +53,22 @@ def test_phase_channel_hit_vector_is_exact():
     assert law.hit_vector(9) == (True, False)
 
 
+
+
+def test_phase_observation_binds_signature_hits_and_common_clock():
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("a", 4, target=1),
+            PhaseChannel("b", 6, target=5),
+        )
+    )
+    observation = law.observe(5)
+    assert observation.displacement == 5
+    assert observation.signature == (ModularPhase(1, 4), ModularPhase(5, 6))
+    assert observation.hits == (True, True)
+    assert observation.common_modulus == 12
+    assert law.refinement_tower.moduli == (4, 12)
+
 def test_generalized_crt_merges_compatible_classes():
     merged = merge_congruences(Congruence(1, 4), Congruence(3, 6))
     assert merged == Congruence(9, 12)
