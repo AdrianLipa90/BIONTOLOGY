@@ -46,3 +46,12 @@ __all__ = [
     "merge_many_congruences",
     "trace_finite_orbit",
 ]
+
+
+from .adapters import FunctionalPhaseAdapter, PhaseAdapter, observe_domain_state
+
+__all__ += [
+    "FunctionalPhaseAdapter",
+    "PhaseAdapter",
+    "observe_domain_state",
+]
