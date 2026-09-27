@@ -1,0 +1,102 @@
+# Biontology Isomorphism Programme v0.1
+
+## 1. Goal
+
+The programme tests whether apparently different systems share the same relational transformation algebra after explicit domain translation.
+
+For systems `A` and `B`, a candidate map
+
+\[
+F:X_A\to X_B
+\]
+
+is tested against commuting diagrams rather than visual resemblance.
+
+For each admitted operator `O`:
+
+\[
+F(O_A(x))\stackrel{?}{=}O_B(F(x)).
+\]
+
+## 2. Evidence ladder
+
+A cross-domain correspondence is labelled:
+
+- `ANALOGY` — qualitative resemblance only;
+- `ENCODING` — states can be represented in a common format;
+- `HOMOMORPHISM_CANDIDATE` — some operations commute in tested cases;
+- `HOMOMORPHISM_VERIFIED` — declared operation set commutes on the tested domain;
+- `ISOMORPHISM_CANDIDATE` — bijection and inverse are proposed;
+- `ISOMORPHISM_VERIFIED` — bijection and both-direction preservation are demonstrated on the declared domain;
+- `CATEGORY_EQUIVALENCE_CANDIDATE/VERIFIED` — presentation-level differences are quotiented appropriately.
+
+No lower rung may be silently promoted to a higher rung.
+
+## 3. DNA first test family
+
+The first operator family uses structural genome transformations:
+
+\[
+D\leftrightarrow\text{duplication},\quad
+I\leftrightarrow\text{inversion},\quad
+T\leftrightarrow\text{translocation},\quad
+R\leftrightarrow\text{recombination}.
+\]
+
+The test is not `prime <-> nucleotide`. The target is preservation of structural relations and operator composition.
+
+For a biological state `x` and Biontology representation `F(x)`, test:
+
+\[
+F(Dx)=\widehat D F(x),
+\]
+
+and analogously for `I,T,R`, followed by all admissible words up to a bounded depth.
+
+## 4. Cross-domain families
+
+Candidate domains include:
+
+- DNA/chromosomal structure;
+- RNA and regulatory networks;
+- chemical reaction networks;
+- dynamical physical networks;
+- memory/state-transition systems;
+- distributed computational systems;
+- cryptographic evolutionary search;
+- cognitive/semantic relation graphs.
+
+Each domain requires its own declared state space, observation algebra, admissible operator set, and falsification criteria.
+
+## 5. Prime / twin / dyadic trajectory programme
+
+Current NOEMA/DNCrypt experiments motivate a separate state-controller hypothesis based on
+
+\[
+\{g_n,h_m,v_2(p+1)\}
+\]
+
+projected over nested shells
+
+\[
+\{6,30,210,2310\}.
+\]
+
+Previous tests rule out several simple reductions. The surviving research direction is not absolute phase magnitude but **state-dependent ordering of noncommutative transformations**.
+
+This is an experimental controller hypothesis, not part of the Biontology axioms.
+
+## 6. Minimal falsification suite
+
+For every claimed cross-domain isomorphism:
+
+1. freeze the source and target state definitions;
+2. freeze the observation algebra;
+3. freeze operator semantics;
+4. enumerate commuting-diagram tests;
+5. test inverse preservation when claiming isomorphism;
+6. test nontrivial negative controls;
+7. identify collisions / information loss;
+8. preserve provenance for every failed case;
+9. state the exact domain over which the result holds;
+10. prohibit extrapolation beyond that domain without a new test.

@@ -1,1 +1,19 @@
 # BIONTOLOGY
+
+Biontology is a formal research programme for systems whose identity is constituted by persistent, transformable relations.
+
+Version 0.1 starts from a relational null boundary and builds upward:
+
+`zero -> relation -> organization -> memory -> dynamics -> reproduction/transform -> selection/stability`
+
+The core distinction is between **representation** and **claim**. Any finite relational system can be encoded as a labelled graph; the research problem is whether its dynamics preserve a deeper operator algebra under homomorphism, isomorphism, or categorical equivalence.
+
+See:
+
+- `docs/FOUNDATIONS_V0_1.md` — definitions and axioms;
+- `docs/ISOMORPHISM_PROGRAM_V0_1.md` — cross-domain equivalence programme;
+- `docs/NO_GO_LEDGER_V0_1.md` — falsified implementation classes and boundaries;
+- `CLAIMS.md` — claim status ledger;
+- `src/biontology/core.py` — executable reference core.
+
+Status: **FOUNDATION CANDIDATE / NOT YET CANONICAL**.
