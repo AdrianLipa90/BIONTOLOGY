@@ -2930,6 +2930,7 @@ def test_residual_phase_distance_is_reference_independent_and_recovers_behavior_
         Fraction(6),
     )
     assert first.lag_distance_period == 2
+    assert first.lag_distance_harmonic_support.lifted_clock_indices == (0, 3)
 
 
 def test_residual_phase_distance_identity_control_collapses_to_one_class():
@@ -2963,6 +2964,7 @@ def test_residual_phase_distance_identity_control_collapses_to_one_class():
     assert profile.class_count == 1
     assert profile.behavioral_period == 1
     assert profile.lag_distance_period == 1
+    assert profile.lag_distance_harmonic_support.zero_field
     assert profile.tick_classes == (0,) * law.common_modulus
     assert all(
         value == 0
@@ -2995,6 +2997,7 @@ def test_residual_phase_distance_matches_kernel_autocorrelation_identity():
         Fraction(2),
     )
     assert distance.lag_distance_period == 3
+    assert distance.lag_distance_harmonic_support.lifted_clock_indices == (0, 1, 2)
     assert distance.lag_mean_squared_distance == tuple(
         2 * (
             kernel.lag_autocorrelation[0]
@@ -3058,6 +3061,8 @@ def test_centered_residual_geometry_is_reference_free_and_rank_one_on_two_classe
     assert first.exact_affine_rank == 1
     assert first.squared_radii == (Fraction(3, 2),) * 6
     assert first.mean_squared_radius == Fraction(3, 2)
+    assert first.centered_harmonic_support.lifted_clock_indices == (3,)
+    assert first.centered_harmonic_support.minimal_period == 2
 
     expected = tuple(
         tuple(
@@ -3098,6 +3103,8 @@ def test_centered_residual_geometry_reconstructs_squared_distances_exactly():
         Fraction(1),
     )
     assert geometry.mean_squared_radius == Fraction(2, 3)
+    assert geometry.centered_harmonic_support.lifted_clock_indices == (1, 2)
+    assert geometry.centered_harmonic_support.minimal_period == 3
 
     reconstructed = tuple(
         tuple(
@@ -3129,8 +3136,67 @@ def test_centered_residual_geometry_collapses_constant_behavior_to_rank_zero():
     assert geometry.exact_affine_rank == 0
     assert geometry.squared_radii == (Fraction(0),) * 4
     assert geometry.mean_squared_radius == 0
+    assert geometry.centered_harmonic_support.zero_field
+    assert geometry.centered_harmonic_support.minimal_period == 1
     assert all(
         value == 0
         for row in geometry.centered_gram
         for value in row
     )
+
+
+def test_reference_free_dynamic_support_removes_only_residual_dc_mode():
+    alphabet = (-1, 0, 1)
+
+    for clock in range(1, 7):
+        for values in product(alphabet, repeat=clock):
+            field = tuple(
+                ((value,),)
+                for value in values
+            )
+            residual_support = exact_matrix_harmonic_support(
+                field,
+            )
+            residual = CouplingResidualPhaseProfile(
+                clock_modulus=clock,
+                state_count=1,
+                phase_blocks=field,
+                minimal_period=residual_support.minimal_period,
+            )
+            distance = residual_phase_distance_profile(
+                residual,
+            )
+            centered = residual_centered_geometry_profile(
+                residual,
+            )
+
+            expected_centered = tuple(
+                harmonic
+                for harmonic in residual_support.lifted_clock_indices
+                if harmonic != 0
+            )
+            assert (
+                centered.centered_harmonic_support.lifted_clock_indices
+                == expected_centered
+            )
+
+            expected_distance = (
+                ()
+                if residual_support.minimal_period == 1
+                else tuple(
+                    sorted(
+                        {
+                            0,
+                            *expected_centered,
+                        }
+                    )
+                )
+            )
+            assert (
+                distance.lag_distance_harmonic_support.lifted_clock_indices
+                == expected_distance
+            )
+            assert (
+                distance.lag_distance_period
+                == residual_support.minimal_period
+            )
