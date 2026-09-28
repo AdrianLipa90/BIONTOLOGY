@@ -86,3 +86,49 @@ It does not establish:
 - a biological braid mechanism.
 
 Those require separate domain-specific proof.
+
+
+## 7. Invariant-domain closure gate
+
+The representation validator now checks more than relations and inverses.
+
+For a declared finite domain
+
+\[
+X=\{x_1,\ldots,x_N\},
+\]
+
+every generator \(g_i\) and supplied inverse \(g_i^{-1}\) must preserve the domain at the structural-signature level:
+
+\[
+\boxed{
+g_i(X)\subseteq X,
+\qquad
+g_i^{-1}(X)\subseteq X.
+}
+\]
+
+A failure is recorded as a triple containing state index, generator index and direction.
+
+This closes a previous terminology gap: relation identities sampled on a finite state set are not sufficient to claim a representation **on** that set if generator action leaves it.
+
+## 8. Exhaustive reference invariant domain
+
+For four distinct chromosome segments, the reference invariant domain is the complete set of
+
+\[
+4!=24
+\]
+
+segment permutations.
+
+Adjacent swaps \(\sigma_1,\sigma_2,\sigma_3\):
+
+- preserve this 24-state domain;
+- satisfy adjacent Artin relations on all 24 states;
+- satisfy distant commutation on all 24 states;
+- are self-inverse on all 24 states.
+
+Therefore the finite-domain braid representation gate passes exhaustively on this declared invariant domain.
+
+The earlier smaller state samples remain useful relation tests but are no longer sufficient for representation-on-domain terminology.
