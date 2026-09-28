@@ -7,8 +7,10 @@ from biontology.control import (
 )
 from biontology.core import Operator, RelationalState
 from biontology.cymatics import (
+    PhaseOperatorPeriodHierarchy,
     build_fractal_orbital_cymatic_operator,
     build_parity_coupled_fourier_block,
+    build_phase_operator_period_hierarchy,
     combined_periodic_fourier_cosets,
     commutator_residual,
     coupling_energy_phase_profile,
@@ -1144,3 +1146,84 @@ def test_periodic_fourier_cosets_and_refinement_compatibility_are_general():
         60,
         30,
     )
+
+
+def test_phase_operator_period_hierarchy_closes_exactly_on_arpl30_controls():
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+
+    identity_a = Operator("A", lambda current: current)
+    identity_b = Operator("B", lambda current: current)
+    identity_c = Operator("C", lambda current: current)
+    identity_controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(identity_a, 0),
+            PhaseOrderBinding(identity_b, 1),
+            PhaseOrderBinding(identity_c, 2),
+        ),
+    )
+    identity_hierarchy = build_phase_operator_period_hierarchy(
+        identity_controller,
+        (state(0),),
+    )
+
+    assert identity_hierarchy == PhaseOperatorPeriodHierarchy(
+        phase_period=30,
+        word_period=30,
+        behavior_period=1,
+        coupling_period=1,
+    )
+    assert identity_hierarchy.spectral_phase_block_size_bound == 1
+
+    identity = Operator("I", lambda current: current)
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    coupled_controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+            PhaseOrderBinding(identity, 2),
+        ),
+    )
+    coupled_hierarchy = build_phase_operator_period_hierarchy(
+        coupled_controller,
+        (state(0), state(1), state(2)),
+    )
+
+    assert coupled_hierarchy == PhaseOperatorPeriodHierarchy(
+        phase_period=30,
+        word_period=30,
+        behavior_period=2,
+        coupling_period=2,
+    )
+    assert coupled_hierarchy.spectral_phase_block_size_bound == 2
+
+
+def test_phase_operator_period_hierarchy_fails_closed_on_nondividing_periods():
+    invalid = (
+        (30, 4, 2, 1),
+        (30, 30, 4, 2),
+        (30, 30, 2, 3),
+    )
+
+    for phase_period, word_period, behavior_period, coupling_period in invalid:
+        try:
+            PhaseOperatorPeriodHierarchy(
+                phase_period=phase_period,
+                word_period=word_period,
+                behavior_period=behavior_period,
+                coupling_period=coupling_period,
+            )
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "non-dividing period hierarchy must fail closed"
+            )
