@@ -189,3 +189,41 @@ def test_behavior_quotient_requires_validation_domain():
         assert "at least one validation state" in str(exc)
     else:
         raise AssertionError("empty behavior-validation domain must fail closed")
+
+
+def test_phase_word_graph_is_covariant_under_common_time_origin_shift():
+    controller = arpl_fixture_controller()
+    shifted = MatchedPhaseWordController(
+        controller.law.retarget_time_origin(1),
+        controller.bindings,
+    )
+
+    original_graph = build_phase_word_graph(controller)
+    shifted_graph = build_phase_word_graph(shifted)
+
+    assert original_graph.time_shift_offset_to(shifted_graph) == 1
+    assert original_graph.common_modulus == shifted_graph.common_modulus
+    assert original_graph.minimal_period == shifted_graph.minimal_period
+    assert original_graph.distinct_word_count == shifted_graph.distinct_word_count
+    assert original_graph.node_collision_probability == shifted_graph.node_collision_probability
+    assert original_graph.effective_word_count == shifted_graph.effective_word_count
+
+    original_nodes = {
+        (node.permutation, node.count, node.mass)
+        for node in original_graph.nodes
+    }
+    shifted_nodes = {
+        (node.permutation, node.count, node.mass)
+        for node in shifted_graph.nodes
+    }
+    assert original_nodes == shifted_nodes
+
+    original_edges = {
+        (edge.source, edge.target, edge.count, edge.mass)
+        for edge in original_graph.edges
+    }
+    shifted_edges = {
+        (edge.source, edge.target, edge.count, edge.mass)
+        for edge in shifted_graph.edges
+    }
+    assert original_edges == shifted_edges
