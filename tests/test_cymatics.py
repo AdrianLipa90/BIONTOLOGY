@@ -57,6 +57,7 @@ from biontology.cymatics import (
     refinement_pullback_matrix,
     refinement_strain_tensor,
     residual_relational_gram_profile,
+    residual_phase_distance_profile,
     residual_phase_kernel_profile,
     three_state_permutation_irrep_projectors,
     transport_laplacian,
@@ -2856,3 +2857,147 @@ def test_residual_phase_kernel_wiener_khinchin_support_exhaustive_small_scalar_f
                 kernel.lag_harmonic_support.lifted_clock_indices
                 == exact_support.lifted_clock_indices
             )
+
+
+def test_residual_phase_distance_is_reference_independent_and_recovers_behavior_classes():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    states = (state(0), state(1), state(2))
+
+    default_report = phase_operator_coupling_report(
+        controller,
+        states,
+    )
+    empty_reference_report = phase_operator_coupling_report(
+        controller,
+        states,
+        reference_word=(),
+    )
+    reversed_reference_report = phase_operator_coupling_report(
+        controller,
+        states,
+        reference_word=(right, left),
+    )
+
+    profiles = tuple(
+        residual_phase_distance_profile(
+            coupling_residual_phase_profile(report)
+        )
+        for report in (
+            default_report,
+            empty_reference_report,
+            reversed_reference_report,
+        )
+    )
+
+    first = profiles[0]
+    assert all(
+        profile.squared_distances == first.squared_distances
+        for profile in profiles[1:]
+    )
+    assert all(
+        profile.tick_classes == first.tick_classes
+        for profile in profiles[1:]
+    )
+    assert all(
+        profile.behavioral_period == first.behavioral_period
+        for profile in profiles[1:]
+    )
+
+    assert first.class_count == 2
+    assert first.tick_classes == (0, 1, 0, 1, 0, 1)
+    assert first.behavioral_period == 2
+    assert first.lag_mean_squared_distance == (
+        Fraction(0),
+        Fraction(6),
+        Fraction(0),
+        Fraction(6),
+        Fraction(0),
+        Fraction(6),
+    )
+    assert first.lag_distance_period == 2
+
+
+def test_residual_phase_distance_identity_control_collapses_to_one_class():
+    identity_a = Operator("A", lambda current: current)
+    identity_b = Operator("B", lambda current: current)
+    identity_c = Operator("C", lambda current: current)
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(identity_a, 0),
+            PhaseOrderBinding(identity_b, 1),
+            PhaseOrderBinding(identity_c, 2),
+        ),
+    )
+
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0),),
+    )
+    profile = residual_phase_distance_profile(
+        coupling_residual_phase_profile(report)
+    )
+
+    assert profile.class_count == 1
+    assert profile.behavioral_period == 1
+    assert profile.lag_distance_period == 1
+    assert profile.tick_classes == (0,) * law.common_modulus
+    assert all(
+        value == 0
+        for row in profile.squared_distances
+        for value in row
+    )
+
+
+def test_residual_phase_distance_matches_kernel_autocorrelation_identity():
+    residual = CouplingResidualPhaseProfile(
+        clock_modulus=3,
+        state_count=1,
+        phase_blocks=(
+            ((0,),),
+            ((1,),),
+            ((2,),),
+        ),
+        minimal_period=3,
+    )
+
+    distance = residual_phase_distance_profile(residual)
+    kernel = residual_phase_kernel_profile(residual)
+
+    assert distance.behavioral_period == 3
+    assert distance.class_count == 3
+    assert distance.tick_classes == (0, 1, 2)
+    assert distance.lag_mean_squared_distance == (
+        Fraction(0),
+        Fraction(2),
+        Fraction(2),
+    )
+    assert distance.lag_distance_period == 3
+    assert distance.lag_mean_squared_distance == tuple(
+        2 * (
+            kernel.lag_autocorrelation[0]
+            - kernel.lag_autocorrelation[lag]
+        )
+        for lag in range(3)
+    )
