@@ -312,3 +312,11 @@ The phrase validated braid representation on a declared finite domain is reserve
 ### Covariance boundary
 
 Time-origin covariance does not say that two phase laws are pointwise identical. It says their full-clock trajectories are related by a cyclic reindexing. Domain observables that depend on an external absolute-time label may break this equivalence and must be tested separately.
+
+## Multi-h phase-word grammar v0.2
+
+**T34 — Finite corpus word-graph signatures.** Under neutral one-to-one operator bindings, the declared five-case ARPL corpus has exact phase-word graph signatures: h=6 and h=12 each have common clock/minimal period 90, 34 distinct words, collision probability 1/27 and effective word count 27; h=18 has 180, 180, 55, 427/16200 and 16200/427; h=30 has 180, 180, 52, 139/5400 and 5400/139; h=42 has 180, 180, 26, 773/16200 and 16200/773. VALIDATED ON THE DECLARED CORPUS.
+
+**T35 — Dyadic conjugacy versus grammar change.** In the declared corpus, h=6 and h=12 are exactly one-tick time-shift conjugate. The h=18, h=30 and h=42 graphs are not time-shift conjugate to the h=6/12 graph. VALIDATED ON THE DECLARED CORPUS.
+
+**Boundary.** These signatures classify the finite phase-selected ordering process for the declared channels and neutral bindings. They do not establish a universal taxonomy of arithmetic, biological or physical systems.
