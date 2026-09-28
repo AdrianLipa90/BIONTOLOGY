@@ -152,10 +152,15 @@ class InverseRelationResult:
 class BraidRepresentationReport:
     relation_report: BraidValidationReport
     inverse_failures: tuple[tuple[int, int], ...]
+    closure_failures: tuple[tuple[int, int, str], ...] = ()
 
     @property
     def passed(self) -> bool:
-        return self.relation_report.passed and not self.inverse_failures
+        return (
+            self.relation_report.passed
+            and not self.inverse_failures
+            and not self.closure_failures
+        )
 
 
 def check_inverse_pair(
@@ -197,6 +202,11 @@ def validate_braid_representation(
 
     relation_report = validate_braid_relations(states, generators)
     inverse_failures: list[tuple[int, int]] = []
+    closure_failures: list[tuple[int, int, str]] = []
+    domain_signatures = {
+        structural_signature(state)
+        for state in states
+    }
 
     for state_index, state in enumerate(states):
         for generator_index, (generator, inverse) in enumerate(
@@ -209,9 +219,15 @@ def validate_braid_representation(
             ).passed:
                 inverse_failures.append((state_index, generator_index))
 
+            if structural_signature(generator(state)) not in domain_signatures:
+                closure_failures.append((state_index, generator_index, "generator"))
+            if structural_signature(inverse(state)) not in domain_signatures:
+                closure_failures.append((state_index, generator_index, "inverse"))
+
     return BraidRepresentationReport(
         relation_report=relation_report,
         inverse_failures=tuple(inverse_failures),
+        closure_failures=tuple(closure_failures),
     )
 
 
