@@ -76,3 +76,11 @@ __all__ += [
     "compare_matched_orders",
     "same_operator_multiset",
 ]
+
+
+from .integrations.arpl import ARPLChannelRecord, ARPLPhaseBridge
+
+__all__ += [
+    "ARPLChannelRecord",
+    "ARPLPhaseBridge",
+]
