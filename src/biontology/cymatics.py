@@ -80,6 +80,31 @@ def matrix_subtract(
     )
 
 
+
+def matrix_add(
+    left: Sequence[Sequence[Scalar]],
+    right: Sequence[Sequence[Scalar]],
+) -> Matrix:
+    if len(left) != len(right) or any(
+        len(a) != len(b) for a, b in zip(left, right)
+    ):
+        raise ValueError("matrix shapes must match")
+    return tuple(
+        tuple(a + b for a, b in zip(lrow, rrow))
+        for lrow, rrow in zip(left, right)
+    )
+
+
+def matrix_scale(
+    coefficient: Scalar,
+    matrix: Sequence[Sequence[Scalar]],
+) -> Matrix:
+    return tuple(
+        tuple(coefficient * value for value in row)
+        for row in matrix
+    )
+
+
 def kronecker_product(
     left: Sequence[Sequence[Scalar]],
     right: Sequence[Sequence[Scalar]],
@@ -308,6 +333,75 @@ def _check_refinement(
             "fine modulus must be an integer refinement of coarse modulus"
         )
     return fine_modulus // coarse_modulus
+
+
+
+def refinement_pullback_matrix(
+    coarse_modulus: int,
+    fine_modulus: int,
+) -> Matrix:
+    _check_refinement(coarse_modulus, fine_modulus)
+    return tuple(
+        tuple(
+            1 if coarse == fine % coarse_modulus else 0
+            for coarse in range(coarse_modulus)
+        )
+        for fine in range(fine_modulus)
+    )
+
+
+def refinement_projection_matrix(
+    coarse_modulus: int,
+    fine_modulus: int,
+) -> Matrix:
+    branching = _check_refinement(
+        coarse_modulus,
+        fine_modulus,
+    )
+    weight = Fraction(1, branching)
+    return tuple(
+        tuple(
+            weight if fine % coarse_modulus == coarse else 0
+            for fine in range(fine_modulus)
+        )
+        for coarse in range(coarse_modulus)
+    )
+
+
+def refinement_detail_matrix(
+    coarse_modulus: int,
+    fine_modulus: int,
+) -> Matrix:
+    pullback = refinement_pullback_matrix(
+        coarse_modulus,
+        fine_modulus,
+    )
+    projection = refinement_projection_matrix(
+        coarse_modulus,
+        fine_modulus,
+    )
+    projector = matrix_multiply(
+        pullback,
+        projection,
+    )
+    return matrix_subtract(
+        identity_matrix(fine_modulus),
+        projector,
+    )
+
+
+def refinement_laplacian(
+    coarse_modulus: int,
+    fine_modulus: int,
+) -> Matrix:
+    detail = refinement_detail_matrix(
+        coarse_modulus,
+        fine_modulus,
+    )
+    return matrix_multiply(
+        transpose(detail),
+        detail,
+    )
 
 
 def refinement_pullback(
@@ -594,4 +688,145 @@ def refinement_strain_tensor(
     return matrix_subtract(
         fine_directional,
         coarse_directional,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class FractalOrbitalCymaticOperator:
+    matrix: Matrix
+    orbital_component: Matrix
+    phase_component: Matrix
+    scale_component: Matrix
+    coupling_component: Matrix
+    alpha: float
+    beta: float
+    gamma: float
+    eta: float
+    coarse_modulus: int | None
+    fine_modulus: int
+
+
+def build_fractal_orbital_cymatic_operator(
+    controller: MatchedPhaseWordController,
+    states: Sequence[RelationalState],
+    *,
+    reference_word: Sequence[Operator] | None = None,
+    coarse_modulus: int | None = None,
+    alpha: float = 1.0,
+    beta: float = 1.0,
+    gamma: float = 0.0,
+    eta: float = 1.0,
+) -> FractalOrbitalCymaticOperator:
+    coefficients = tuple(
+        float(value)
+        for value in (alpha, beta, gamma, eta)
+    )
+    if any(
+        (not isfinite(value)) or value < 0.0
+        for value in coefficients
+    ):
+        raise ValueError(
+            "cymatic operator coefficients must be finite "
+            "and non-negative"
+        )
+
+    frozen = tuple(states)
+    _state_index(frozen)
+    fine_modulus = controller.law.common_modulus
+    state_count = len(frozen)
+
+    orbit_transition = fixed_word_transition_matrix(
+        frozen,
+        controller.frozen_word
+        if reference_word is None
+        else tuple(reference_word),
+    )
+    orbit_laplacian = transport_laplacian(
+        orbit_transition
+    )
+    phase_laplacian = transport_laplacian(
+        phase_shift_matrix(fine_modulus)
+    )
+
+    orbital_component = kronecker_product(
+        orbit_laplacian,
+        identity_matrix(fine_modulus),
+    )
+    phase_component = kronecker_product(
+        identity_matrix(state_count),
+        phase_laplacian,
+    )
+
+    if coarse_modulus is None:
+        if gamma != 0.0:
+            raise ValueError(
+                "non-zero gamma requires an explicit "
+                "coarse_modulus"
+            )
+        scale_component = tuple(
+            tuple(
+                0
+                for _ in range(
+                    state_count * fine_modulus
+                )
+            )
+            for _ in range(
+                state_count * fine_modulus
+            )
+        )
+    else:
+        local_scale = refinement_laplacian(
+            coarse_modulus,
+            fine_modulus,
+        )
+        scale_component = kronecker_product(
+            identity_matrix(state_count),
+            local_scale,
+        )
+
+    coupling = phase_operator_coupling_report(
+        controller,
+        frozen,
+        reference_word=reference_word,
+    )
+    coupling_component = matrix_multiply(
+        transpose(coupling.residual),
+        coupling.residual,
+    )
+
+    matrix = matrix_add(
+        matrix_add(
+            matrix_scale(
+                alpha,
+                orbital_component,
+            ),
+            matrix_scale(
+                beta,
+                phase_component,
+            ),
+        ),
+        matrix_add(
+            matrix_scale(
+                gamma,
+                scale_component,
+            ),
+            matrix_scale(
+                eta,
+                coupling_component,
+            ),
+        ),
+    )
+
+    return FractalOrbitalCymaticOperator(
+        matrix=matrix,
+        orbital_component=orbital_component,
+        phase_component=phase_component,
+        scale_component=scale_component,
+        coupling_component=coupling_component,
+        alpha=alpha,
+        beta=beta,
+        gamma=gamma,
+        eta=eta,
+        coarse_modulus=coarse_modulus,
+        fine_modulus=fine_modulus,
     )
