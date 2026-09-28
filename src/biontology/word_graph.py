@@ -50,6 +50,22 @@ class PhaseWordGraph:
         """Minimal word period divided by the full common phase modulus."""
         return Fraction(self.minimal_period, self.common_modulus)
 
+    @property
+    def word_support_ratio(self) -> Fraction:
+        """Distinct selected words per common-clock phase state."""
+        return Fraction(self.distinct_word_count, self.common_modulus)
+
+    @property
+    def node_collision_probability(self) -> Fraction:
+        """Probability that two uniform phase ticks select the same word."""
+        return sum((node.mass * node.mass for node in self.nodes), Fraction(0, 1))
+
+    @property
+    def effective_word_count(self) -> Fraction:
+        """Inverse collision probability (Renyi-2 effective support size)."""
+        collision = self.node_collision_probability
+        return Fraction(1, 1) / collision
+
 
 def _minimal_period(sequence: tuple[Permutation, ...]) -> int:
     n = len(sequence)
@@ -150,6 +166,21 @@ class BehaviorQuotientGraph:
     @property
     def behavioral_compression_ratio(self) -> Fraction:
         return Fraction(self.class_count, self.word_graph.distinct_word_count)
+
+    @property
+    def class_collision_probability(self) -> Fraction:
+        """Probability that two uniform phase ticks are behaviorally equivalent."""
+        return sum((cls.mass * cls.mass for cls in self.classes), Fraction(0, 1))
+
+    @property
+    def effective_behavior_count(self) -> Fraction:
+        collision = self.class_collision_probability
+        return Fraction(1, 1) / collision
+
+    @property
+    def path_memory_witness(self) -> bool:
+        """Whether the supplied validation domain distinguishes at least two behaviors."""
+        return self.class_count > 1
 
 
 def quotient_phase_word_graph_by_behavior(
