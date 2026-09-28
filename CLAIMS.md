@@ -325,3 +325,24 @@ for every declared source state and shared operator name.
 ### Morphism terminology firewall
 
 This gate validates operator dynamics only on the declared finite domains and canonical state keys. It does not by itself prove preservation of every domain relation, a global unrestricted isomorphism, category equivalence, physical identity, or biological identity.
+
+
+## Finite relational-system morphism gate v0.2
+
+**D18 — Finite relational-system morphism.** A candidate finite relational-system map consists of a forward state map, a declared node map, matched named operator families and finite source/target RelationalState domains.
+
+**T54 — Forward relation-preservation gate.** A relational homomorphism PASS requires every declared source node to be mapped into the target node universe and every declared source relation to appear after applying the node map inside the forward-mapped target state. EXECUTABLE / FAIL-CLOSED.
+
+**T55 — Relational embedding gate.** A finite relational embedding requires the combined operator+relation homomorphism PASS, injectivity of the forward state map and injectivity of the declared node map. The target may contain additional nodes/relations, so surjectivity is not required for the embedding rung. EXECUTABLE.
+
+**T56 — Reverse relation-preservation gate.** Finite relational-system isomorphism additionally requires a declared inverse node map and inverse state map that preserve target relations back into the source domain and satisfy two-sided node round trips. EXECUTABLE / CONSERVATIVE PROMOTION.
+
+**T57 — Operator isomorphism does not imply relational isomorphism.** A deliberately constructed reference case has a bijective operator-isomorphism PASS while relation labels are incompatible under the declared node map. The combined relational-system gate correctly returns FAIL. VERIFIED NEGATIVE CONTROL.
+
+**T58 — Forward embedding does not imply relational isomorphism.** A reference target with an extra isolated node admits an injective relation-preserving operator embedding from the source but fails node-map surjectivity and is therefore not promoted to isomorphism. VERIFIED NEGATIVE CONTROL.
+
+**T59 — Extra target relations are detected only by the reverse gate.** A reference map preserves every source relation and passes the operator isomorphism gate, but target states contain extra relations not preserved by the inverse node map. Forward homomorphism passes while relational isomorphism fails. VERIFIED NEGATIVE CONTROL.
+
+### Relational isomorphism firewall
+
+A finite relational-system PASS applies only to the declared finite state domains, node maps, relation labels/orientations and operator families. It does not establish an unrestricted global isomorphism or category equivalence.
