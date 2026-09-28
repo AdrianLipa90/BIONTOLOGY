@@ -1,0 +1,145 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from fractions import Fraction
+from typing import Sequence
+
+from .core import Operator, RelationalState, apply_word
+from .phase import PhaseObservation, RelationalPhaseLaw
+
+
+@dataclass(frozen=True, slots=True)
+class PhaseOrderBinding:
+    """Bind one frozen operator occurrence to one phase channel."""
+
+    operator: Operator
+    channel_index: int
+
+    def __post_init__(self) -> None:
+        if self.channel_index < 0:
+            raise ValueError("channel_index must be non-negative")
+
+
+@dataclass(frozen=True, slots=True)
+class PhaseRank:
+    """Exact ranking record for one operator occurrence."""
+
+    operator_name: str
+    channel_index: int
+    circular_distance: Fraction
+    original_index: int
+
+
+@dataclass(frozen=True, slots=True)
+class PhaseControlledResult:
+    """Result of applying one phase-ordered matched operator multiset."""
+
+    observation: PhaseObservation
+    ordered_operator_names: tuple[str, ...]
+    ranks: tuple[PhaseRank, ...]
+    state: RelationalState
+
+
+@dataclass(frozen=True, slots=True)
+class MatchedPhaseWordController:
+    """Order a frozen operator multiset by exact phase-to-target alignment.
+
+    The controller is deliberately conservative: it may only permute the supplied
+    operator occurrences. It cannot add, remove, duplicate, or reparameterize
+    operators. This makes phase ordering separable from operator-selection effects.
+    """
+
+    law: RelationalPhaseLaw
+    bindings: tuple[PhaseOrderBinding, ...]
+
+    def __post_init__(self) -> None:
+        channel_count = len(self.law.channels)
+        for binding in self.bindings:
+            if binding.channel_index >= channel_count:
+                raise ValueError("binding channel_index is outside the phase law")
+
+    @staticmethod
+    def _circular_distance(left: Fraction, right: Fraction) -> Fraction:
+        """Shortest exact distance on Q/Z, measured in turns in [0, 1/2]."""
+        delta = abs(left - right)
+        return min(delta, Fraction(1, 1) - delta)
+
+    def rank(self, observation: PhaseObservation) -> tuple[PhaseRank, ...]:
+        if len(observation.signature) != len(self.law.channels):
+            raise ValueError("observation signature does not match controller phase law")
+
+        ranked: list[PhaseRank] = []
+        for index, binding in enumerate(self.bindings):
+            channel = self.law.channels[binding.channel_index]
+            observed = observation.signature[binding.channel_index].fraction
+            target = channel.target_phase.fraction
+            ranked.append(
+                PhaseRank(
+                    operator_name=binding.operator.name,
+                    channel_index=binding.channel_index,
+                    circular_distance=self._circular_distance(observed, target),
+                    original_index=index,
+                )
+            )
+        return tuple(ranked)
+
+    def ordered_bindings(
+        self,
+        observation: PhaseObservation,
+    ) -> tuple[PhaseOrderBinding, ...]:
+        ranks = self.rank(observation)
+        order = sorted(
+            range(len(self.bindings)),
+            key=lambda i: (
+                ranks[i].circular_distance,
+                ranks[i].channel_index,
+                ranks[i].original_index,
+            ),
+        )
+        return tuple(self.bindings[i] for i in order)
+
+    def ordered_word(self, observation: PhaseObservation) -> tuple[Operator, ...]:
+        return tuple(binding.operator for binding in self.ordered_bindings(observation))
+
+    def apply(
+        self,
+        state: RelationalState,
+        observation: PhaseObservation,
+    ) -> PhaseControlledResult:
+        ranks = self.rank(observation)
+        ordered = self.ordered_bindings(observation)
+        word = tuple(binding.operator for binding in ordered)
+        out = apply_word(state, word)
+
+        rank_by_original = {rank.original_index: rank for rank in ranks}
+        ordered_ranks = tuple(
+            rank_by_original[self.bindings.index(binding)]
+            for binding in ordered
+        )
+
+        return PhaseControlledResult(
+            observation=observation,
+            ordered_operator_names=tuple(operator.name for operator in word),
+            ranks=ordered_ranks,
+            state=out,
+        )
+
+
+def same_operator_multiset(
+    before: Sequence[Operator],
+    after: Sequence[Operator],
+) -> bool:
+    """Identity-preserving multiset comparison for executable operator objects."""
+
+    if len(before) != len(after):
+        return False
+
+    remaining = list(after)
+    for operator in before:
+        for index, candidate in enumerate(remaining):
+            if candidate is operator:
+                remaining.pop(index)
+                break
+        else:
+            return False
+    return not remaining
