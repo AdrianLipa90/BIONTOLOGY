@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from .control import MatchedPhaseWordController
+from .core import RelationalState, apply_word, structural_signature
 
 
 Permutation = tuple[int, ...]
@@ -112,5 +113,119 @@ def build_phase_word_graph(
         minimal_period=_minimal_period(permutations),
         permutations=permutations,
         nodes=nodes,
+        edges=edges,
+    )
+
+
+
+@dataclass(frozen=True, slots=True)
+class BehaviorClass:
+    class_id: int
+    permutations: tuple[Permutation, ...]
+    count: int
+    mass: Fraction
+
+
+@dataclass(frozen=True, slots=True)
+class BehaviorEdge:
+    source_class: int
+    target_class: int
+    count: int
+    mass: Fraction
+
+
+@dataclass(frozen=True, slots=True)
+class BehaviorQuotientGraph:
+    """Finite-domain quotient of a phase word graph by structural behavior."""
+
+    word_graph: PhaseWordGraph
+    validation_state_count: int
+    classes: tuple[BehaviorClass, ...]
+    edges: tuple[BehaviorEdge, ...]
+
+    @property
+    def class_count(self) -> int:
+        return len(self.classes)
+
+    @property
+    def behavioral_compression_ratio(self) -> Fraction:
+        return Fraction(self.class_count, self.word_graph.distinct_word_count)
+
+
+def quotient_phase_word_graph_by_behavior(
+    controller: MatchedPhaseWordController,
+    validation_states: tuple[RelationalState, ...],
+) -> BehaviorQuotientGraph:
+    """Identify phase-selected words that act identically on all supplied states."""
+
+    if not validation_states:
+        raise ValueError("at least one validation state is required")
+
+    graph = build_phase_word_graph(controller)
+    signature_to_class: dict[object, int] = {}
+    class_members: dict[int, list[Permutation]] = {}
+    permutation_to_class: dict[Permutation, int] = {}
+
+    for node in graph.nodes:
+        word = tuple(controller.bindings[i].operator for i in node.permutation)
+        behavior_signature = tuple(
+            structural_signature(apply_word(state, word))
+            for state in validation_states
+        )
+        class_id = signature_to_class.get(behavior_signature)
+        if class_id is None:
+            class_id = len(signature_to_class)
+            signature_to_class[behavior_signature] = class_id
+            class_members[class_id] = []
+        class_members[class_id].append(node.permutation)
+        permutation_to_class[node.permutation] = class_id
+
+    node_count_by_permutation = {
+        node.permutation: node.count
+        for node in graph.nodes
+    }
+
+    classes = tuple(
+        BehaviorClass(
+            class_id=class_id,
+            permutations=tuple(class_members[class_id]),
+            count=sum(
+                node_count_by_permutation[permutation]
+                for permutation in class_members[class_id]
+            ),
+            mass=Fraction(
+                sum(
+                    node_count_by_permutation[permutation]
+                    for permutation in class_members[class_id]
+                ),
+                graph.common_modulus,
+            ),
+        )
+        for class_id in sorted(class_members)
+    )
+
+    edge_counts: Counter[tuple[int, int]] = Counter()
+    for edge in graph.edges:
+        edge_counts[
+            (
+                permutation_to_class[edge.source],
+                permutation_to_class[edge.target],
+            )
+        ] += edge.count
+
+    edges = tuple(
+        BehaviorEdge(
+            source_class=source,
+            target_class=target,
+            count=count,
+            mass=Fraction(count, graph.common_modulus),
+        )
+        for (source, target), count in sorted(edge_counts.items())
+    )
+
+    return BehaviorQuotientGraph(
+        word_graph=graph,
+        validation_state_count=len(validation_states),
+        classes=classes,
         edges=edges,
     )
