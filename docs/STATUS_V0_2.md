@@ -398,3 +398,38 @@ Terminology boundary:
 ]
 
 No physical cymatics, Berry-curvature, physical braiding, biological mechanism, or new-law claim follows from this implementation.
+
+
+### ARPL-30 spectral/refinement extension
+
+The finite cymatics layer now includes an exact ARPL-30 spectral/refinement validation on the canonical (2	o6	o30) clock.
+
+New exact results:
+
+- cyclic phase Laplacian intertwines canonical pullback at (2	o6) and (6	o30);
+- the nonconstant parity eigenmode lifts through (2	o6	o30) with eigenvalue (4) unchanged and zero refinement-detail penalty;
+- identity-action ARPL control gives exactly (K=0);
+- a declared synthetic noncommuting three-state carrier on the same ARPL clock gives
+  [
+  |K|_F^2=90,
+  qquad
+  f_{m coupled}=rac12;
+  ]
+- its coupling energy factorizes exactly as
+  [
+  K^TK=(3I_3-J_3)otimesPi_{m odd};
+  ]
+- therefore coupling-energy rank is (30), nullity is (60), and every nonzero coupling-energy eigenvalue equals (3);
+- the 30-dimensional state-symmetric sector is protected and reduces exactly to the one-state ARPL phase/refinement baseline.
+
+Current isolated local cymatics suite:
+
+[
+oxed{18/18	ext{ PASS}}
+]
+
+Validation receipt:
+
+`docs/VALIDATION_CYMATICS_ARPL30_SPECTRUM_20260928.md`.
+
+The exact refinement-stable cyclic mode is a theorem of the declared finite representation, but remains compatible with standard cyclic/Fourier refinement and is not promoted as independent physical novelty.
