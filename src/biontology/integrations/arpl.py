@@ -52,6 +52,10 @@ class ARPLChannelRecord:
             raise ValueError("malformed ARPL bridge record") from exc
         if denominator <= 0:
             raise ValueError("ARPL correction denominator must be positive")
+        if period <= 0:
+            raise ValueError("ARPL period must be positive")
+        if not 0 <= target_phase < period:
+            raise ValueError("exported ARPL target phase must already be canonical")
         return cls(
             prime=prime,
             period=period,
