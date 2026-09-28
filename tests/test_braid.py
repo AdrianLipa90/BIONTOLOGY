@@ -79,7 +79,7 @@ def test_distant_transpositions_commute():
     assert result.structurally_equal is True
 
 
-def test_declared_three_generator_system_passes_artin_relations_on_two_states():
+def test_declared_three_generator_system_passes_artin_relations_on_full_permutation_domain():
     states = chromosome_permutation_domain()
 
     report = validate_braid_relations(
@@ -88,7 +88,7 @@ def test_declared_three_generator_system_passes_artin_relations_on_two_states():
     )
 
     assert report.generator_names == ("sigma1", "sigma2", "sigma3")
-    assert report.state_count == 2
+    assert report.state_count == 24
     assert report.adjacent_braid_failures == ()
     assert report.distant_commutation_failures == ()
     assert report.passed is True
@@ -158,7 +158,8 @@ def test_wrong_inverse_fails_representation_gate():
     )
 
     assert report.relation_report.passed is True
-    assert report.inverse_failures == ((0, 0),)
+    assert len(report.inverse_failures) == 24
+    assert report.closure_failures == ()
     assert report.passed is False
 
 
@@ -177,10 +178,7 @@ def test_representation_gate_rejects_inverse_arity_mismatch():
 
 
 def test_phase_word_graph_passes_braid_gate_with_validated_generators():
-    states = (
-        chromosome_state(("a", "b", "c", "d")),
-        chromosome_state(("w", "x", "y", "z")),
-    )
+    states = chromosome_permutation_domain()
     law = RelationalPhaseLaw(
         (
             PhaseChannel("p5", 2, target=1),
