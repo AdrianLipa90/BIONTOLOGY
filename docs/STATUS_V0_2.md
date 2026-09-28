@@ -1312,3 +1312,87 @@ Current status:
 \]
 
 The feature branch remains unmerged. GitHub Actions are not used or claimed.
+
+
+### 14.20 Reference-free behavior quotient
+
+The exact residual distance geometry now reconstructs the finite behavior quotient without a fixed reference word and without operator-word labels.
+
+For
+
+\[
+D^2_{ts}
+=
+\|R_t-R_s\|_F^2,
+\]
+
+the equivalence relation
+
+\[
+D^2_{ts}=0
+\]
+
+is exactly the finite structural behavior equivalence on the declared validation domain.
+
+Using the cyclic phase order,
+
+\[
+c_t\longrightarrow c_{t+1},
+\]
+
+the implementation reconstructs:
+
+- class counts and masses;
+- class-transition counts and masses;
+- tick-class assignments;
+- behavioral period.
+
+The result agrees with the existing \`BehaviorQuotientGraph\` up to class relabelling.
+
+It is invariant under replacement of the fixed reference word.
+
+A homometric six-clock control shows that identical lag autocorrelation does not imply identical distance-derived behavior quotient.
+
+Receipt:
+
+\`docs/VALIDATION_REFERENCE_FREE_BEHAVIOR_QUOTIENT_20260928.md\`.
+
+### 14.21 Current superseding validation snapshot
+
+All earlier cymatics test counts in this status file are retained as historical branch snapshots.
+
+The current \`tests/test_cymatics.py\` contains
+
+\[
+\boxed{
+81\text{ tests}.
+}
+\]
+
+Current status remains:
+
+\[
+\boxed{
+\text{THEOREM / EXACT ALGEBRAIC DERIVATIONS = PASS}
+}
+\]
+
+\[
+\boxed{
+\text{CURRENT CYMATICS STATIC CONTRACT = PASS}
+}
+\]
+
+\[
+\boxed{
+\text{EXACT CURRENT-BLOB 81/81 PYTEST = OPEN}_{\rm INFRA}
+}
+\]
+
+\[
+\boxed{
+\text{FULL BIONTOLOGY BRANCH REGRESSION = OPEN}_{\rm INFRA}.
+}
+\]
+
+The branch remains unmerged. GitHub Actions are not used or claimed.
