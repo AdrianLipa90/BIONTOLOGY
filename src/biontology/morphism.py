@@ -43,6 +43,8 @@ class FiniteOperatorMorphismReport:
     def commuting_passed(self) -> bool:
         blocked = {
             "operator_signature",
+            "source_duplicate",
+            "target_duplicate",
             "source_domain",
             "target_domain",
             "forward_domain",
