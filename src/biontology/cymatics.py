@@ -2182,3 +2182,131 @@ def lagged_cross_response_profile(
             / clock
         ),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class MultiLagOrientationSpectrum:
+    """Exact family of lagged orientation responses over all non-zero cyclic lags."""
+
+    clock_modulus: int
+    state_count: int
+    profiles: tuple[LaggedCrossResponseProfile, ...]
+    active_lags: tuple[int, ...]
+    inactive_lags: tuple[int, ...]
+    mean_orientation_by_lag: tuple[Fraction, ...]
+    activity_by_lag: tuple[bool, ...]
+    activity_period: int
+    mean_orientation_period: int
+
+    def profile_for_lag(self, lag: int) -> LaggedCrossResponseProfile:
+        resolved = int(lag) % self.clock_modulus
+        if resolved == 0:
+            raise ValueError("zero cyclic lag has no orientation profile")
+        return self.profiles[resolved - 1]
+
+
+def _minimal_period_sequence(
+    sequence: Sequence[object],
+) -> int:
+    frozen = tuple(sequence)
+    if not frozen:
+        raise ValueError("period sequence must be non-empty")
+    for candidate in range(1, len(frozen) + 1):
+        if len(frozen) % candidate:
+            continue
+        if all(
+            frozen[index] == frozen[index % candidate]
+            for index in range(len(frozen))
+        ):
+            return candidate
+    return len(frozen)
+
+
+def multi_lag_orientation_spectrum(
+    residual_profile: CouplingResidualPhaseProfile,
+) -> MultiLagOrientationSpectrum:
+    """Evaluate exact orientation response for every non-zero cyclic lag.
+
+    The lag-zero slot is retained as an explicit zero in the scalar activity
+    sequences so their cyclic period is defined on the full lag group Z/LZ.
+    """
+
+    clock = int(residual_profile.clock_modulus)
+    state_count = int(residual_profile.state_count)
+    if clock <= 1:
+        raise ValueError(
+            "multi-lag orientation requires a phase clock larger than one"
+        )
+
+    profiles = tuple(
+        lagged_cross_response_profile(
+            residual_profile,
+            lag=lag,
+        )
+        for lag in range(1, clock)
+    )
+
+    active_lags = tuple(
+        profile.lag
+        for profile in profiles
+        if profile.has_directed_orientation
+    )
+    inactive_lags = tuple(
+        profile.lag
+        for profile in profiles
+        if not profile.has_directed_orientation
+    )
+
+    mean_orientation_by_lag = (
+        Fraction(0, 1),
+        *tuple(
+            profile.mean_orientation_frobenius_squared
+            for profile in profiles
+        ),
+    )
+    activity_by_lag = (
+        False,
+        *tuple(
+            profile.has_directed_orientation
+            for profile in profiles
+        ),
+    )
+
+    for profile in profiles:
+        reverse_lag = (-profile.lag) % clock
+        reverse_profile = profiles[reverse_lag - 1]
+        for phase in range(clock):
+            expected = matrix_scale(
+                -1,
+                profile.orientation_tensors[
+                    (phase - profile.lag) % clock
+                ],
+            )
+            if reverse_profile.orientation_tensors[phase] != expected:
+                raise RuntimeError(
+                    "reverse-lag orientation identity failed"
+                )
+
+        if (
+            reverse_profile.mean_orientation_frobenius_squared
+            != profile.mean_orientation_frobenius_squared
+        ):
+            raise RuntimeError(
+                "reverse-lag orientation magnitude invariance failed"
+            )
+
+    return MultiLagOrientationSpectrum(
+        clock_modulus=clock,
+        state_count=state_count,
+        profiles=profiles,
+        active_lags=active_lags,
+        inactive_lags=inactive_lags,
+        mean_orientation_by_lag=mean_orientation_by_lag,
+        activity_by_lag=activity_by_lag,
+        activity_period=_minimal_period_sequence(
+            activity_by_lag,
+        ),
+        mean_orientation_period=_minimal_period_sequence(
+            mean_orientation_by_lag,
+        ),
+    )
