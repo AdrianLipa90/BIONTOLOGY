@@ -285,3 +285,18 @@ This gate licenses the wording phase-selected braid words only relative to the d
 ### Addressing boundary
 
 A behavioral phase address is defined relative to a declared controller and validation state set. It is not a universal memory address, a physical phase register, or a biological code without a separate domain theorem.
+
+
+## Invariant-domain braid representation correction v0.2
+
+**T46 — Finite-domain invariance gate.** A BIONTOLOGY braid representation report now requires the supplied finite domain to be closed under every declared generator and supplied inverse at the structural-signature level. Closure failures are reported explicitly as \((\text{state index},\text{generator index},\text{direction})\). EXECUTABLE / FAIL-CLOSED.
+
+**T47 — Exhaustive 24-state adjacent-swap representation PASS.** For the complete permutation domain of four distinct chromosome segments, containing all \(4!=24\) ordered states, the adjacent transpositions \(\sigma_1,\sigma_2,\sigma_3\) satisfy the Artin relations, distant commutation, two-sided self-inverse identities, and finite-domain closure. VERIFIED EXHAUSTIVELY ON THE DECLARED INVARIANT DOMAIN.
+
+**T48 — Wrong-inverse isolation on the invariant domain.** On the same 24-state domain, using the rotation operator as the supplied inverse of \(\sigma_1\) preserves domain closure but fails the inverse relation on all 24 states. This isolates inverse failure from closure failure. VERIFIED NEGATIVE CONTROL.
+
+**T49 — Sampled relation checks do not imply a representation on the sample set.** A singleton chromosome state passes the vacuous one-generator Artin relation and the structural two-sided self-inverse check for \(\sigma_1\), but fails the invariant-domain closure gate because \(\sigma_1(x)\) leaves the singleton set. VERIFIED NEGATIVE CONTROL.
+
+### Terminology correction
+
+The phrase validated braid representation on a declared finite domain is reserved for domains that pass T46 in addition to Artin, distant-commutation, and inverse checks. Earlier finite-state relation checks remain valid relation tests but are not by themselves representation-on-domain proofs.
