@@ -905,6 +905,49 @@ def parity_fourier_pair(
     return k, k + half
 
 
+
+def parity_refinement_is_compatible(
+    coarse_modulus: int,
+    fine_modulus: int,
+) -> bool:
+    """Whether odd-site parity coupling preserves the canonical refinement split.
+
+    For an even fine clock and a divisor coarse_modulus, the odd-site
+    multiplication projector commutes with the canonical refinement-detail
+    projector exactly when the coarse clock is even.
+    """
+
+    _check_refinement(coarse_modulus, fine_modulus)
+    if fine_modulus % 2:
+        raise ValueError(
+            "parity refinement compatibility requires an even fine modulus"
+        )
+    return coarse_modulus % 2 == 0
+
+
+def parity_refinement_commutator_frobenius_squared(
+    coarse_modulus: int,
+    fine_modulus: int,
+) -> Fraction:
+    """Exact Frobenius energy of [D_refinement, Pi_odd].
+
+    For even fine_modulus:
+      - even coarse_modulus -> 0,
+      - odd coarse_modulus -> coarse_modulus / 2.
+
+    The odd case follows because every refinement fiber has even cardinality
+    and alternating parity, contributing exactly 1/2 to the squared
+    Frobenius norm of the commutator.
+    """
+
+    compatible = parity_refinement_is_compatible(
+        coarse_modulus,
+        fine_modulus,
+    )
+    if compatible:
+        return Fraction(0, 1)
+    return Fraction(coarse_modulus, 2)
+
 def parity_projector_fourier_block() -> tuple[tuple[Fraction, Fraction], ...]:
     """Exact Fourier-pair matrix of the projector onto odd clock sites."""
 
