@@ -67,7 +67,7 @@ class PhaseWordGraph:
         return Fraction(1, 1) / collision
 
 
-def _minimal_period(sequence: tuple[Permutation, ...]) -> int:
+def _minimal_period(sequence: tuple[object, ...]) -> int:
     n = len(sequence)
     if n == 0:
         return 1
@@ -158,6 +158,8 @@ class BehaviorQuotientGraph:
     validation_state_count: int
     classes: tuple[BehaviorClass, ...]
     edges: tuple[BehaviorEdge, ...]
+    tick_classes: tuple[int, ...]
+    behavioral_period: int
 
     @property
     def class_count(self) -> int:
@@ -181,6 +183,15 @@ class BehaviorQuotientGraph:
     def path_memory_witness(self) -> bool:
         """Whether the supplied validation domain distinguishes at least two behaviors."""
         return self.class_count > 1
+
+    @property
+    def behavioral_clock_compression_ratio(self) -> Fraction:
+        return Fraction(self.behavioral_period, self.word_graph.common_modulus)
+
+    def behavior_class_at_tick(self, r: int) -> int:
+        if not self.tick_classes:
+            raise ValueError("behavior quotient has no phase ticks")
+        return self.tick_classes[int(r) % len(self.tick_classes)]
 
 
 def quotient_phase_word_graph_by_behavior(
