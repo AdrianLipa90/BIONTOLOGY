@@ -83,20 +83,24 @@ class MatchedPhaseWordController:
             )
         return tuple(ranked)
 
+    def ordered_indices(self, observation: PhaseObservation) -> tuple[int, ...]:
+        ranks = self.rank(observation)
+        return tuple(
+            sorted(
+                range(len(self.bindings)),
+                key=lambda i: (
+                    ranks[i].circular_distance,
+                    ranks[i].channel_index,
+                    ranks[i].original_index,
+                ),
+            )
+        )
+
     def ordered_bindings(
         self,
         observation: PhaseObservation,
     ) -> tuple[PhaseOrderBinding, ...]:
-        ranks = self.rank(observation)
-        order = sorted(
-            range(len(self.bindings)),
-            key=lambda i: (
-                ranks[i].circular_distance,
-                ranks[i].channel_index,
-                ranks[i].original_index,
-            ),
-        )
-        return tuple(self.bindings[i] for i in order)
+        return tuple(self.bindings[i] for i in self.ordered_indices(observation))
 
     def ordered_word(self, observation: PhaseObservation) -> tuple[Operator, ...]:
         return tuple(binding.operator for binding in self.ordered_bindings(observation))
@@ -107,15 +111,11 @@ class MatchedPhaseWordController:
         observation: PhaseObservation,
     ) -> PhaseControlledResult:
         ranks = self.rank(observation)
-        ordered = self.ordered_bindings(observation)
+        order = self.ordered_indices(observation)
+        ordered = tuple(self.bindings[i] for i in order)
         word = tuple(binding.operator for binding in ordered)
         out = apply_word(state, word)
-
-        rank_by_original = {rank.original_index: rank for rank in ranks}
-        ordered_ranks = tuple(
-            rank_by_original[self.bindings.index(binding)]
-            for binding in ordered
-        )
+        ordered_ranks = tuple(ranks[i] for i in order)
 
         return PhaseControlledResult(
             observation=observation,
