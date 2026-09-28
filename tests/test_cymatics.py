@@ -2065,3 +2065,39 @@ def test_exact_invariant_sector_decomposition_fails_on_incomplete_or_overlapping
         raise AssertionError(
             "overlapping projector family must fail closed"
         )
+
+
+def test_exact_invariant_sector_periods_reconstruct_lcm_six_generically():
+    first = (0, 1)
+    second = (0, 1, -1)
+
+    field = tuple(
+        (
+            (first[tick % 2], 0),
+            (0, second[tick % 3]),
+        )
+        for tick in range(6)
+    )
+    projector_first = (
+        (1, 0),
+        (0, 0),
+    )
+    projector_second = (
+        (0, 0),
+        (0, 1),
+    )
+
+    decomposition = exact_invariant_sector_harmonic_decomposition(
+        field,
+        (projector_first, projector_second),
+    )
+
+    assert tuple(
+        support.minimal_period
+        for support in decomposition.sector_supports
+    ) == (2, 3)
+    assert decomposition.sector_period_lcm == 6
+    assert decomposition.global_support.minimal_period == 6
+    assert decomposition.support_union_indices == (
+        decomposition.global_support.lifted_clock_indices
+    )
