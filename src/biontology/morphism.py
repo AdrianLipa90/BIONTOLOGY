@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Generic, Hashable, Mapping, Sequence, TypeVar
 
+from .core import Relation, RelationalState, preserves_relations, structural_signature
+
 
 S = TypeVar("S")
 T = TypeVar("T")
@@ -263,4 +265,286 @@ def validate_finite_operator_morphism(
         injective=injective,
         surjective=surjective,
         inverse_roundtrip=inverse_roundtrip,
+    )
+
+
+
+@dataclass(frozen=True, slots=True)
+class FiniteRelationalMorphismReport:
+    operator_report: FiniteOperatorMorphismReport
+    failures: tuple[MorphismFailure, ...]
+    node_map_injective: bool
+    node_map_surjective: bool
+    inverse_node_roundtrip: bool | None
+
+    @property
+    def relation_homomorphism_passed(self) -> bool:
+        blocked = {
+            "node_map_totality",
+            "node_map_codomain",
+            "relation_preservation",
+        }
+        return not any(failure.kind in blocked for failure in self.failures)
+
+    @property
+    def homomorphism_passed(self) -> bool:
+        return (
+            self.operator_report.homomorphism_passed
+            and self.relation_homomorphism_passed
+        )
+
+    @property
+    def embedding_passed(self) -> bool:
+        return (
+            self.homomorphism_passed
+            and self.operator_report.injective
+            and self.node_map_injective
+        )
+
+    @property
+    def isomorphism_passed(self) -> bool:
+        reverse_blocked = {
+            "inverse_node_map_totality",
+            "inverse_node_map_codomain",
+            "reverse_relation_preservation",
+        }
+        reverse_relations_pass = not any(
+            failure.kind in reverse_blocked
+            for failure in self.failures
+        )
+        return (
+            self.operator_report.isomorphism_passed
+            and self.relation_homomorphism_passed
+            and reverse_relations_pass
+            and self.node_map_injective
+            and self.node_map_surjective
+            and self.inverse_node_roundtrip is True
+        )
+
+
+def _mapped_relation(
+    relation: Relation,
+    node_map: Mapping[Hashable, Hashable],
+) -> Relation:
+    return Relation(
+        node_map[relation.source],
+        node_map[relation.target],
+        relation.label,
+        relation.orientation,
+    )
+
+
+def validate_finite_relational_morphism(
+    source_states: Sequence[RelationalState],
+    target_states: Sequence[RelationalState],
+    source_operators: Mapping[str, Callable[[RelationalState], RelationalState]],
+    target_operators: Mapping[str, Callable[[RelationalState], RelationalState]],
+    forward: Callable[[RelationalState], RelationalState],
+    *,
+    node_map: Mapping[Hashable, Hashable],
+    inverse: Callable[[RelationalState], RelationalState] | None = None,
+    inverse_node_map: Mapping[Hashable, Hashable] | None = None,
+) -> FiniteRelationalMorphismReport:
+    """Validate relational structure and operator dynamics on finite domains."""
+
+    source = tuple(source_states)
+    target = tuple(target_states)
+
+    operator_report = validate_finite_operator_morphism(
+        source,
+        target,
+        source_operators,
+        target_operators,
+        forward,
+        source_key=structural_signature,
+        target_key=structural_signature,
+        inverse=inverse,
+    )
+
+    failures: list[MorphismFailure] = []
+
+    source_node_universe = frozenset(
+        node
+        for state in source
+        for node in state.nodes
+    )
+    target_node_universe = frozenset(
+        node
+        for state in target
+        for node in state.nodes
+    )
+
+    missing_source_nodes = source_node_universe - set(node_map)
+    if missing_source_nodes:
+        failures.append(
+            MorphismFailure(
+                kind="node_map_totality",
+                detail=f"{len(missing_source_nodes)} source nodes are unmapped",
+            )
+        )
+
+    mapped_source_nodes: set[Hashable] = set()
+    node_map_well_formed = not missing_source_nodes
+
+    if node_map_well_formed:
+        mapped_source_nodes = {
+            node_map[node]
+            for node in source_node_universe
+        }
+        outside_target = mapped_source_nodes - target_node_universe
+        if outside_target:
+            failures.append(
+                MorphismFailure(
+                    kind="node_map_codomain",
+                    detail=f"{len(outside_target)} mapped nodes leave target node universe",
+                )
+            )
+
+    node_map_injective = (
+        node_map_well_formed
+        and len(mapped_source_nodes) == len(source_node_universe)
+    )
+    if not node_map_injective:
+        failures.append(
+            MorphismFailure(
+                kind="node_injectivity",
+                detail="node map has collisions or is incomplete",
+            )
+        )
+
+    node_map_surjective = (
+        node_map_well_formed
+        and mapped_source_nodes == set(target_node_universe)
+    )
+    if not node_map_surjective:
+        failures.append(
+            MorphismFailure(
+                kind="node_surjectivity",
+                detail="node map does not cover the declared target node universe",
+            )
+        )
+
+    for i, state in enumerate(source):
+        mapped_state = forward(state)
+
+        if not state.nodes.issubset(node_map.keys()):
+            failures.append(
+                MorphismFailure(
+                    kind="node_map_totality",
+                    state_index=i,
+                    detail="state contains unmapped source nodes",
+                )
+            )
+            continue
+
+        mapped_nodes = frozenset(node_map[node] for node in state.nodes)
+        if not mapped_nodes.issubset(mapped_state.nodes):
+            failures.append(
+                MorphismFailure(
+                    kind="node_map_codomain",
+                    state_index=i,
+                    detail="mapped state is missing mapped source nodes",
+                )
+            )
+
+        if not preserves_relations(state, mapped_state, node_map):
+            failures.append(
+                MorphismFailure(
+                    kind="relation_preservation",
+                    state_index=i,
+                    detail="forward state map does not preserve declared relations",
+                )
+            )
+
+    inverse_node_roundtrip: bool | None = None
+
+    if inverse_node_map is not None:
+        inverse_node_roundtrip = True
+
+        missing_target_nodes = target_node_universe - set(inverse_node_map)
+        if missing_target_nodes:
+            inverse_node_roundtrip = False
+            failures.append(
+                MorphismFailure(
+                    kind="inverse_node_map_totality",
+                    detail=f"{len(missing_target_nodes)} target nodes are unmapped",
+                )
+            )
+
+        for node in source_node_universe:
+            if node not in node_map:
+                inverse_node_roundtrip = False
+                continue
+            mapped = node_map[node]
+            if mapped not in inverse_node_map or inverse_node_map[mapped] != node:
+                inverse_node_roundtrip = False
+                failures.append(
+                    MorphismFailure(
+                        kind="inverse_node_source",
+                        detail="inverse_node_map(node_map(x)) != x",
+                    )
+                )
+                break
+
+        for node in target_node_universe:
+            if node not in inverse_node_map:
+                inverse_node_roundtrip = False
+                continue
+            source_node = inverse_node_map[node]
+            if source_node not in node_map or node_map[source_node] != node:
+                inverse_node_roundtrip = False
+                failures.append(
+                    MorphismFailure(
+                        kind="inverse_node_target",
+                        detail="node_map(inverse_node_map(y)) != y",
+                    )
+                )
+                break
+
+        if inverse is not None:
+            for j, state in enumerate(target):
+                source_state = inverse(state)
+
+                if not state.nodes.issubset(inverse_node_map.keys()):
+                    failures.append(
+                        MorphismFailure(
+                            kind="inverse_node_map_totality",
+                            state_index=j,
+                            detail="target state contains unmapped nodes",
+                        )
+                    )
+                    continue
+
+                mapped_back_nodes = frozenset(
+                    inverse_node_map[node]
+                    for node in state.nodes
+                )
+                if not mapped_back_nodes.issubset(source_state.nodes):
+                    failures.append(
+                        MorphismFailure(
+                            kind="inverse_node_map_codomain",
+                            state_index=j,
+                            detail="inverse state is missing reverse-mapped target nodes",
+                        )
+                    )
+
+                if not preserves_relations(
+                    state,
+                    source_state,
+                    inverse_node_map,
+                ):
+                    failures.append(
+                        MorphismFailure(
+                            kind="reverse_relation_preservation",
+                            state_index=j,
+                            detail="inverse state map does not preserve target relations",
+                        )
+                    )
+
+    return FiniteRelationalMorphismReport(
+        operator_report=operator_report,
+        failures=tuple(failures),
+        node_map_injective=node_map_injective,
+        node_map_surjective=node_map_surjective,
+        inverse_node_roundtrip=inverse_node_roundtrip,
     )
