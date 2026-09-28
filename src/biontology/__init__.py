@@ -55,3 +55,32 @@ __all__ += [
     "PhaseAdapter",
     "observe_domain_state",
 ]
+
+
+from .control import (
+    MatchedOrderComparison,
+    MatchedPhaseWordController,
+    PhaseControlledResult,
+    PhaseOrderBinding,
+    PhaseRank,
+    compare_matched_orders,
+    same_operator_multiset,
+)
+
+__all__ += [
+    "MatchedOrderComparison",
+    "MatchedPhaseWordController",
+    "PhaseControlledResult",
+    "PhaseOrderBinding",
+    "PhaseRank",
+    "compare_matched_orders",
+    "same_operator_multiset",
+]
+
+
+from .integrations.arpl import ARPLChannelRecord, ARPLPhaseBridge
+
+__all__ += [
+    "ARPLChannelRecord",
+    "ARPLPhaseBridge",
+]
