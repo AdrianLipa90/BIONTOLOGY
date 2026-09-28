@@ -148,3 +148,30 @@ VALIDATED FOR THE DECLARED FIXTURE.
 **T21 — No unique phase optimum under segment-count metric.** For the current phase observation, the selected word is \(R,T,D,I\) and produces 6 segments. Under segment-count maximize, no control is better but 11 controls tie and 12 are worse. Under segment-count minimize, 12 controls are better and 11 tie. Therefore the phase word is not uniquely optimal under either direction. VERIFIED REFERENCE COUNTEREXAMPLE.
 
 **H5 remains OPEN.** The D/I/T/R toy domain demonstrates order sensitivity and matched-null evaluation, not biological advantage or universal phase utility.
+
+
+## Explicit braid validation gate v0.2
+
+**D11 — State-domain Artin relation check.** For declared operators \(A,B\) and a declared relational state \(x\), the executable gate compares the structural outcomes of
+\[
+ABA(x)
+\quad\text{and}\quad
+BAB(x).
+\]
+Equality is evaluated on structural signature, not transformation history.
+
+**T22 — Reference adjacent transpositions satisfy the Artin relation.** On the declared four-segment chromosome state, adjacent transposition operators \(\sigma_1,\sigma_2,\sigma_3\) satisfy
+\[
+\sigma_i\sigma_{i+1}\sigma_i
+=
+\sigma_{i+1}\sigma_i\sigma_{i+1}
+\]
+for adjacent pairs, and \(\sigma_1,\sigma_3\) commute. VERIFIED ON THE DECLARED TEST DOMAIN.
+
+**T23 — Bad-generator rejection.** A deliberately incompatible rotation generator fails the adjacent Artin relation against \(\sigma_1\), and the validation report records the failure. VERIFIED NEGATIVE CONTROL.
+
+**T24 — Finite-domain braid report.** The validator records all adjacent braid failures and distant commutation failures over the supplied finite state set and returns PASS only when both failure sets are empty. EXECUTABLE / FAIL-CLOSED.
+
+### Braid promotion boundary
+
+A finite-domain PASS verifies the Artin relations only on the supplied validation states. It does not by itself prove generator invertibility, faithfulness, or a global braid-group representation on an unrestricted state space.
