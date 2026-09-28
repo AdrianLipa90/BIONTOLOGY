@@ -31,3 +31,15 @@ To test whether state-dependent order matters, the null must preserve the same o
 The current surviving candidate is an **ordered mutation-word algebra** in which the experimental variable is the alignment between relational state and operator order while operator multiset, parameter commitments, authority, and evaluation budget are matched.
 
 This survivor is not yet promoted to a universal law.
+
+## NG-007 — Post-hoc metric or direction selection is invalid for phase-order utility
+
+The evaluation metric and whether higher or lower is better must be declared before matched-permutation outcomes are inspected. Choosing or reversing the metric after seeing results cannot support H5.
+
+## NG-008 — Executable chromosome toy structure is not biological evidence
+
+The D/I/T/R reference chromosome is an abstract ordered-segment test domain. Phase-dependent ordering or favourable matched-null scores do not establish genomic mechanism, fitness, evolutionary advantage, or biological phase law.
+
+## NG-009 — Finite-state Artin PASS is not automatically a global braid representation
+
+Passing Artin and commutation checks on a finite validation set proves those relations only there. A global braid-group representation additionally requires a declared invariant domain, generator invertibility and relation closure across that domain.
