@@ -1062,3 +1062,74 @@ including multiplicities and characteristic polynomial. The ARPL-30 branch test 
 ### Phase-origin conjugacy boundary
 
 T104–T106 establish a gauge-like coordinate equivariance of the declared finite modular representation only. They do not establish a physical gauge field or a physical time-translation law.
+
+## Cymatic characteristic factorization and gap
+
+**T107 — Exact characteristic-polynomial factorization.** For the declared \(S_3\) × ARPL-30 synthetic carrier,
+
+\[
+\chi_{\mathcal C}(z)
+=
+\chi_{\rm triv}(z)\chi_{\rm std}(z),
+\]
+
+with
+
+\[
+\chi_{\rm triv}(z)
+=
+(z-E_0^{\rm triv})
+(z-E_{15}^{\rm triv})
+\prod_{k=1}^{14}
+(z-E_k^{\rm triv})^2
+\]
+
+and
+
+\[
+\chi_{\rm std}(z)
+=
+q_0(z)^2
+\prod_{k=1}^{7}
+q_k(z)^4,
+\]
+
+where \(q_k(z)=\det(zI_2-B_k)\). DERIVED EXACTLY FROM T89–T92.
+
+**T108 — Standard-sector multiplicities are symmetry forced.** The \(k=0\) quadratic block occurs with state-irrep multiplicity \(2\). For \(k=1,\ldots,7\),
+
+\[
+q_{15-k}(z)=q_k(z),
+\]
+
+so each corresponding quadratic factor occurs with multiplicity \(4\). DERIVED EXACTLY.
+
+**T109 — Unit-coefficient kernel and spectral gap.** For
+
+\[
+\alpha=\beta=\gamma=\eta=1,
+\]
+
+the declared finite composite operator has
+
+\[
+\boxed{
+\dim\ker\mathcal C=1
+}
+\]
+
+and exact smallest positive eigenvalue
+
+\[
+\boxed{
+\operatorname{gap}(\mathcal C)=1,
+}
+\]
+
+with gap multiplicity \(2\), carried by the trivial-sector characters \(k=5,25\). The standard sector is bounded below by \(4\). DERIVED EXACTLY.
+
+**T110 — Unit finite multiplicity cross-check.** The same block spectrum has eigenvalue \(4\) with total multiplicity \(3\): one trivial \(k=15\) mode plus the two-dimensional standard \(k=0\) lower mode. The finite closed-form spectrum gives 31 distinct eigenvalue values; this distinctness count is a finite symbolic/numerical cross-check, while T107–T109 are independent exact derivations. VERIFIED FINITE CROSS-CHECK.
+
+### Characteristic-factorization boundary
+
+T107–T110 describe a finite PSD representation spectrum. “Spectral gap” here is not a physical mass gap, particle gap, or Hamiltonian energy gap.
