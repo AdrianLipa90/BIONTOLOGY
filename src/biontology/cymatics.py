@@ -2039,3 +2039,146 @@ def exact_invariant_sector_harmonic_decomposition(
         sector_period_lcm=sector_period_lcm,
         support_union_indices=support_union_indices,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class LaggedCrossResponseProfile:
+    """Exact lagged cross-response of directed residual blocks.
+
+    For residual blocks R_t and non-zero cyclic lag ell:
+      X_t = R_t^T R_{t+ell}
+      S_t = (X_t + X_t^T)/2
+      Omega_t = (X_t - X_t^T)/2
+
+    Omega_t is an antisymmetric orientation tensor.  No Berry-curvature or
+    physical-transport interpretation is implied.
+    """
+
+    clock_modulus: int
+    state_count: int
+    lag: int
+    cross_tensors: tuple[Matrix, ...]
+    symmetric_tensors: tuple[Matrix, ...]
+    orientation_tensors: tuple[Matrix, ...]
+    cross_period: int
+    symmetric_period: int
+    orientation_period: int
+    orientation_frobenius_squared: tuple[Fraction, ...]
+    mean_orientation_frobenius_squared: Fraction
+
+    @property
+    def has_directed_orientation(self) -> bool:
+        return any(
+            value != 0
+            for value in self.orientation_frobenius_squared
+        )
+
+
+def lagged_cross_response_profile(
+    residual_profile: CouplingResidualPhaseProfile,
+    *,
+    lag: int = 1,
+) -> LaggedCrossResponseProfile:
+    """Build exact phase-resolved lagged symmetric/orientation tensors."""
+
+    clock = int(residual_profile.clock_modulus)
+    state_count = int(residual_profile.state_count)
+    if clock <= 1:
+        raise ValueError(
+            "lagged cross-response requires a phase clock larger than one"
+        )
+
+    resolved_lag = int(lag) % clock
+    if resolved_lag == 0:
+        raise ValueError(
+            "lagged cross-response requires a non-zero cyclic lag"
+        )
+
+    blocks = _validate_exact_square_matrix_field(
+        residual_profile.phase_blocks,
+    )
+    if len(blocks) != clock:
+        raise ValueError(
+            "residual profile block count must match clock modulus"
+        )
+    if len(blocks[0]) != state_count:
+        raise ValueError(
+            "residual profile state count must match block dimension"
+        )
+
+    cross: list[Matrix] = []
+    symmetric: list[Matrix] = []
+    orientation: list[Matrix] = []
+    orientation_norms: list[Fraction] = []
+
+    half = Fraction(1, 2)
+
+    for phase in range(clock):
+        current = blocks[phase]
+        shifted = blocks[(phase + resolved_lag) % clock]
+
+        cross_tensor = matrix_multiply(
+            transpose(current),
+            shifted,
+        )
+        cross_transpose = transpose(cross_tensor)
+
+        symmetric_tensor = matrix_scale(
+            half,
+            matrix_add(
+                cross_tensor,
+                cross_transpose,
+            ),
+        )
+        orientation_tensor = matrix_scale(
+            half,
+            matrix_subtract(
+                cross_tensor,
+                cross_transpose,
+            ),
+        )
+
+        if transpose(symmetric_tensor) != symmetric_tensor:
+            raise RuntimeError(
+                "lagged symmetric tensor lost exact symmetry"
+            )
+        if transpose(orientation_tensor) != matrix_scale(
+            -1,
+            orientation_tensor,
+        ):
+            raise RuntimeError(
+                "lagged orientation tensor lost exact antisymmetry"
+            )
+
+        orientation_norm = sum(
+            _exact_fraction(value) * _exact_fraction(value)
+            for row in orientation_tensor
+            for value in row
+        )
+
+        cross.append(cross_tensor)
+        symmetric.append(symmetric_tensor)
+        orientation.append(orientation_tensor)
+        orientation_norms.append(orientation_norm)
+
+    frozen_cross = tuple(cross)
+    frozen_symmetric = tuple(symmetric)
+    frozen_orientation = tuple(orientation)
+    frozen_norms = tuple(orientation_norms)
+
+    return LaggedCrossResponseProfile(
+        clock_modulus=clock,
+        state_count=state_count,
+        lag=resolved_lag,
+        cross_tensors=frozen_cross,
+        symmetric_tensors=frozen_symmetric,
+        orientation_tensors=frozen_orientation,
+        cross_period=_matrix_field_minimal_period(frozen_cross),
+        symmetric_period=_matrix_field_minimal_period(frozen_symmetric),
+        orientation_period=_matrix_field_minimal_period(frozen_orientation),
+        orientation_frobenius_squared=frozen_norms,
+        mean_orientation_frobenius_squared=(
+            sum(frozen_norms, Fraction(0, 1))
+            / clock
+        ),
+    )
