@@ -1789,3 +1789,112 @@ def exact_invariant_sector_harmonic_support(
         )
 
     return exact_matrix_harmonic_support(projected)
+
+
+def cyclic_support_sumset(
+    indices: Sequence[int],
+    modulus: int,
+) -> tuple[int, ...]:
+    """Exact additive closure S+S for Fourier indices on Z/modulus Z."""
+
+    modulus = int(modulus)
+    if modulus <= 0:
+        raise ValueError("modulus must be positive")
+    resolved = tuple(
+        sorted(
+            {
+                int(index) % modulus
+                for index in indices
+            }
+        )
+    )
+    return tuple(
+        sorted(
+            {
+                (left + right) % modulus
+                for left in resolved
+                for right in resolved
+            }
+        )
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class GramHarmonicTransferReport:
+    """Exact support transfer from directed residual R_t to Gram energy R_t^T R_t."""
+
+    clock_modulus: int
+    residual_support: ExactHarmonicSupport
+    energy_support: ExactHarmonicSupport
+    quadratic_closure: tuple[int, ...]
+    retained_indices: tuple[int, ...]
+    residual_only_indices: tuple[int, ...]
+    energy_only_indices: tuple[int, ...]
+
+    @property
+    def quadratic_support_gate_passes(self) -> bool:
+        return set(
+            self.energy_support.lifted_clock_indices
+        ).issubset(
+            set(self.quadratic_closure)
+        )
+
+
+def gram_harmonic_transfer_report(
+    residual_profile: CouplingResidualPhaseProfile,
+    energy_profile: CouplingEnergyPhaseProfile,
+) -> GramHarmonicTransferReport:
+    """Compare exact directed and Gram-energy Fourier supports.
+
+    Time-domain multiplication becomes convolution in the cyclic dual group.
+    Therefore the Gram-energy support must lie inside S_R + S_R.  For real
+    rational fields S_R is inversion-symmetric, so this also equals S_R-S_R.
+    """
+
+    if residual_profile.clock_modulus != energy_profile.clock_modulus:
+        raise ValueError("residual and energy profiles must use one clock")
+    if residual_profile.state_count != energy_profile.state_count:
+        raise ValueError("residual and energy profiles must use one state dimension")
+
+    residual_support = exact_matrix_harmonic_support(
+        residual_profile.phase_blocks,
+    )
+    energy_support = exact_matrix_harmonic_support(
+        energy_profile.phase_blocks,
+    )
+
+    clock = residual_profile.clock_modulus
+    quadratic_closure = cyclic_support_sumset(
+        residual_support.lifted_clock_indices,
+        clock,
+    )
+
+    residual_indices = set(
+        residual_support.lifted_clock_indices
+    )
+    energy_indices = set(
+        energy_support.lifted_clock_indices
+    )
+
+    report = GramHarmonicTransferReport(
+        clock_modulus=clock,
+        residual_support=residual_support,
+        energy_support=energy_support,
+        quadratic_closure=quadratic_closure,
+        retained_indices=tuple(
+            sorted(residual_indices & energy_indices)
+        ),
+        residual_only_indices=tuple(
+            sorted(residual_indices - energy_indices)
+        ),
+        energy_only_indices=tuple(
+            sorted(energy_indices - residual_indices)
+        ),
+    )
+
+    if not report.quadratic_support_gate_passes:
+        raise RuntimeError(
+            "Gram-energy harmonic support escaped the exact residual quadratic closure"
+        )
+
+    return report
