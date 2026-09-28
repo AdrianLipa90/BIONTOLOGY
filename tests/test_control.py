@@ -1,6 +1,7 @@
 from biontology.control import (
     MatchedPhaseWordController,
     PhaseOrderBinding,
+    compare_matched_orders,
     same_operator_multiset,
 )
 from biontology.core import Operator, Relation, RelationalState
@@ -152,3 +153,28 @@ def test_out_of_range_binding_is_rejected():
         assert "outside the phase law" in str(exc)
     else:
         raise AssertionError("out-of-range binding must fail")
+
+
+
+def test_matched_order_comparison_isolates_order_only():
+    ctrl = controller()
+    observation = ctrl.law.observe(5)
+    phase_word = ctrl.ordered_word(observation)
+    control_word = (D, T, C)
+
+    comparison = compare_matched_orders(base_state(), phase_word, control_word)
+
+    assert comparison.phase_order_names == ("T", "D", "C")
+    assert comparison.control_order_names == ("D", "T", "C")
+    assert comparison.phase_state.history == ("T", "D", "C")
+    assert comparison.control_state.history == ("D", "T", "C")
+    assert comparison.structurally_equal is False
+
+
+def test_matched_order_comparison_rejects_unmatched_multiset():
+    try:
+        compare_matched_orders(base_state(), (D, T), (D, C))
+    except ValueError as exc:
+        assert "same operator multiset" in str(exc)
+    else:
+        raise AssertionError("unmatched control must fail closed")
