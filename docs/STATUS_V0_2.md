@@ -257,7 +257,25 @@ Identify a preregistered domain metric and test the phase policy against exhaust
 
 ### O3 — Operator-layer commuting diagrams
 
-A shared phase encoding is not enough. Test whether translated operator actions commute across candidate domains.
+Finite-domain operator commuting diagrams are now executable through the morphism gate.
+
+Validated infrastructure:
+
+- declared source/target finite domains;
+- canonical state keys;
+- domain closure;
+- operator-signature agreement;
+- exact commuting diagrams;
+- injectivity/surjectivity;
+- explicit two-sided inverse round trips.
+
+Current remaining gate:
+
+[
+oxed{
+	ext{combine operator commuting with explicit relation preservation}.
+}
+]
 
 ### O4 — Behavioral-layer commuting diagrams
 
