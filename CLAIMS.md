@@ -924,3 +924,62 @@ Thus a full 30-tick selected-word period can reduce to singleton or two-characte
 ### Coupling-period boundary
 
 T96–T100 are finite harmonic-analysis and representation results. They do not establish a physical coupling field, quantum dynamics, physical cymatics, or a new interaction.
+
+
+## Directed residual versus coupling-energy period
+
+**T101 — Directed residual period equals behavioral period on the declared closed domain.** Let (A_t) be the exact structural transition matrix induced by the selected word at phase tick (t), and let (A_0) be a fixed reference transition. The phase-aligned residual is
+[
+R_t=A_t-A_0.
+]
+Because subtraction by a fixed matrix is injective,
+[
+R_t=R_s
+quadLongleftrightarrowquad
+A_t=A_s.
+]
+Therefore, on the same declared closed validation domain,
+[
+oxed{
+P_R=P_{m behavior}.
+}
+]
+The hierarchy builder now verifies this equality and fails if it is violated. DERIVED / EXECUTABLE.
+
+**T102 — Gram coupling energy can have a strictly shorter period than the directed residual.** With
+[
+C_t=R_t^T R_t,
+]
+the map (R_tmapsto C_t) is not injective. Hence
+[
+oxed{
+P_Emid P_R
+}
+]
+with strict compression possible. A finite three-state control using inverse 3-cycles relative to the identity reference gives
+[
+P_R=2,
+qquad
+P_E=1,
+]
+while the two residual blocks remain distinct. VERIFIED FINITE CONTROL.
+
+**T103 — Refined period hierarchy.** Combining T95, T101 and T102 gives
+[
+oxed{
+P_E
+mid
+P_R
+=
+P_{m behavior}
+mid
+P_{m word}
+mid
+P_{m phase}.
+}
+]
+The spectral phase-block bound is governed by (P_E), while directed/order-sensitive analysis must retain (R_t) or an equivalent orientation-preserving object. DERIVED / EXECUTABLE.
+
+### Residual/energy boundary
+
+(K^TK) is an energy/Gram object and can erase orientation or sign information present in (K). Therefore equality of coupling energies must not be promoted to equality of directed phase/operator dynamics.
