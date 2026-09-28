@@ -300,3 +300,15 @@ A behavioral phase address is defined relative to a declared controller and vali
 ### Terminology correction
 
 The phrase validated braid representation on a declared finite domain is reserved for domains that pass T46 in addition to Artin, distant-commutation, and inverse checks. Earlier finite-state relation checks remain valid relation tests but are not by themselves representation-on-domain proofs.
+
+## Phase time-origin covariance v0.2
+
+**T31 — Exact time-origin retargeting.** For a finite relational phase law with channel targets a_i mod q_i, retargeting the time origin by an integer delta replaces every target with a_i-delta mod q_i. For every tick r, all target-relative circular phase distances in the retargeted law equal those of the original law at tick r+delta. PROVED / EXECUTABLE.
+
+**T32 — Phase-word graph conjugacy.** For a fixed matched operator binding, common time-origin retargeting by delta cyclically shifts the full phase-selected permutation sequence by delta on the common clock. Therefore common modulus, minimal word period, node and edge masses, distinct-word count, collision probability and effective word count are invariant. PROVED / EXECUTABLE.
+
+**T33 — ARPL dyadic shift fixture.** In the shared multi-h corpus, h=12 has the same active channels and periods as h=6, with every target phase shifted by -1 modulo its period. The corresponding 90-tick phase-word graphs are conjugate by a one-tick cyclic shift and both have 34 distinct words, collision probability 1/27 and effective word count 27. VALIDATED ON THE DECLARED CORPUS.
+
+### Covariance boundary
+
+Time-origin covariance does not say that two phase laws are pointwise identical. It says their full-clock trajectories are related by a cyclic reindexing. Domain observables that depend on an external absolute-time label may break this equivalence and must be tested separately.
