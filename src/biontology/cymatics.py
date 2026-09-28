@@ -1280,3 +1280,73 @@ def build_phase_operator_period_hierarchy(
         behavior_period=behavior_graph.behavioral_period,
         coupling_period=coupling.minimal_period,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class CouplingResidualPhaseProfile:
+    """Phase-aligned directed residual blocks before Gram compression."""
+
+    clock_modulus: int
+    state_count: int
+    phase_blocks: tuple[Matrix, ...]
+    minimal_period: int
+
+
+def coupling_residual_phase_profile(
+    report: PhaseOperatorCouplingReport,
+) -> CouplingResidualPhaseProfile:
+    """Extract R_t from K before K^T K discards orientation information."""
+
+    clock = int(report.clock_modulus)
+    state_count = int(report.state_count)
+    if clock <= 0 or state_count <= 0:
+        raise ValueError("coupling report must have positive clock and state count")
+
+    expected = clock * state_count
+    residual = report.residual
+    if len(residual) != expected or any(len(row) != expected for row in residual):
+        raise ValueError("coupling residual shape does not match report dimensions")
+
+    blocks: list[Matrix] = []
+    for phase in range(clock):
+        target_phase = (phase + 1) % clock
+
+        for left_state in range(state_count):
+            row_index = left_state * clock + phase
+            for column_index, value in enumerate(residual[row_index]):
+                if value != 0 and column_index % clock != target_phase:
+                    raise ValueError(
+                        "coupling residual leaves the declared one-tick phase advance"
+                    )
+
+        block = tuple(
+            tuple(
+                residual[
+                    left_state * clock + phase
+                ][
+                    right_state * clock + target_phase
+                ]
+                for right_state in range(state_count)
+            )
+            for left_state in range(state_count)
+        )
+        blocks.append(block)
+
+    frozen_blocks = tuple(blocks)
+    minimal_period = clock
+    for candidate in range(1, clock + 1):
+        if clock % candidate:
+            continue
+        if all(
+            frozen_blocks[index] == frozen_blocks[index % candidate]
+            for index in range(clock)
+        ):
+            minimal_period = candidate
+            break
+
+    return CouplingResidualPhaseProfile(
+        clock_modulus=clock,
+        state_count=state_count,
+        phase_blocks=frozen_blocks,
+        minimal_period=minimal_period,
+    )
