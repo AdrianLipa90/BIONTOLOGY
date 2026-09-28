@@ -30,6 +30,7 @@ from biontology.cymatics import (
     kronecker_product,
     matrix_multiply,
     matrix_vector,
+    multi_lag_orientation_spectrum,
     operator_response_tensor,
     orbital_closure_residual,
     phase_coherence_scalar,
@@ -2311,3 +2312,146 @@ def test_lagged_orientation_profile_is_phase_origin_equivariant():
             ]
             for phase in range(law.common_modulus)
         )
+
+
+def test_multi_lag_orientation_spectrum_resolves_parity_classes_exactly():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0), state(1), state(2)),
+        reference_word=(),
+    )
+    residual = coupling_residual_phase_profile(report)
+
+    spectrum = multi_lag_orientation_spectrum(
+        residual,
+    )
+
+    assert spectrum.clock_modulus == 6
+    assert spectrum.active_lags == (1, 3, 5)
+    assert spectrum.inactive_lags == (2, 4)
+    assert spectrum.activity_by_lag == (
+        False,
+        True,
+        False,
+        True,
+        False,
+        True,
+    )
+    assert spectrum.activity_period == 2
+    assert spectrum.mean_orientation_by_lag == (
+        Fraction(0),
+        Fraction(27, 2),
+        Fraction(0),
+        Fraction(27, 2),
+        Fraction(0),
+        Fraction(27, 2),
+    )
+    assert spectrum.mean_orientation_period == 2
+
+    for lag in spectrum.active_lags:
+        assert spectrum.profile_for_lag(lag).orientation_period == 2
+        assert (
+            spectrum.profile_for_lag(lag).mean_orientation_frobenius_squared
+            == Fraction(27, 2)
+        )
+
+    for lag in spectrum.inactive_lags:
+        assert not spectrum.profile_for_lag(lag).has_directed_orientation
+        assert (
+            spectrum.profile_for_lag(lag).mean_orientation_frobenius_squared
+            == 0
+        )
+
+
+def test_multi_lag_orientation_reverse_lag_identity_is_exact():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0), state(1), state(2)),
+        reference_word=(),
+    )
+    spectrum = multi_lag_orientation_spectrum(
+        coupling_residual_phase_profile(report),
+    )
+
+    for lag in range(1, spectrum.clock_modulus):
+        reverse_lag = (-lag) % spectrum.clock_modulus
+        forward = spectrum.profile_for_lag(lag)
+        reverse = spectrum.profile_for_lag(reverse_lag)
+
+        assert (
+            forward.mean_orientation_frobenius_squared
+            == reverse.mean_orientation_frobenius_squared
+        )
+
+        for phase in range(spectrum.clock_modulus):
+            expected = tuple(
+                tuple(-value for value in row)
+                for row in forward.orientation_tensors[
+                    (phase - lag) % spectrum.clock_modulus
+                ]
+            )
+            assert reverse.orientation_tensors[phase] == expected
+
+
+def test_multi_lag_orientation_identity_control_is_fully_inactive():
+    identity_a = Operator("A", lambda current: current)
+    identity_b = Operator("B", lambda current: current)
+    identity_c = Operator("C", lambda current: current)
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(identity_a, 0),
+            PhaseOrderBinding(identity_b, 1),
+            PhaseOrderBinding(identity_c, 2),
+        ),
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0),),
+    )
+    spectrum = multi_lag_orientation_spectrum(
+        coupling_residual_phase_profile(report),
+    )
+
+    assert spectrum.active_lags == ()
+    assert spectrum.inactive_lags == tuple(range(1, 30))
+    assert spectrum.activity_period == 1
+    assert spectrum.mean_orientation_period == 1
+    assert spectrum.mean_orientation_by_lag == (Fraction(0),) * 30
