@@ -355,3 +355,46 @@ Use these in this order:
 This branch remains a feature branch.
 
 No merge to main is implied by this status file.
+
+
+## 14. Fractal-orbital cymatics
+
+A new finite mathematical layer is implemented in:
+
+- `src/biontology/cymatics.py`;
+- `tests/test_cymatics.py`;
+- `docs/FRACTAL_ORBITAL_CYMATICS_V0_2.md`.
+
+Current executable primitives include:
+
+- joint phase/operator deterministic transition matrices on a declared invariant finite domain;
+- a separable reference transition `T_orb ⊗ S_phase`;
+- exact coupling residual `K = T_joint - T_sep`;
+- exact coupled-transition fraction;
+- PSD transport Laplacian `(I-T)^T(I-T)`;
+- exact refinement pullback/projection with `P U = I`;
+- refinement detail projector and scale Laplacian;
+- normalized phase coherence;
+- orbital-closure and commutator residuals on explicit linear representations;
+- Hermitian response tensor with symmetric directional and antisymmetric orientation parts;
+- operator-response tensor;
+- refinement-strain tensor;
+- a composite finite fractal-orbital cymatic operator built from non-negative PSD components.
+
+Current isolated local validation:
+
+[
+oxed{14/14	ext{ PASS}}
+]
+
+This is not yet a branch-wide regression claim.
+
+Terminology boundary:
+
+[
+oxed{
+	ext{mathematical finite operator layer only}
+}
+]
+
+No physical cymatics, Berry-curvature, physical braiding, biological mechanism, or new-law claim follows from this implementation.
