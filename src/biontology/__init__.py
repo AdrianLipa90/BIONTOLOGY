@@ -196,6 +196,7 @@ __all__ += [
 
 from .cymatics import (
     CouplingEnergyPhaseProfile,
+    CouplingResidualPhaseProfile,
     CymaticResponseTensor,
     ParityCoupledFourierBlock,
     FractalOrbitalCymaticOperator,
@@ -207,6 +208,7 @@ from .cymatics import (
     combined_periodic_fourier_cosets,
     commutator_residual,
     coupling_energy_phase_profile,
+    coupling_residual_phase_profile,
     cyclic_laplacian_eigenvalue,
     cymatic_response_tensor,
     fixed_word_transition_matrix,
@@ -251,6 +253,7 @@ from .cymatics import (
 
 __all__ += [
     "CouplingEnergyPhaseProfile",
+    "CouplingResidualPhaseProfile",
     "CymaticResponseTensor",
     "ParityCoupledFourierBlock",
     "FractalOrbitalCymaticOperator",
@@ -262,6 +265,7 @@ __all__ += [
     "combined_periodic_fourier_cosets",
     "commutator_residual",
     "coupling_energy_phase_profile",
+    "coupling_residual_phase_profile",
     "cyclic_laplacian_eigenvalue",
     "cymatic_response_tensor",
     "fixed_word_transition_matrix",
