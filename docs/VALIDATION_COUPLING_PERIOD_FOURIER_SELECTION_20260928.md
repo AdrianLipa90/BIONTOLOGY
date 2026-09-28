@@ -517,3 +517,71 @@ The new tests cover:
 - hierarchy aliases for directed residual and energy periods.
 
 Exact full-checkout pytest remains infrastructure-open for the reasons already stated above.
+
+
+## 12. Phase-origin conjugacy
+
+For a common target translation
+
+[
+L_s=L.\operatorname{shift\_targets}(-s),
+]
+
+define the phase-coordinate permutation
+
+[
+G_s(x,t)=(x,t+s).
+]
+
+The shifted controller satisfies
+
+[
+oxed{
+T_{\rm joint}^{(s)}
+=
+G_sT_{\rm joint}G_s^T.
+}
+]
+
+Because the frozen separable reference commutes with phase translation,
+
+[
+oxed{
+K^{(s)}
+=
+G_sKG_s^T,
+}
+]
+
+and therefore
+
+[
+oxed{
+(K^{(s)})^TK^{(s)}
+=
+G_sK^TKG_s^T.
+}
+]
+
+The cyclic phase Laplacian and canonical refinement projectors also commute with phase translation. Hence the full finite cymatic operator obeys
+
+[
+oxed{
+\mathcal C^{(s)}
+=
+G_s\mathcal C G_s^T.
+}
+]
+
+Consequently the following are phase-origin invariants of the declared finite representation:
+
+- directed residual period (P_R);
+- coupling-energy period (P_E);
+- the complete period hierarchy;
+- rank, nullity, trace, Frobenius norm and eigenvalue multiplicities of coupling energy;
+- the full spectrum and characteristic polynomial of (\mathcal C);
+- the Fourier-coset block structure.
+
+The test suite checks exact matrix equality for shifts (s=1,2,7,13) on the canonical ARPL-30 synthetic carrier and verifies that the residual/energy phase-block sequences are related by the corresponding cyclic rotation.
+
+This is a coordinate-equivariance statement inside the finite modular representation. It is not promoted to a physical gauge field or a physical time-translation law.
