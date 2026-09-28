@@ -276,3 +276,26 @@ def test_exported_record_rejects_empty_provenance():
         assert "provenance" in str(exc)
     else:
         raise AssertionError("empty provenance must fail closed")
+
+
+
+def test_multi_h_cross_repo_corpus_reconstructs_exact_phase_geometry():
+    fixture_path = Path(__file__).parent / "fixtures" / "arpl_multih_corpus_v1.json"
+    corpus = json.loads(fixture_path.read_text(encoding="utf-8"))
+
+    assert corpus["schema"] == "biontology.arpl-multih-corpus/v1"
+
+    for case in corpus["cases"]:
+        bridge = ARPLPhaseBridge.from_exported_records(
+            case["h"],
+            case["records"],
+            source_ref=corpus["source_ref"],
+        )
+
+        assert list(bridge.refinement_tower.moduli) == case["moduli"]
+        assert list(bridge.refinement_tower.branching) == case["branching"]
+        assert tuple(record.prime for record in bridge.records) == tuple(case["primes"])
+
+        for r_text, expected_hits in case["probes"].items():
+            observation = bridge.observe_dyadic_time(int(r_text))
+            assert list(observation.hits) == expected_hits
