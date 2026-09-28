@@ -2729,6 +2729,10 @@ def test_residual_phase_kernel_recovers_period_two_scalar_relation():
     assert kernel.lag_autocorrelation_period == 2
     assert kernel.lag_harmonic_support.minimal_period == 2
     assert kernel.lag_harmonic_support.lifted_clock_indices == (0, 3)
+    assert (
+        kernel.lag_harmonic_support.lifted_clock_indices
+        == kernel.residual_harmonic_support.lifted_clock_indices
+    )
 
 
 def test_residual_phase_kernel_can_recover_period_when_orientation_is_zero():
@@ -2757,6 +2761,10 @@ def test_residual_phase_kernel_can_recover_period_when_orientation_is_zero():
     assert kernel.lag_autocorrelation_period == 3
     assert kernel.lag_harmonic_support.minimal_period == 3
     assert kernel.lag_harmonic_support.mixing_component_size == 3
+    assert (
+        kernel.lag_harmonic_support.lifted_clock_indices
+        == kernel.residual_harmonic_support.lifted_clock_indices
+    )
 
 
 def test_residual_phase_kernel_is_two_sided_orthogonal_invariant():
@@ -2816,3 +2824,35 @@ def test_residual_phase_kernel_is_two_sided_orthogonal_invariant():
         == original.lag_autocorrelation
     )
     assert transformed_kernel.exact_rank == original.exact_rank
+
+
+def test_residual_phase_kernel_wiener_khinchin_support_exhaustive_small_scalar_fields():
+    alphabet = (-1, 0, 1)
+
+    for clock in range(1, 7):
+        for values in product(alphabet, repeat=clock):
+            field = tuple(
+                ((value,),)
+                for value in values
+            )
+            exact_support = exact_matrix_harmonic_support(
+                field,
+            )
+            residual = CouplingResidualPhaseProfile(
+                clock_modulus=clock,
+                state_count=1,
+                phase_blocks=field,
+                minimal_period=exact_support.minimal_period,
+            )
+            kernel = residual_phase_kernel_profile(
+                residual,
+            )
+
+            assert (
+                kernel.lag_autocorrelation_period
+                == exact_support.minimal_period
+            )
+            assert (
+                kernel.lag_harmonic_support.lifted_clock_indices
+                == exact_support.lifted_clock_indices
+            )
