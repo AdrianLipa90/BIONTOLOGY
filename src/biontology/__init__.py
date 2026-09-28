@@ -98,3 +98,24 @@ __all__ += [
     "MatchedPermutationOutcome",
     "run_matched_permutation_experiment",
 ]
+
+
+from .chromosome_phase import (
+    ChromosomeOrderComparison,
+    ChromosomePhaseBinding,
+    ChromosomePhaseRun,
+    build_chromosome_phase_controller,
+    compare_chromosome_phase_to_control,
+    run_chromosome_matched_permutation_experiment,
+    run_chromosome_phase,
+)
+
+__all__ += [
+    "ChromosomeOrderComparison",
+    "ChromosomePhaseBinding",
+    "ChromosomePhaseRun",
+    "build_chromosome_phase_controller",
+    "compare_chromosome_phase_to_control",
+    "run_chromosome_matched_permutation_experiment",
+    "run_chromosome_phase",
+]
