@@ -67,6 +67,22 @@ class PhaseWordGraph:
         return Fraction(1, 1) / collision
 
 
+    def time_shift_offset_to(self, other: "PhaseWordGraph") -> int | None:
+        """Return delta when other[r] == self[r+delta] on the full common clock."""
+        if self.common_modulus != other.common_modulus:
+            return None
+        n = self.common_modulus
+        if n == 0:
+            return 0
+        for delta in range(n):
+            if all(
+                other.permutations[r] == self.permutations[(r + delta) % n]
+                for r in range(n)
+            ):
+                return delta
+        return None
+
+
 def _minimal_period(sequence: tuple[object, ...]) -> int:
     n = len(sequence)
     if n == 0:
