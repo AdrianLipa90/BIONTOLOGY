@@ -160,3 +160,30 @@ It does not permit:
 - biological braid-mechanism claims.
 
 Those are separate theorems or experiments.
+
+
+## 8. Invariant-domain upgrade
+
+The positive reference phase-braid report is now evaluated on the complete 24-state permutation domain of four distinct chromosome segments.
+
+This domain is closed under \(\sigma_1,\sigma_2,\sigma_3\), so the underlying braid representation satisfies the strengthened invariant-domain gate before phase-selected braid words are admitted.
+
+On this full domain the canonical \(2,3,5\) phase controller still yields:
+
+\[
+L=30,
+\]
+
+four distinct phase-selected words,
+
+\[
+4
+\]
+
+distinct behavioral classes, and behavioral period
+
+\[
+30.
+\]
+
+Thus the reference result survives the stronger representation criterion.
