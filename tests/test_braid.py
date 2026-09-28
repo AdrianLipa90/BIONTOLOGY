@@ -4,9 +4,12 @@ from biontology.braid import (
     check_inverse_pair,
     validate_braid_relations,
     validate_braid_representation,
+    validate_phase_braid_word_graph,
 )
 from biontology.chromosome import Chromosome, Segment, decode_chromosome, encode_chromosome
+from biontology.control import MatchedPhaseWordController, PhaseOrderBinding
 from biontology.core import Operator
+from biontology.phase import PhaseChannel, RelationalPhaseLaw
 
 
 def chromosome_state(labels=("a", "b", "c", "d")):
@@ -165,3 +168,66 @@ def test_representation_gate_rejects_inverse_arity_mismatch():
         assert "one supplied inverse" in str(exc)
     else:
         raise AssertionError("inverse arity mismatch must fail closed")
+
+
+
+def test_phase_word_graph_passes_braid_gate_with_validated_generators():
+    states = (
+        chromosome_state(("a", "b", "c", "d")),
+        chromosome_state(("w", "x", "y", "z")),
+    )
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(SIGMA1, 0),
+            PhaseOrderBinding(SIGMA2, 1),
+            PhaseOrderBinding(SIGMA3, 2),
+        ),
+    )
+
+    report = validate_phase_braid_word_graph(
+        controller,
+        states,
+        (SIGMA1, SIGMA2, SIGMA3),
+        (SIGMA1, SIGMA2, SIGMA3),
+    )
+
+    assert report.representation_report.passed is True
+    assert report.generator_binding_failures == ()
+    assert report.word_graph.common_modulus == 30
+    assert report.word_graph.distinct_word_count == 4
+    assert report.passed is True
+
+
+def test_phase_braid_gate_rejects_unvalidated_bound_operator():
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("a", 2, target=0),
+            PhaseChannel("b", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(SIGMA1, 0),
+            PhaseOrderBinding(BAD, 1),
+        ),
+    )
+
+    report = validate_phase_braid_word_graph(
+        controller,
+        (chromosome_state(),),
+        (SIGMA1,),
+        (SIGMA1,),
+    )
+
+    assert report.representation_report.passed is True
+    assert report.generator_binding_failures == (1,)
+    assert report.passed is False
