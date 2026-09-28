@@ -123,7 +123,7 @@ VALIDATED FOR THE DECLARED FIXTURE.
 
 **T15 — Canonical import fail-closed rule.** A cross-repository record with an unsupported schema version, missing required fields, non-positive correction denominator, or noncanonical target phase outside \([0,e_p)\) is rejected rather than normalized or silently repaired. EXECUTABLE / PROVENANCE-SAFE.
 
-**H6 remains OPEN globally.** T14 validates one canonical commuting fixture, not every active ARPL channel or every \(h\). Promotion of the general bridge requires broader generated cross-repository agreement tests.
+**Status note for H6 — remains OPEN globally..** T14 validates one canonical commuting fixture, not every active ARPL channel or every \(h\). Promotion of the general bridge requires broader generated cross-repository agreement tests.
 
 
 ## Matched permutation experiment harness v0.2
@@ -136,7 +136,7 @@ VALIDATED FOR THE DECLARED FIXTURE.
 
 **T18 — Factorial and nonfinite guards.** The harness rejects an exhaustive permutation space above its declared cap and rejects nonfinite metric outputs. EXECUTABLE / FAIL-CLOSED.
 
-**H5 remains OPEN.** The experiment harness operationalizes a fair test of phase-order utility; it does not establish utility. Any promotion requires a preregistered metric, direction, domain, and matched control policy before outcomes are inspected.
+**Status note for H5 — remains OPEN..** The experiment harness operationalizes a fair test of phase-order utility; it does not establish utility. Any promotion requires a preregistered metric, direction, domain, and matched control policy before outcomes are inspected.
 
 
 ## Chromosome D/I/T/R exhaustive matched null v0.2
@@ -147,7 +147,7 @@ VALIDATED FOR THE DECLARED FIXTURE.
 
 **T21 — No unique phase optimum under segment-count metric.** For the current phase observation, the selected word is \(R,T,D,I\) and produces 6 segments. Under segment-count maximize, no control is better but 11 controls tie and 12 are worse. Under segment-count minimize, 12 controls are better and 11 tie. Therefore the phase word is not uniquely optimal under either direction. VERIFIED REFERENCE COUNTEREXAMPLE.
 
-**H5 remains OPEN.** The D/I/T/R toy domain demonstrates order sensitivity and matched-null evaluation, not biological advantage or universal phase utility.
+**Status note for H5 — remains OPEN..** The D/I/T/R toy domain demonstrates order sensitivity and matched-null evaluation, not biological advantage or universal phase utility.
 
 
 ## Explicit braid validation gate v0.2
@@ -214,7 +214,7 @@ match the corpus exactly, as do every declared cumulative LCM modulus, branching
 
 **T30 — Self-checking case validation.** BIONTOLOGY now reconstructs each imported case from its channel records and verifies declared prime labels, refinement moduli, branching factors, and boolean probe hit vectors. Corrupted clock and probe negative controls return explicit validation failures. EXECUTABLE / FAIL-CLOSED.
 
-**H6 status update.** The cross-repository bridge is now validated on a multi-h, multi-channel finite corpus rather than a single fixture. A universal all-h, all-active-channel commuting theorem remains OPEN.
+**Status note for H6 — status update..** The cross-repository bridge is now validated on a multi-h, multi-channel finite corpus rather than a single fixture. A universal all-h, all-active-channel commuting theorem remains OPEN.
 
 
 ## Phase-selected operator word graph v0.2
@@ -300,13 +300,3 @@ A behavioral phase address is defined relative to a declared controller and vali
 ### Terminology correction
 
 The phrase validated braid representation on a declared finite domain is reserved for domains that pass T46 in addition to Artin, distant-commutation, and inverse checks. Earlier finite-state relation checks remain valid relation tests but are not by themselves representation-on-domain proofs.
-
-## Multi-h cross-repository ARPL corpus v0.2
-
-**T28 — Multi-h artifact identity.** The canonical bridge corpus arpl_multih_corpus_v1.json is byte-identical in On-Primes and BIONTOLOGY, with Git blob SHA 7093262e1a8f737e583e890f9f48c3ff3a4ae068. The corpus contains 5 base separations and 26 active channel records. VALIDATED / CROSS-REPO ARTIFACT IDENTITY.
-
-**T29 — Multi-h finite commuting validation.** For h in {6,12,18,30,42}, the declared active-channel records were independently recomputed from the ARPL definitions. All 26 tuples (p, e_p, rho_p, w_p) match the corpus exactly, as do every declared cumulative LCM modulus, branching factor, and probe hit vector. VALIDATED ON THE DECLARED 5-CASE / 26-CHANNEL CORPUS.
-
-**T30 — Self-checking case validation.** BIONTOLOGY reconstructs each imported case from its channel records and verifies declared prime labels, refinement moduli, branching factors, and boolean probe hit vectors. Corrupted clock and probe negative controls return explicit validation failures. EXECUTABLE / FAIL-CLOSED.
-
-**H6 status update.** The cross-repository bridge is now validated on a multi-h, multi-channel finite corpus rather than a single fixture. A universal all-h, all-active-channel commuting theorem remains OPEN.
