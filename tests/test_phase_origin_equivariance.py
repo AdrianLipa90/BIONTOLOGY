@@ -1,7 +1,9 @@
-from fractions import Fraction
+import json
+from pathlib import Path
 
 from biontology.control import MatchedPhaseWordController, PhaseOrderBinding
 from biontology.core import Operator
+from biontology.integrations.arpl import ARPLPhaseBridge
 from biontology.phase import PhaseChannel, RelationalPhaseLaw
 
 
@@ -80,24 +82,20 @@ def test_phase_rank_order_is_exactly_time_shift_equivariant_over_full_clock():
 
 
 def test_arpl_h6_to_h12_fixture_is_one_tick_target_translation():
-    h6 = RelationalPhaseLaw(
-        (
-            PhaseChannel("p5", 2, target=1, weight=2),
-            PhaseChannel("p7", 3, target=1, weight=Fraction(4, 3)),
-            PhaseChannel("p11", 5, target=2, weight=Fraction(8, 7)),
-            PhaseChannel("p13", 6, target=2, weight=Fraction(10, 9)),
-            PhaseChannel("p19", 9, target=5, weight=Fraction(16, 15)),
-        )
-    )
-    h12 = RelationalPhaseLaw(
-        (
-            PhaseChannel("p5", 2, target=0, weight=2),
-            PhaseChannel("p7", 3, target=0, weight=4 / 3),
-            PhaseChannel("p11", 5, target=1, weight=8 / 7),
-            PhaseChannel("p13", 6, target=1, weight=10 / 9),
-            PhaseChannel("p19", 9, target=4, weight=16 / 15),
-        )
-    )
+    fixture_path = Path(__file__).parent / "fixtures" / "arpl_multih_corpus_v1.json"
+    corpus = json.loads(fixture_path.read_text(encoding="utf-8"))
+
+    cases = {case["h"]: case for case in corpus["cases"]}
+    h6 = ARPLPhaseBridge.from_exported_records(
+        6,
+        cases[6]["records"],
+        source_ref=corpus["source_ref"],
+    ).law
+    h12 = ARPLPhaseBridge.from_exported_records(
+        12,
+        cases[12]["records"],
+        source_ref=corpus["source_ref"],
+    ).law
 
     assert h6.shift_targets(-1) == h12
     assert h6.common_modulus == h12.common_modulus == 90
