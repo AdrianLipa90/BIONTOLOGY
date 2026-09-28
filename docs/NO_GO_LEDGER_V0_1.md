@@ -45,3 +45,22 @@ The D/I/T/R reference chromosome is an abstract ordered-segment test domain. Dem
 ## NG-009 — Finite-state Artin PASS is not automatically a global braid representation
 
 Passing \(ABA=BAB\) and distant commutation checks on a finite validation set proves those relations only on that declared set. A global braid-group representation additionally requires a declared invariant domain, generator invertibility, and relation closure across that domain. Finite regression success must not be promoted beyond its tested scope.
+
+
+## NG-010 — Syntactic word diversity is not behavioral diversity
+
+Different phase-selected operator permutations can collapse to the same structural action on a declared validation domain. Counting distinct words therefore overestimates path-sensitive behavior unless a behavioral quotient is also computed.
+
+The reference identity-operator fixture has four distinct selected words but one behavioral class.
+
+## NG-011 — Phase-clock resolution is not behavioral period
+
+A large common modular clock does not imply equally complex operator or state dynamics. The executable stack therefore tracks phase-clock period, selected-word period, and behavioral period separately.
+
+The reference one-operator fixture has phase modulus \(5\) but word period \(1\); the identity three-operator fixture has phase/word period \(30\) but behavioral period \(1\).
+
+## NG-012 — Braid terminology requires validated generator identity
+
+An operator word is not admitted as a braid word merely because its operators are noncommuting or have braid-like names. Every bound operator occurrence must be identity-equal to a member of a generator family that passed the declared finite-domain Artin, distant-commutation, and inverse gate.
+
+A phase controller containing an unvalidated bound operator fails the phase-braid admission report.
