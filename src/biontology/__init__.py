@@ -173,3 +173,18 @@ __all__ += [
     "build_phase_word_graph",
     "quotient_phase_word_graph_by_behavior",
 ]
+
+
+from .morphism import (
+    FiniteOperatorMorphismReport,
+    MorphismFailure,
+    NamedTransition,
+    validate_finite_operator_morphism,
+)
+
+__all__ += [
+    "FiniteOperatorMorphismReport",
+    "MorphismFailure",
+    "NamedTransition",
+    "validate_finite_operator_morphism",
+]
