@@ -57,6 +57,7 @@ from biontology.cymatics import (
     refinement_pullback_matrix,
     refinement_strain_tensor,
     residual_relational_gram_profile,
+    residual_centered_geometry_profile,
     residual_phase_distance_profile,
     residual_phase_kernel_profile,
     three_state_permutation_irrep_projectors,
@@ -3000,4 +3001,136 @@ def test_residual_phase_distance_matches_kernel_autocorrelation_identity():
             - kernel.lag_autocorrelation[lag]
         )
         for lag in range(3)
+    )
+
+
+def test_centered_residual_geometry_is_reference_free_and_rank_one_on_two_classes():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    states = (state(0), state(1), state(2))
+
+    reports = (
+        phase_operator_coupling_report(
+            controller,
+            states,
+        ),
+        phase_operator_coupling_report(
+            controller,
+            states,
+            reference_word=(),
+        ),
+        phase_operator_coupling_report(
+            controller,
+            states,
+            reference_word=(right, left),
+        ),
+    )
+    geometries = tuple(
+        residual_centered_geometry_profile(
+            coupling_residual_phase_profile(report)
+        )
+        for report in reports
+    )
+
+    first = geometries[0]
+    assert all(
+        geometry.centered_gram == first.centered_gram
+        for geometry in geometries[1:]
+    )
+    assert all(
+        geometry.exact_affine_rank == first.exact_affine_rank
+        for geometry in geometries[1:]
+    )
+
+    assert first.exact_affine_rank == 1
+    assert first.squared_radii == (Fraction(3, 2),) * 6
+    assert first.mean_squared_radius == Fraction(3, 2)
+
+    expected = tuple(
+        tuple(
+            Fraction(3, 2)
+            if left_tick % 2 == right_tick % 2
+            else Fraction(-3, 2)
+            for right_tick in range(6)
+        )
+        for left_tick in range(6)
+    )
+    assert first.centered_gram == expected
+
+
+def test_centered_residual_geometry_reconstructs_squared_distances_exactly():
+    residual = CouplingResidualPhaseProfile(
+        clock_modulus=3,
+        state_count=1,
+        phase_blocks=(
+            ((0,),),
+            ((1,),),
+            ((2,),),
+        ),
+        minimal_period=3,
+    )
+
+    distance = residual_phase_distance_profile(residual)
+    geometry = residual_centered_geometry_profile(residual)
+
+    assert geometry.exact_affine_rank == 1
+    assert geometry.centered_gram == (
+        (Fraction(1), Fraction(0), Fraction(-1)),
+        (Fraction(0), Fraction(0), Fraction(0)),
+        (Fraction(-1), Fraction(0), Fraction(1)),
+    )
+    assert geometry.squared_radii == (
+        Fraction(1),
+        Fraction(0),
+        Fraction(1),
+    )
+    assert geometry.mean_squared_radius == Fraction(2, 3)
+
+    reconstructed = tuple(
+        tuple(
+            geometry.centered_gram[left][left]
+            + geometry.centered_gram[right][right]
+            - 2 * geometry.centered_gram[left][right]
+            for right in range(3)
+        )
+        for left in range(3)
+    )
+    assert reconstructed == distance.squared_distances
+
+
+def test_centered_residual_geometry_collapses_constant_behavior_to_rank_zero():
+    residual = CouplingResidualPhaseProfile(
+        clock_modulus=4,
+        state_count=2,
+        phase_blocks=(
+            (
+                (1, 0),
+                (0, 1),
+            ),
+        ) * 4,
+        minimal_period=1,
+    )
+
+    geometry = residual_centered_geometry_profile(residual)
+
+    assert geometry.exact_affine_rank == 0
+    assert geometry.squared_radii == (Fraction(0),) * 4
+    assert geometry.mean_squared_radius == 0
+    assert all(
+        value == 0
+        for row in geometry.centered_gram
+        for value in row
     )
