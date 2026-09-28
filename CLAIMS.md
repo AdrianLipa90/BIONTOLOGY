@@ -1762,3 +1762,137 @@ P_smathcal G_RP_s^T.
 }
 ]
 Hence rank and the unlabeled spectrum of the complete relational Gram are phase-origin invariant, while the labelled cross-time blocks undergo only simultaneous cyclic relabelling of both phase indices. The branch test checks (sin{1,2,7,13}) on the matched ARPL-30 synthetic carrier. DERIVED / EXECUTABLE CONTRACT.
+
+
+## Residual phase kernel and exact Wiener–Khinchin scalar
+
+**T144 — Residual phase kernel is a two-sided orthogonal invariant scalar Gram.** Define
+[
+oxed{
+kappa_{ts}
+=
+operatorname{Tr}(R_t^TR_s)
+=
+langle R_t,R_sangle_F.
+}
+]
+Then (kappa) is the Gram matrix of the vectorized residuals, hence symmetric positive semidefinite with
+[
+operatorname{rank}kappale d^2.
+]
+For common orthogonal left and right frame changes
+[
+R_tmapsto Q_LR_tQ_R,
+qquad
+Q_L^TQ_L=Q_R^TQ_R=I,
+]
+[
+oxed{
+kappa'_{ts}=kappa_{ts}.
+}
+]
+DERIVED / EXECUTABLE.
+
+**T145 — Exact finite matrix Wiener–Khinchin relation.** Define the cyclic lag autocorrelation
+[
+a_ell
+=
+rac1L
+sum_{t=0}^{L-1}
+langle R_t,R_{t+ell}angle_F.
+]
+With the unnormalised finite Fourier transform
+[
+widehat R_k
+=
+sum_{t=0}^{L-1}
+R_t e^{-2pi i kt/L},
+]
+the Fourier transform of (a_ell) satisfies
+[
+oxed{
+widehat a_k
+=
+rac1L
+|widehat R_k|_F^2.
+}
+]
+Therefore (widehat a_k=0) iff the complete matrix harmonic (widehat R_k) vanishes. DERIVED EXACTLY.
+
+**T146 — Scalar lag autocorrelation preserves the exact residual harmonic support and period.** From T145,
+[
+oxed{
+S_a=S_R.
+}
+]
+Consequently the true minimal cyclic period of the scalar autocorrelation equals the directed residual period:
+[
+oxed{
+P_a=P_R.
+}
+]
+The implementation computes both supports independently through the exact cyclotomic layer and fails closed if either support or period differs. DERIVED / EXECUTABLE.
+
+**T147 — Orientation-loss control is recovered by the scalar phase kernel.** For the declared six-clock three-state control,
+[
+a_ell
+=
+(6,3,6,3,6,3),
+]
+so
+[
+P_a=2
+]
+and the exact lag-domain support is
+[
+oxed{
+S_a={0,3}=S_R.
+}
+]
+Thus the scalar kernel retains the directed residual period even though the instantaneous Gram-energy period has collapsed to (P_E=1). VERIFIED EXACTLY.
+
+**T148 — Scalar phase kernel can retain the directed period when antisymmetric orientation vanishes identically.** For the one-dimensional period-three negative orientation control,
+[
+P_R=3,
+qquad
+Omega_t^{(ell)}equiv0.
+]
+Nevertheless
+[
+a_ell
+=
+left(
+rac53,
+rac23,
+rac23
+ight),
+]
+which has exact period
+[
+oxed{
+P_a=3.
+}
+]
+Thus the Frobenius phase kernel and the antisymmetric orientation tensor are complementary diagnostics. VERIFIED EXACTLY.
+
+**T149 — Small finite falsification sweep for autocorrelation period equality.** Every scalar sequence over the alphabet
+[
+{-1,0,1}
+]
+on clocks
+[
+1le Lle8
+]
+was checked independently for
+[
+P_a=P_R.
+]
+All
+[
+oxed{9840/9840}
+]
+cases passed. This finite sweep is corroborative; T145–T146 provide the general finite proof.
+
+### Residual-phase-kernel boundary
+
+The scalar kernel preserves the harmonic support of the residual sequence but does not preserve its full matrix orientation or state-space geometry. It is invariant under a much larger common left/right orthogonal frame action than the complete matrix-valued relational Gram. It is therefore a compact spectral/period invariant, not a lossless reconstruction of (R_t).
