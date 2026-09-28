@@ -17,6 +17,8 @@ from biontology.cymatics import (
     coupling_energy_phase_profile,
     coupling_residual_phase_profile,
     cymatic_response_tensor,
+    exact_invariant_sector_harmonic_support,
+    exact_matrix_harmonic_support,
     fixed_word_transition_matrix,
     identity_matrix,
     joint_phase_operator_transition_matrix,
@@ -1639,3 +1641,121 @@ def test_combined_selector_period_sets_joint_refinement_activation_scale():
             joint_period,
             levels,
         ) == activation
+
+
+def test_exact_harmonic_support_can_be_sparse_without_reducing_minimal_period():
+    field = (
+        ((1,),),
+        ((0,),),
+        ((-1,),),
+        ((0,),),
+    )
+
+    support = exact_matrix_harmonic_support(field)
+
+    assert support.clock_modulus == 4
+    assert support.minimal_period == 4
+    assert support.active_period_indices == (1, 3)
+    assert support.active_orders == (4,)
+    assert support.lifted_clock_indices == (1, 3)
+    assert support.mixing_component_size == 4
+    assert support.mixing_components == ((0, 1, 2, 3),)
+    assert support.support_generates_minimal_period
+
+
+def test_arpl30_exact_harmonic_support_resolves_state_irreps():
+    identity = Operator("I", lambda current: current)
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+            PhaseOrderBinding(identity, 2),
+        ),
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0), state(1), state(2)),
+    )
+    profile = coupling_energy_phase_profile(report)
+
+    global_support = exact_matrix_harmonic_support(
+        profile.phase_blocks,
+    )
+    trivial, standard = three_state_permutation_irrep_projectors()
+    trivial_support = exact_invariant_sector_harmonic_support(
+        profile.phase_blocks,
+        trivial,
+    )
+    standard_support = exact_invariant_sector_harmonic_support(
+        profile.phase_blocks,
+        standard,
+    )
+
+    assert global_support.minimal_period == 2
+    assert global_support.active_period_indices == (0, 1)
+    assert global_support.active_orders == (1, 2)
+    assert global_support.lifted_clock_indices == (0, 15)
+    assert global_support.mixing_component_size == 2
+    assert global_support.mixing_components == tuple(
+        (character, character + 15)
+        for character in range(15)
+    )
+
+    assert trivial_support.zero_field
+    assert trivial_support.minimal_period == 1
+    assert trivial_support.active_period_indices == ()
+    assert trivial_support.lifted_clock_indices == ()
+    assert trivial_support.mixing_component_size == 1
+    assert trivial_support.mixing_components == tuple(
+        (character,)
+        for character in range(30)
+    )
+
+    assert not standard_support.zero_field
+    assert standard_support.minimal_period == 2
+    assert standard_support.active_period_indices == (0, 1)
+    assert standard_support.lifted_clock_indices == (0, 15)
+    assert standard_support.mixing_component_size == 2
+    assert standard_support.mixing_components == global_support.mixing_components
+
+
+def test_sector_harmonic_support_rejects_noninvariant_projector():
+    field = (
+        (
+            (0, 0, 0),
+            (0, 0, 0),
+            (0, 0, 0),
+        ),
+        (
+            (2, -1, -1),
+            (-1, 2, -1),
+            (-1, -1, 2),
+        ),
+    )
+    noninvariant = (
+        (1, 0, 0),
+        (0, 0, 0),
+        (0, 0, 0),
+    )
+
+    try:
+        exact_invariant_sector_harmonic_support(
+            field,
+            noninvariant,
+        )
+    except ValueError as exc:
+        assert "commute" in str(exc)
+    else:
+        raise AssertionError(
+            "non-invariant sector projector must fail closed"
+        )
