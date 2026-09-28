@@ -217,3 +217,23 @@ def test_canonical_cross_repo_fixture_reconstructs_exact_clock_and_hits():
         Fraction(4, 3),
         Fraction(8, 7),
     )
+
+
+
+def test_noncanonical_exported_target_phase_fails_closed():
+    payload = {
+        "schema": ARPL_RECORD_SCHEMA,
+        "prime": 5,
+        "period": 2,
+        "target_phase": 3,
+        "correction_numerator": 2,
+        "correction_denominator": 1,
+        "provenance": "x",
+    }
+
+    try:
+        ARPLChannelRecord.from_exported_record(payload)
+    except ValueError as exc:
+        assert "already be canonical" in str(exc)
+    else:
+        raise AssertionError("noncanonical exported target phase must fail closed")
