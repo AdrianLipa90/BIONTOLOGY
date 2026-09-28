@@ -253,3 +253,18 @@ is computed only relative to the supplied validation states. A finite-domain col
 ### Quotient boundary
 
 Behavioral equivalence is an observational equivalence on the declared validation domain. It must not be promoted to equality of operators, algebraic identities on unrestricted states, or biological/physical equivalence without a separate proof.
+
+
+## Phase-driven braid-word graph gate v0.2
+
+**D15 — Phase-braid word gate.** A phase-selected operator word is admitted to braid terminology on a declared validation domain only when every bound operator occurrence is identity-equal to a member of a generator family that passes the finite-domain Artin, distant-commutation, and supplied-inverse representation gate.
+
+**T39 — Combined representation/word/behavior report.** The executable phase-braid validator returns the finite-domain braid representation report, the exact phase-selected word graph, the behavioral quotient on the same validation states, and explicit generator-binding failures. PASS requires the braid representation gate and zero binding failures. EXECUTABLE / FAIL-CLOSED.
+
+**T40 — Reference phase-driven braid orbit.** Binding the validated adjacent swaps \(\sigma_1,\sigma_2,\sigma_3\) to the canonical \(2,3,5\) phase channels produces a common clock \(L=30\), four distinct phase-selected braid words, and four distinct behavioral classes on the declared four-segment chromosome validation states. VERIFIED FINITE-DOMAIN RESULT.
+
+**T41 — Unvalidated binding rejection.** If a phase controller binds an operator occurrence that is not identity-equal to any generator in the validated braid family, the phase-braid report returns FAIL even when the supplied generator representation itself passes. VERIFIED NEGATIVE CONTROL.
+
+### Braid-word boundary
+
+This gate licenses the wording phase-selected braid words only relative to the declared finite-domain representation. It does not establish faithfulness, global representation on arbitrary states, physical braiding, quasiparticles, or a biological braid mechanism.
