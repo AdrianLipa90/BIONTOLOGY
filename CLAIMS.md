@@ -1350,3 +1350,75 @@ so no residual-only or energy-only harmonic remains. The exact quadratic closure
 ### Gram harmonic-transfer boundary
 
 The Gram field (R_t^TR_t) is a quadratic energy representation. It may erase orientation-sensitive harmonics and generate quadratic harmonics. Therefore its Fourier support is not a lossless encoding of directed phase/operator dynamics. T120–T123 are finite harmonic-analysis statements only.
+
+
+## Invariant-sector harmonic direct sum
+
+**T124 — Complete invariant-sector families reconstruct global harmonic support.** Let
+[
+P_a=P_a^T=P_a^2
+]
+be non-zero state projectors satisfying
+[
+P_aP_b=0
+quad(a
+e b),
+qquad
+sum_a P_a=I,
+]
+and assume
+[
+[P_a,C_t]=0
+]
+for every phase block (C_t). Then
+[
+C_t
+=
+igoplus_a
+P_aC_tP_a
+]
+and the exact global Fourier support is the union of the sector supports:
+[
+oxed{
+S_{m global}
+=
+igcup_a S_a.
+}
+]
+The implementation validates completeness, orthogonality, invariance and exact support reconstruction fail-closed. DERIVED / EXECUTABLE.
+
+**T125 — Global minimal period is the LCM of invariant-sector periods.** Under T124, if the sector fields have minimal periods (q_a), then
+[
+oxed{
+q_{m global}
+=
+operatorname{lcm}_a(q_a).
+}
+]
+A generic two-sector control with sector periods (2) and (3) reconstructs global period (6) exactly. DERIVED / VERIFIED FINITE CONTROL.
+
+**T126 — ARPL-30 state-irrep direct sum reconstructs the global period and support.** For the exact trivial/standard projector pair of the declared three-state carrier:
+[
+(q_{m triv},q_{m std})
+=
+(1,2),
+]
+so
+[
+operatorname{lcm}(1,2)=2=q_{m global}.
+]
+The sector support union is
+[
+arnothing
+cup
+{0,15}
+=
+{0,15}
+=
+S_{m global}.
+]
+VERIFIED EXACTLY.
+
+### Direct-sum boundary
+
+T124–T126 require a complete family of invariant orthogonal projectors. An incomplete, overlapping, non-invariant or degenerate projector family is rejected. These statements are finite representation/harmonic-analysis results, not physical superselection rules.
