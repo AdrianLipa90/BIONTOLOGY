@@ -78,9 +78,10 @@ __all__ += [
 ]
 
 
-from .integrations.arpl import ARPLChannelRecord, ARPLPhaseBridge
+from .integrations.arpl import ARPLChannelRecord, ARPLPhaseBridge, ARPL_RECORD_SCHEMA
 
 __all__ += [
     "ARPLChannelRecord",
+    "ARPL_RECORD_SCHEMA",
     "ARPLPhaseBridge",
 ]
