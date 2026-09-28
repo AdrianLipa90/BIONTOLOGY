@@ -8,6 +8,7 @@ from biontology.control import (
 from biontology.core import Operator, RelationalState
 from biontology.cymatics import (
     build_fractal_orbital_cymatic_operator,
+    build_parity_coupled_fourier_block,
     commutator_residual,
     cymatic_response_tensor,
     fixed_word_transition_matrix,
@@ -20,7 +21,9 @@ from biontology.cymatics import (
     phase_coherence_scalar,
     phase_operator_coupling_report,
     phase_shift_matrix,
+    parity_fourier_pair,
     quadratic_form,
+    refinement_character_origin,
     refinement_defect,
     refinement_detail,
     refinement_detail_matrix,
@@ -29,6 +32,7 @@ from biontology.cymatics import (
     refinement_pullback,
     refinement_pullback_matrix,
     refinement_strain_tensor,
+    three_state_permutation_irrep_projectors,
     transport_laplacian,
     transpose,
 )
@@ -835,3 +839,96 @@ def test_arpl30_standard_pair_closed_form_matches_full_matrix_spectrum():
                 expected,
                 atol=2.0e-9,
             )
+
+
+def test_three_state_projector_helper_is_exact():
+    trivial, standard = three_state_permutation_irrep_projectors()
+
+    assert matrix_multiply(trivial, trivial) == trivial
+    assert matrix_multiply(standard, standard) == standard
+    assert matrix_multiply(trivial, standard) == (
+        (Fraction(0), Fraction(0), Fraction(0)),
+        (Fraction(0), Fraction(0), Fraction(0)),
+        (Fraction(0), Fraction(0), Fraction(0)),
+    )
+    assert matrix_multiply(standard, trivial) == (
+        (Fraction(0), Fraction(0), Fraction(0)),
+        (Fraction(0), Fraction(0), Fraction(0)),
+        (Fraction(0), Fraction(0), Fraction(0)),
+    )
+
+    state_factor = (
+        (2, -1, -1),
+        (-1, 2, -1),
+        (-1, -1, 2),
+    )
+    assert tuple(
+        tuple(3 * value for value in row)
+        for row in standard
+    ) == state_factor
+
+
+def test_arpl30_fourier_pair_preserves_refinement_origin():
+    origins = {
+        2: [],
+        6: [],
+        30: [],
+    }
+    for character in range(30):
+        origins[
+            refinement_character_origin(
+                (2, 6, 30),
+                character,
+            )
+        ].append(character)
+
+    assert tuple(origins[2]) == (0, 15)
+    assert tuple(origins[6]) == (5, 10, 20, 25)
+    assert len(origins[30]) == 24
+
+    for character in range(15):
+        left, right = parity_fourier_pair(30, character)
+        assert refinement_character_origin(
+            (2, 6, 30),
+            left,
+        ) == refinement_character_origin(
+            (2, 6, 30),
+            right,
+        )
+
+
+def test_arpl30_analytic_standard_blocks_have_exact_selection_metadata():
+    blocks = tuple(
+        build_parity_coupled_fourier_block(
+            modulus=30,
+            phase_index=character,
+            refinement_levels=(2, 6, 30),
+            alpha=1,
+            beta=1,
+            gamma=1,
+            eta=1,
+            orbital_sector_eigenvalue=3,
+            coupling_sector_eigenvalue=3,
+        )
+        for character in range(15)
+    )
+
+    assert len(blocks) == 15
+    assert tuple(
+        block.refinement_origin
+        for block in blocks
+        if block.phase_index in (0, 5, 10)
+    ) == (2, 6, 6)
+    assert sum(
+        2.0 * (
+            block.matrix[0][0]
+            + block.matrix[1][1]
+        )
+        for block in blocks
+    ) == 438.0
+
+    for block in blocks:
+        assert block.paired_phase_index == block.phase_index + 15
+        assert block.matrix[0][1] == -1.5
+        assert block.matrix[1][0] == -1.5
+        assert block.eigenvalues[0] <= block.eigenvalues[1]
