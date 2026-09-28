@@ -504,10 +504,10 @@ Direct (90	imes90) numerical spectrum versus the block formula agrees to approxi
 8.9	imes10^{-15}.
 ]
 
-Four new block tests were added. A local compatible cymatics reconstruction now gives
+Seven block-decomposition tests are now present: four direct full-matrix tests plus three analytic-helper tests. A local compatible reconstruction of the current cymatics suite gives
 
 [
-oxed{22/22	ext{ PASS}}.
+oxed{25/25	ext{ PASS}}.
 ]
 
 Receipt:
