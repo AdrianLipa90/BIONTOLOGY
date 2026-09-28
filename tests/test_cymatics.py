@@ -9,7 +9,9 @@ from biontology.core import Operator, RelationalState
 from biontology.cymatics import (
     build_fractal_orbital_cymatic_operator,
     build_parity_coupled_fourier_block,
+    combined_periodic_fourier_cosets,
     commutator_residual,
+    coupling_energy_phase_profile,
     cymatic_response_tensor,
     fixed_word_transition_matrix,
     identity_matrix,
@@ -24,6 +26,8 @@ from biontology.cymatics import (
     parity_fourier_pair,
     parity_refinement_is_compatible,
     parity_refinement_commutator_frobenius_squared,
+    periodic_fourier_cosets,
+    periodic_mask_refinement_is_compatible,
     quadratic_form,
     refinement_character_origin,
     refinement_defect,
@@ -39,6 +43,10 @@ from biontology.cymatics import (
     transpose,
 )
 from biontology.phase import PhaseChannel, RelationalPhaseLaw
+from biontology.word_graph import (
+    build_phase_word_graph,
+    quotient_phase_word_graph_by_behavior,
+)
 
 
 def state(index: int) -> RelationalState:
@@ -999,3 +1007,140 @@ def test_parity_refinement_compatibility_theorem_matches_exact_matrices():
         raise AssertionError(
             "parity refinement compatibility must reject odd fine clocks"
         )
+
+
+def test_coupling_energy_period_compresses_word_period_on_arpl30_fixture():
+    identity = Operator("I", lambda current: current)
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+            PhaseOrderBinding(identity, 2),
+        ),
+    )
+    states = (state(0), state(1), state(2))
+
+    word_graph = build_phase_word_graph(controller)
+    behavior = quotient_phase_word_graph_by_behavior(
+        controller,
+        states,
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        states,
+    )
+    profile = coupling_energy_phase_profile(report)
+
+    assert law.common_modulus == 30
+    assert word_graph.minimal_period == 30
+    assert behavior.behavioral_period == 2
+    assert profile.minimal_period == 2
+
+    assert word_graph.minimal_period % behavior.behavioral_period == 0
+    assert behavior.behavioral_period % profile.minimal_period == 0
+    assert law.common_modulus % word_graph.minimal_period == 0
+
+    assert profile.fourier_block_size_bound == 2
+    assert profile.fourier_block_count == 15
+    assert profile.fourier_cosets == tuple(
+        (character, character + 15)
+        for character in range(15)
+    )
+
+    state_factor = (
+        (2, -1, -1),
+        (-1, 2, -1),
+        (-1, -1, 2),
+    )
+    zero = (
+        (0, 0, 0),
+        (0, 0, 0),
+        (0, 0, 0),
+    )
+    assert profile.phase_blocks == tuple(
+        state_factor if phase % 2 else zero
+        for phase in range(30)
+    )
+
+
+def test_identity_action_has_unit_coupling_period_despite_full_word_period():
+    identity_a = Operator("A", lambda current: current)
+    identity_b = Operator("B", lambda current: current)
+    identity_c = Operator("C", lambda current: current)
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(identity_a, 0),
+            PhaseOrderBinding(identity_b, 1),
+            PhaseOrderBinding(identity_c, 2),
+        ),
+    )
+
+    word_graph = build_phase_word_graph(controller)
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0),),
+    )
+    profile = coupling_energy_phase_profile(report)
+
+    assert word_graph.minimal_period == 30
+    assert profile.minimal_period == 1
+    assert profile.fourier_block_size_bound == 1
+    assert profile.fourier_block_count == 30
+    assert all(len(coset) == 1 for coset in profile.fourier_cosets)
+
+
+def test_periodic_fourier_cosets_and_refinement_compatibility_are_general():
+    for modulus in (12, 18, 30, 60):
+        divisors = tuple(
+            period
+            for period in range(1, modulus + 1)
+            if modulus % period == 0
+        )
+
+        for period in divisors:
+            cosets = periodic_fourier_cosets(
+                modulus,
+                period,
+            )
+            flattened = tuple(
+                character
+                for coset in cosets
+                for character in coset
+            )
+
+            assert len(cosets) == modulus // period
+            assert all(len(coset) == period for coset in cosets)
+            assert tuple(sorted(flattened)) == tuple(range(modulus))
+
+            for coarse in divisors:
+                assert periodic_mask_refinement_is_compatible(
+                    period,
+                    coarse,
+                    modulus,
+                ) == (coarse % period == 0)
+
+    assert combined_periodic_fourier_cosets(
+        60,
+        (2, 3, 5),
+    ) == periodic_fourier_cosets(
+        60,
+        30,
+    )
