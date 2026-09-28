@@ -187,3 +187,19 @@ distinct behavioral classes, and behavioral period
 \]
 
 Thus the reference result survives the stronger representation criterion.
+
+## 9. Multi-h ARPL phase grammar
+
+The shared five-case ARPL corpus now has exact neutral word-graph signatures:
+
+| h | common clock | minimal word period | distinct words | collision probability | effective word count |
+|---:|---:|---:|---:|---:|---:|
+| 6 | 90 | 90 | 34 | 1/27 | 27 |
+| 12 | 90 | 90 | 34 | 1/27 | 27 |
+| 18 | 180 | 180 | 55 | 427/16200 | 16200/427 |
+| 30 | 180 | 180 | 52 | 139/5400 | 5400/139 |
+| 42 | 180 | 180 | 26 | 773/16200 | 16200/773 |
+
+The h=6 and h=12 graphs are related by an exact one-tick cyclic time shift. Their node and edge masses therefore coincide.
+
+The remaining cases are not time-shift conjugate to the h=6/12 graph in this corpus. Different signatures here mean different phase-selected ordering grammars under the declared neutral binding, not different physical or biological laws.
