@@ -1,3 +1,5 @@
+from itertools import permutations
+
 from biontology.braid import (
     check_braid_relation,
     check_commutation_relation,
@@ -14,6 +16,13 @@ from biontology.phase import PhaseChannel, RelationalPhaseLaw
 
 def chromosome_state(labels=("a", "b", "c", "d")):
     return encode_chromosome(Chromosome(tuple(Segment(label) for label in labels)))
+
+
+def chromosome_permutation_domain(labels=("a", "b", "c", "d")):
+    return tuple(
+        chromosome_state(order)
+        for order in permutations(labels)
+    )
 
 
 def adjacent_swap(name: str, left_index: int) -> Operator:
@@ -71,10 +80,7 @@ def test_distant_transpositions_commute():
 
 
 def test_declared_three_generator_system_passes_artin_relations_on_two_states():
-    states = (
-        chromosome_state(("a", "b", "c", "d")),
-        chromosome_state(("w", "x", "y", "z")),
-    )
+    states = chromosome_permutation_domain()
 
     report = validate_braid_relations(
         states,
@@ -129,10 +135,7 @@ def test_adjacent_swap_is_self_inverse_on_declared_state():
 
 
 def test_finite_domain_braid_representation_gate_passes_for_adjacent_swaps():
-    states = (
-        chromosome_state(("a", "b", "c", "d")),
-        chromosome_state(("w", "x", "y", "z")),
-    )
+    states = chromosome_permutation_domain()
 
     report = validate_braid_representation(
         states,
@@ -142,12 +145,14 @@ def test_finite_domain_braid_representation_gate_passes_for_adjacent_swaps():
 
     assert report.relation_report.passed is True
     assert report.inverse_failures == ()
+    assert report.closure_failures == ()
+    assert report.relation_report.state_count == 24
     assert report.passed is True
 
 
 def test_wrong_inverse_fails_representation_gate():
     report = validate_braid_representation(
-        (chromosome_state(),),
+        chromosome_permutation_domain(),
         (SIGMA1,),
         (BAD,),
     )
@@ -228,7 +233,7 @@ def test_phase_braid_gate_rejects_unvalidated_bound_operator():
 
     report = validate_phase_braid_word_graph(
         controller,
-        (chromosome_state(),),
+        chromosome_permutation_domain(),
         (SIGMA1,),
         (SIGMA1,),
     )
@@ -242,10 +247,7 @@ def test_phase_braid_gate_rejects_unvalidated_bound_operator():
 def test_phase_braid_gate_accepts_single_pass_state_iterable():
     states = (
         state
-        for state in (
-            chromosome_state(("a", "b", "c", "d")),
-            chromosome_state(("w", "x", "y", "z")),
-        )
+        for state in chromosome_permutation_domain()
     )
     law = RelationalPhaseLaw(
         (
@@ -271,5 +273,22 @@ def test_phase_braid_gate_accepts_single_pass_state_iterable():
     )
 
     assert report.passed is True
-    assert report.representation_report.relation_report.state_count == 2
-    assert report.behavior_quotient.validation_state_count == 2
+    assert report.representation_report.relation_report.state_count == 24
+    assert report.behavior_quotient.validation_state_count == 24
+
+
+
+def test_representation_gate_rejects_noninvariant_singleton_domain():
+    report = validate_braid_representation(
+        (chromosome_state(),),
+        (SIGMA1,),
+        (SIGMA1,),
+    )
+
+    assert report.relation_report.passed is True
+    assert report.inverse_failures == ()
+    assert report.closure_failures == (
+        (0, 0, "generator"),
+        (0, 0, "inverse"),
+    )
+    assert report.passed is False
