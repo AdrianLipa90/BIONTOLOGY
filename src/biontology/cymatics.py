@@ -1241,6 +1241,14 @@ class PhaseOperatorPeriodHierarchy:
             raise ValueError("coupling period must divide behavior period")
 
     @property
+    def directed_residual_period(self) -> int:
+        return self.behavior_period
+
+    @property
+    def coupling_energy_period(self) -> int:
+        return self.coupling_period
+
+    @property
     def spectral_phase_block_size_bound(self) -> int:
         return self.coupling_period
 
@@ -1272,7 +1280,14 @@ def build_phase_operator_period_hierarchy(
         frozen,
         reference_word=reference_word,
     )
+    residual_profile = coupling_residual_phase_profile(report)
     coupling = coupling_energy_phase_profile(report)
+
+    if residual_profile.minimal_period != behavior_graph.behavioral_period:
+        raise RuntimeError(
+            "directed coupling residual period must equal behavioral period "
+            "on the declared closed validation domain"
+        )
 
     return PhaseOperatorPeriodHierarchy(
         phase_period=controller.law.common_modulus,
