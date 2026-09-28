@@ -1510,3 +1510,49 @@ def test_phase_origin_translation_rotates_coupling_profiles_and_preserves_hierar
             ]
             for phase in range(law.common_modulus)
         )
+
+
+def test_arpl30_unit_block_spectrum_has_exact_gap_and_expected_multiplicities():
+    trivial = tuple(
+        cyclic_laplacian_eigenvalue(30, character)
+        + (0 if character % 5 == 0 else 1)
+        for character in range(30)
+    )
+
+    standard = []
+    for character in range(15):
+        block = build_parity_coupled_fourier_block(
+            modulus=30,
+            phase_index=character,
+            refinement_levels=(2, 6, 30),
+            alpha=1,
+            beta=1,
+            gamma=1,
+            eta=1,
+            orbital_sector_eigenvalue=3,
+            coupling_sector_eigenvalue=3,
+        )
+        for eigenvalue in block.eigenvalues:
+            standard.extend((eigenvalue, eigenvalue))
+
+    spectrum = tuple(sorted(trivial + tuple(standard)))
+
+    assert len(spectrum) == 90
+    assert abs(spectrum[0]) < 1.0e-12
+    assert abs(spectrum[1] - 1.0) < 1.0e-12
+    assert abs(spectrum[2] - 1.0) < 1.0e-12
+    assert sum(abs(value) < 1.0e-12 for value in spectrum) == 1
+    assert sum(abs(value - 1.0) < 1.0e-12 for value in spectrum) == 2
+    assert sum(abs(value - 4.0) < 1.0e-12 for value in spectrum) == 3
+
+    assert min(standard) >= 4.0 - 1.0e-12
+
+    clusters = []
+    for value in spectrum:
+        if clusters and abs(value - clusters[-1][0]) < 1.0e-10:
+            clusters[-1][1] += 1
+        else:
+            clusters.append([value, 1])
+
+    assert len(clusters) == 31
+    assert sum(multiplicity for _, multiplicity in clusters) == 90
