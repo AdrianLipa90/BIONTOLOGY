@@ -231,7 +231,37 @@ Not established:
 - physical braiding;
 - biological braid mechanism.
 
-## 8. Current no-go boundaries
+## 8. Phase-origin equivariance
+
+The modular controller is now explicitly equivariant under common target translation.
+
+For every integer \(k\),
+
+\[
+L' = L.\operatorname{shift\_targets}(-k)
+\]
+
+satisfies
+
+\[
+\operatorname{hits}_{L'}(r)
+=
+\operatorname{hits}_{L}(r+k),
+\]
+
+and the reference phase-order policy produces the same operator-occurrence permutation after the same time translation.
+
+The canonical 30-tick clock was checked exhaustively:
+
+\[
+\boxed{30/30\text{ ticks PASS}}.
+\]
+
+The shared ARPL corpus also verifies that \(h=12\) is the one-tick target translation of \(h=6\) on their common active channels.
+
+This identifies phase origin as a gauge-like choice **inside the declared discrete controller representation only**.
+
+## 9. Current no-go boundaries
 
 The active no-go ledger forbids promotion from:
 
@@ -245,7 +275,7 @@ The active no-go ledger forbids promotion from:
 - phase-clock size to behavioral complexity;
 - finite relation checks without invariant-domain closure to representation language.
 
-## 9. Current open research gates
+## 10. Current open research gates
 
 ### O1 — General ARPL bridge theorem
 
@@ -295,7 +325,7 @@ Test whether corresponding operator words preserve the declared behavioral quoti
 
 Move beyond finite invariant regression only if generator action, closure, relations, inverses, and representation properties are proved on a mathematically declared unrestricted domain.
 
-## 10. Validation / infrastructure status
+## 11. Validation / infrastructure status
 
 Local and independent reconstructed slices recorded in the repository are PASS for the modules they declare.
 
@@ -307,7 +337,7 @@ GITHUB_ACTIONS_EXECUTION = STARTUP_BLOCKED
 
 and no GitHub CI PASS is claimed from those runs.
 
-## 11. Source-of-truth files
+## 12. Source-of-truth files
 
 Use these in this order:
 
@@ -320,7 +350,7 @@ Use these in this order:
 7. docs/BRAID_VALIDATION_V0_2.md — braid gate;
 8. validation receipts — concrete finite checks.
 
-## 12. Merge boundary
+## 13. Merge boundary
 
 This branch remains a feature branch.
 
