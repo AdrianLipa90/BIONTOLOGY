@@ -177,14 +177,18 @@ __all__ += [
 
 from .morphism import (
     FiniteOperatorMorphismReport,
+    FiniteRelationalMorphismReport,
     MorphismFailure,
     NamedTransition,
     validate_finite_operator_morphism,
+    validate_finite_relational_morphism,
 )
 
 __all__ += [
     "FiniteOperatorMorphismReport",
+    "FiniteRelationalMorphismReport",
     "MorphismFailure",
     "NamedTransition",
     "validate_finite_operator_morphism",
+    "validate_finite_relational_morphism",
 ]
