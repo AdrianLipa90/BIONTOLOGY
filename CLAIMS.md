@@ -514,3 +514,72 @@ VERIFIED NEGATIVE CONTROL.
 ### Cymatics boundary
 
 T69--T78 establish finite mathematical operators and diagnostics only. They do not establish physical cymatics, Berry curvature, physical braiding, biological mechanism, a physical Hamiltonian, or a new law of nature. A non-trivial multiscale eigenmode theorem remains OPEN.
+
+
+## ARPL-30 finite spectral/refinement closure
+
+**T79 — Phase-Laplacian refinement intertwining.** For the canonical residue pullback (U_{c	o f}) between cyclic clocks with (L_cmid L_f), the finite cyclic transport Laplacian satisfies
+[
+Delta_f U_{c	o f}=U_{c	o f}Delta_c.
+]
+This was verified exactly for the ARPL refinement chain (2	o6	o30). EXECUTABLE / EXACT.
+
+**T80 — Coarse cyclic eigenmodes lift without phase-eigenvalue drift.** If
+[
+Delta_cpsi=lambdapsi,
+]
+then T79 implies
+[
+Delta_f(Upsi)=lambda(Upsi).
+]
+For the declared canonical refinement map, lifted coarse modes also lie in the kernel of the corresponding refinement-detail operator. DERIVED / EXECUTABLE.
+
+**T81 — ARPL parity mode survives (2	o6	o30).** The nonconstant mode
+[
+psi_2=(1,-1)
+]
+has eigenvalue (4) at (L=2), and its canonical pullbacks to (L=6) and (L=30) retain eigenvalue (4) exactly while carrying zero refinement-detail penalty. VERIFIED EXACTLY.
+
+**T82 — ARPL-30 identity-action control has zero structural coupling.** Binding identity actions to the canonical (2,3,5) ARPL channels leaves syntactically nontrivial phase-selected word order but gives
+[
+K_{m op-phase}=0,
+qquad
+|K|_F^2=0,
+qquad
+f_{m coupled}=0.
+]
+VERIFIED NEGATIVE CONTROL.
+
+**T83 — Synthetic S3 carrier on the ARPL-30 clock gives exact half coupling.** On the declared three-state control domain with (A=(01)), (B=(12)), and (I), bound to periods (2,3,5), the controller places (B) before (A) exactly on the 15 even source ticks. Relative to the frozen ((A,B,I)) reference,
+[
+|K|_F^2=90,
+qquad
+f_{m coupled}=rac12.
+]
+VERIFIED FINITE FIXTURE.
+
+**T84 — Exact coupling-energy tensor factorization on the synthetic ARPL-30 fixture.** For T83,
+[
+K^TK=(3I_3-J_3)otimesPi_{m odd},
+]
+where (Pi_{m odd}) projects onto the 15 odd target-phase coordinates. Therefore
+[
+operatorname{rank}(K^TK)=30,
+qquad
+dimker(K^TK)=60,
+]
+and every nonzero eigenvalue of (K^TK) equals (3). VERIFIED EXACTLY.
+
+**T85 — Protected state-symmetric sector.** Since
+[
+(3I_3-J_3)mathbf1_3=0
+]
+and permutation-orbital transport also annihilates the state-symmetric vector, the subspace
+[
+operatorname{span}{mathbf1_3}otimesmathbb R^{30}
+]
+is invariant under the full declared synthetic composite operator and reduces exactly to the one-state ARPL phase/refinement baseline. DERIVED / EXECUTABLE.
+
+### ARPL-30 spectral boundary
+
+T79--T85 close an exact finite multiscale spectral sector and an exact synthetic noncommuting coupling control. They do not establish a physical carrier, a universal operator-coupling theorem, or a new law of nature. The refinement-stable cyclic modes are compatible with standard Fourier/cyclic-refinement mathematics and must not be presented as independent novelty without a stronger invariant or prediction.
