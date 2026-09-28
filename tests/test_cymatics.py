@@ -2205,3 +2205,50 @@ def test_lagged_orientation_tensor_is_zero_for_identity_action_control():
         raise AssertionError(
             "zero cyclic lag must fail closed"
         )
+
+
+def test_lagged_orientation_harmonic_matches_gram_lost_harmonic_on_control():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    states = (state(0), state(1), state(2))
+
+    report = phase_operator_coupling_report(
+        controller,
+        states,
+        reference_word=(),
+    )
+    residual = coupling_residual_phase_profile(report)
+    energy = coupling_energy_phase_profile(report)
+    transfer = gram_harmonic_transfer_report(
+        residual,
+        energy,
+    )
+    lagged = lagged_cross_response_profile(
+        residual,
+        lag=1,
+    )
+    orientation_support = exact_matrix_harmonic_support(
+        lagged.orientation_tensors,
+    )
+
+    assert transfer.residual_only_indices == (3,)
+    assert orientation_support.minimal_period == 2
+    assert orientation_support.active_period_indices == (1,)
+    assert orientation_support.lifted_clock_indices == (3,)
+    assert (
+        orientation_support.lifted_clock_indices
+        == transfer.residual_only_indices
+    )
