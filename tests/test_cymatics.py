@@ -12,6 +12,7 @@ from biontology.cymatics import (
     build_parity_coupled_fourier_block,
     build_phase_operator_period_hierarchy,
     combined_periodic_fourier_cosets,
+    combined_periodic_selector_period,
     commutator_residual,
     coupling_energy_phase_profile,
     coupling_residual_phase_profile,
@@ -32,6 +33,8 @@ from biontology.cymatics import (
     parity_refinement_is_compatible,
     parity_refinement_commutator_frobenius_squared,
     periodic_fourier_cosets,
+    periodic_mask_preserves_refinement_origin_partition,
+    periodic_mask_refinement_activation_level,
     periodic_mask_refinement_is_compatible,
     quadratic_form,
     refinement_character_origin,
@@ -1556,3 +1559,83 @@ def test_arpl30_unit_block_spectrum_has_exact_gap_and_expected_multiplicities():
 
     assert len(clusters) == 31
     assert sum(multiplicity for _, multiplicity in clusters) == 90
+
+
+def test_periodic_selector_activation_level_matches_fourier_origin_mixing():
+    towers = (
+        (2, 6, 30),
+        (3, 6, 12),
+        (4, 12, 24),
+    )
+
+    for levels in towers:
+        fine = levels[-1]
+        periods = tuple(
+            period
+            for period in range(1, fine + 1)
+            if fine % period == 0
+        )
+
+        for selector_period in periods:
+            activation = periodic_mask_refinement_activation_level(
+                selector_period,
+                levels,
+            )
+            expected_activation = next(
+                level
+                for level in levels
+                if level % selector_period == 0
+            )
+            assert activation == expected_activation
+
+            preserves_origins = periodic_mask_preserves_refinement_origin_partition(
+                selector_period,
+                levels,
+            )
+            assert preserves_origins == (
+                selector_period != 0
+                and levels[0] % selector_period == 0
+            )
+
+            cosets = periodic_fourier_cosets(
+                fine,
+                selector_period,
+            )
+            coset_origins = tuple(
+                frozenset(
+                    refinement_character_origin(
+                        levels,
+                        character,
+                    )
+                    for character in coset
+                )
+                for coset in cosets
+            )
+            assert all(
+                len(origins) == 1
+                for origins in coset_origins
+            ) == preserves_origins
+
+
+def test_combined_selector_period_sets_joint_refinement_activation_scale():
+    levels = (2, 6, 30)
+
+    cases = (
+        ((1,), 1, 2),
+        ((2,), 2, 2),
+        ((2, 3), 6, 6),
+        ((3,), 3, 6),
+        ((2, 5), 10, 30),
+        ((3, 5), 15, 30),
+        ((2, 3, 5), 30, 30),
+    )
+
+    for periods, joint_period, activation in cases:
+        assert combined_periodic_selector_period(
+            levels[-1],
+            periods,
+        ) == joint_period
+        assert periodic_mask_refinement_activation_level(
+            joint_period,
+            levels,
+        ) == activation
