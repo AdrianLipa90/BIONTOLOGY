@@ -1051,3 +1051,264 @@ The current cymatics test file contains
 ]
 
 The orientation tensor is a finite antisymmetric representation tensor only; it is not promoted to Berry curvature, vorticity, angular momentum, or physical transport without an independent binding.
+
+
+### 14.15 Complete residual relational Gram
+
+The directed residual sequence now has one complete matrix-valued cross-time Gram object:
+
+\[
+\boxed{
+\mathcal G_R=W^TW,
+\qquad
+W=[R_0\ R_1\ \cdots\ R_{L-1}].
+}
+\]
+
+Its \((t,s)\) state block is exactly
+
+\[
+(\mathcal G_R)_{ts}=R_t^TR_s.
+\]
+
+Therefore the previously separate instantaneous energy, lagged symmetric response and lagged orientation tensor are projections of one object:
+
+\[
+C_t=(\mathcal G_R)_{tt},
+\]
+
+\[
+S_t^{(\ell)}
+=
+\frac12
+\left(
+(\mathcal G_R)_{t,t+\ell}
++
+(\mathcal G_R)_{t+\ell,t}
+\right),
+\]
+
+\[
+\Omega_t^{(\ell)}
+=
+\frac12
+\left(
+(\mathcal G_R)_{t,t+\ell}
+-
+(\mathcal G_R)_{t+\ell,t}
+\right).
+\]
+
+The complete relational Gram is invariant under one common left orthogonal frame and determines the labelled residual family modulo that frame.
+
+Receipt:
+
+\`docs/VALIDATION_RESIDUAL_RELATIONAL_GRAM_20260928.md\`.
+
+### 14.16 Residual phase kernel and exact Wiener–Khinchin scalar
+
+Taking block traces gives the scalar phase kernel
+
+\[
+\boxed{
+\kappa_{ts}
+=
+\operatorname{Tr}(R_t^TR_s)
+=
+\langle R_t,R_s\rangle_F.
+}
+\]
+
+Its cyclic lag autocorrelation is
+
+\[
+a_\ell
+=
+\frac1L
+\sum_t
+\kappa_{t,t+\ell}.
+\]
+
+The exact finite Wiener–Khinchin relation is
+
+\[
+\boxed{
+\widehat a_k
+=
+\frac1L
+\|\widehat R_k\|_F^2.
+}
+\]
+
+Hence
+
+\[
+\boxed{
+S_a=S_R,
+\qquad
+P_a=P_R.
+}
+\]
+
+A homometric six-clock control proves that \(a_\ell\) is not a complete orbit invariant: two non-dihedrally-equivalent residual sequences have the same lag autocorrelation, period and harmonic support while their full phase kernels and distance geometries differ.
+
+### 14.17 Reference-free residual geometry
+
+Pairwise residual distance is independent of the fixed reference word:
+
+\[
+\boxed{
+D^2_{ts}
+=
+\|R_t-R_s\|_F^2
+=
+\|A_t-A_s\|_F^2.
+}
+\]
+
+Zero-distance classes are exactly the finite structural behavior classes.
+
+Double-centering yields
+
+\[
+\boxed{
+B
+=
+-\frac12HD^2H,
+\qquad
+H=I-\frac1L\mathbf1\mathbf1^T,
+}
+\]
+
+the exact Gram matrix of the centered vectorized residual orbit.
+
+For the declared two-class orientation control:
+
+\[
+\operatorname{rank}\mathcal G_R=2,
+\qquad
+\operatorname{rank}B=1.
+\]
+
+Thus the reference-free affine behavior geometry is strictly lower-dimensional than the raw residual span.
+
+Centering removes exactly the \(k=0\) residual harmonic:
+
+\[
+\boxed{
+S_{\widetilde R}
+=
+S_R\setminus\{0\}.
+}
+\]
+
+The reference-free lag-distance scalar
+
+\[
+d_\ell^2
+=
+\frac1L\sum_t
+\|R_t-R_{t+\ell}\|_F^2
+\]
+
+satisfies
+
+\[
+\boxed{
+d_\ell^2=2(a_0-a_\ell),
+\qquad
+P_d=P_R.
+}
+\]
+
+For nonconstant behavior,
+
+\[
+\boxed{
+S_{d^2}
+=
+\{0\}
+\cup
+\left(S_R\setminus\{0\}\right).
+}
+\]
+
+Receipt:
+
+\`docs/VALIDATION_REFERENCE_FREE_RESIDUAL_GEOMETRY_20260928.md\`.
+
+### 14.18 Residual information hierarchy
+
+The current deterministic information flow is
+
+\[
+\boxed{
+\{R_t\}
+\longrightarrow
+\mathcal G_R
+\longrightarrow
+\kappa
+\longrightarrow
+\begin{cases}
+D^2\\
+a_\ell
+\end{cases}
+}
+\]
+
+with
+
+\[
+D^2
+\longrightarrow
+\begin{cases}
+B_{\rm centered}\\
+d_\ell^2.
+\end{cases}
+\]
+
+The executable \`ResidualInformationHierarchyReport\` rebuilds these projections from one residual profile and fails closed unless all cross-relations, period equalities and rank bounds agree.
+
+Receipt:
+
+\`docs/VALIDATION_RESIDUAL_INFORMATION_HIERARCHY_20260928.md\`.
+
+### 14.19 Superseding current validation snapshot
+
+Earlier cymatics test counts in this file are historical snapshots from the same feature branch.
+
+The current \`tests/test_cymatics.py\` contains
+
+\[
+\boxed{
+78\text{ tests}.
+}
+\]
+
+Current status:
+
+\[
+\boxed{
+\text{THEOREM / EXACT ALGEBRAIC DERIVATIONS = PASS}
+}
+\]
+
+\[
+\boxed{
+\text{CURRENT CYMATICS STATIC CONTRACT = PASS}
+}
+\]
+
+\[
+\boxed{
+\text{EXACT CURRENT-BLOB 78/78 PYTEST = OPEN}_{\rm INFRA}
+}
+\]
+
+\[
+\boxed{
+\text{FULL BIONTOLOGY BRANCH REGRESSION = OPEN}_{\rm INFRA}.
+}
+\]
+
+The feature branch remains unmerged. GitHub Actions are not used or claimed.
