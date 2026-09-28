@@ -4,6 +4,7 @@ from biontology.chromosome_phase import (
     build_chromosome_phase_controller,
     compare_chromosome_phase_to_control,
     run_chromosome_phase,
+    run_chromosome_matched_permutation_experiment,
 )
 from biontology.phase import PhaseChannel, RelationalPhaseLaw
 
@@ -80,3 +81,51 @@ def test_invalid_control_permutation_fails_closed():
         assert "every binding index exactly once" in str(exc)
     else:
         raise AssertionError("invalid matched control permutation must fail")
+
+
+
+def test_chromosome_phase_exhaustive_matched_null_is_not_unique_optimum():
+    source, controller = fixture()
+    observation = controller.law.observe(3)
+
+    experiment = run_chromosome_matched_permutation_experiment(
+        source,
+        controller,
+        observation,
+        metric_name="segment_count",
+        score=lambda chromosome: float(len(chromosome.segments)),
+        higher_is_better=True,
+    )
+
+    assert len(experiment.outcomes) == 24
+    assert experiment.phase_permutation == (3, 2, 0, 1)
+    assert experiment.phase_score == 6.0
+    assert experiment.controls_better_than_phase == 0
+    assert experiment.controls_equal_to_phase == 11
+    assert experiment.controls_worse_than_phase == 12
+    assert experiment.phase_is_unique_optimum is False
+
+    unique_structures = {
+        outcome.structural_signature
+        for outcome in experiment.outcomes
+    }
+    assert len(unique_structures) == 18
+
+
+def test_chromosome_phase_segment_count_can_falsify_under_inverse_direction():
+    source, controller = fixture()
+    observation = controller.law.observe(3)
+
+    experiment = run_chromosome_matched_permutation_experiment(
+        source,
+        controller,
+        observation,
+        metric_name="segment_count_minimize",
+        score=lambda chromosome: float(len(chromosome.segments)),
+        higher_is_better=False,
+    )
+
+    assert experiment.controls_better_than_phase == 12
+    assert experiment.controls_equal_to_phase == 11
+    assert experiment.controls_worse_than_phase == 0
+    assert experiment.phase_is_unique_optimum is False
