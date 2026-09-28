@@ -178,8 +178,13 @@ def validate_exported_arpl_case(
             source_ref=source_ref,
         )
     except (KeyError, TypeError, ValueError) as exc:
+        raw_h = case.get("h", 0)
+        try:
+            reported_h = int(raw_h or 0)
+        except (TypeError, ValueError):
+            reported_h = 0
         return ARPLCaseValidationReport(
-            h=int(case.get("h", 0) or 0),
+            h=reported_h,
             record_count=0,
             failures=(f"malformed case: {exc}",),
         )
