@@ -22,6 +22,8 @@ from biontology.cymatics import (
     phase_operator_coupling_report,
     phase_shift_matrix,
     parity_fourier_pair,
+    parity_refinement_is_compatible,
+    parity_refinement_commutator_frobenius_squared,
     quadratic_form,
     refinement_character_origin,
     refinement_defect,
@@ -932,3 +934,68 @@ def test_arpl30_analytic_standard_blocks_have_exact_selection_metadata():
         assert block.matrix[0][1] == -1.5
         assert block.matrix[1][0] == -1.5
         assert block.eigenvalues[0] <= block.eigenvalues[1]
+
+
+
+def test_parity_refinement_compatibility_theorem_matches_exact_matrices():
+    for fine_modulus in (6, 10, 12, 18, 30):
+        odd_projector = tuple(
+            tuple(
+                1 if i == j and i % 2 == 1 else 0
+                for j in range(fine_modulus)
+            )
+            for i in range(fine_modulus)
+        )
+
+        divisors = tuple(
+            coarse
+            for coarse in range(1, fine_modulus + 1)
+            if fine_modulus % coarse == 0
+        )
+
+        for coarse_modulus in divisors:
+            detail = refinement_detail_matrix(
+                coarse_modulus,
+                fine_modulus,
+            )
+            left = matrix_multiply(
+                detail,
+                odd_projector,
+            )
+            right = matrix_multiply(
+                odd_projector,
+                detail,
+            )
+            commutator = tuple(
+                tuple(
+                    a - b
+                    for a, b in zip(left_row, right_row)
+                )
+                for left_row, right_row in zip(left, right)
+            )
+            frobenius_squared = sum(
+                value * value
+                for row in commutator
+                for value in row
+            )
+
+            assert parity_refinement_is_compatible(
+                coarse_modulus,
+                fine_modulus,
+            ) == (coarse_modulus % 2 == 0)
+
+            assert frobenius_squared == (
+                parity_refinement_commutator_frobenius_squared(
+                    coarse_modulus,
+                    fine_modulus,
+                )
+            )
+
+    try:
+        parity_refinement_is_compatible(3, 9)
+    except ValueError as exc:
+        assert "even fine modulus" in str(exc)
+    else:
+        raise AssertionError(
+            "parity refinement compatibility must reject odd fine clocks"
+        )
