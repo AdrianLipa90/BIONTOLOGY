@@ -742,7 +742,7 @@ PASS at their respective snapshots.
 The current branch test file now contains
 
 \[
-\boxed{51\text{ cymatics tests}}.
+\boxed{55\text{ cymatics tests}}.
 \]
 
 The newer tests include period hierarchy, generic periodic masks, directed-residual/Gram separation, phase-origin conjugacy, and spectral-gap/multiplicity contracts.
@@ -763,7 +763,7 @@ Because the current execution container still cannot obtain an exact full GitHub
 
 \[
 \boxed{
-\text{EXACT CURRENT-BLOB 51/51 PYTEST = OPEN}_{\rm INFRA}
+\text{EXACT CURRENT-BLOB 55/55 PYTEST = OPEN}_{\rm INFRA}
 }
 \]
 
@@ -950,3 +950,104 @@ The current cymatics test file contains
 ]
 
 The exact full-checkout regression remains infrastructure-open; GitHub Actions are not used.
+
+
+### 14.14 Lagged directed-orientation tensor
+
+To retain directed information that may be lost in the instantaneous Gram field, the cymatics layer now defines, for non-zero cyclic lag (ell),
+
+[
+X_t^{(ell)}
+=
+R_t^TR_{t+ell},
+]
+
+with exact decomposition
+
+[
+S_t^{(ell)}
+=
+rac12
+left(
+X_t^{(ell)}
++
+(X_t^{(ell)})^T
+ight),
+]
+
+[
+oxed{
+Omega_t^{(ell)}
+=
+rac12
+left(
+X_t^{(ell)}
+-
+(X_t^{(ell)})^T
+ight).
+}
+]
+
+The symmetric part satisfies
+
+[
+(S_t^{(ell)})^T=S_t^{(ell)},
+]
+
+while the orientation tensor satisfies
+
+[
+(Omega_t^{(ell)})^T=-Omega_t^{(ell)}.
+]
+
+For the finite three-state orientation-loss control:
+
+[
+P_R=2,
+qquad
+P_E=1,
+]
+
+but at lag (1),
+
+[
+P_X=2,
+qquad
+P_S=1,
+qquad
+P_{Omega}=2.
+]
+
+Moreover,
+
+[
+|Omega_t^{(1)}|_F^2
+=
+rac{27}{2}
+]
+
+for every tick, and the exact orientation harmonic support is
+
+[
+oxed{
+S_{Omega}={3}
+}
+]
+
+on the six-clock, exactly matching the directed harmonic erased by the Gram map in this control.
+
+Identity-action control gives zero orientation tensor.
+
+Under common phase-origin translation the complete lagged profile rotates cyclically, while all three periods and the mean orientation Frobenius scalar remain invariant.
+
+Receipt:
+
+`docs/VALIDATION_LAGGED_ORIENTATION_TENSOR_20260928.md`.
+
+The current cymatics test file contains
+
+[
+oxed{55	ext{ cymatics tests}}.
+]
+
+The orientation tensor is a finite antisymmetric representation tensor only; it is not promoted to Berry curvature, vorticity, angular momentum, or physical transport without an independent binding.
