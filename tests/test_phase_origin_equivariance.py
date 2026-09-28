@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 from biontology.control import MatchedPhaseWordController, PhaseOrderBinding
 from biontology.core import Operator
 from biontology.phase import PhaseChannel, RelationalPhaseLaw
@@ -81,10 +83,10 @@ def test_arpl_h6_to_h12_fixture_is_one_tick_target_translation():
     h6 = RelationalPhaseLaw(
         (
             PhaseChannel("p5", 2, target=1, weight=2),
-            PhaseChannel("p7", 3, target=1, weight=4 / 3),
-            PhaseChannel("p11", 5, target=2, weight=8 / 7),
-            PhaseChannel("p13", 6, target=2, weight=10 / 9),
-            PhaseChannel("p19", 9, target=5, weight=16 / 15),
+            PhaseChannel("p7", 3, target=1, weight=Fraction(4, 3)),
+            PhaseChannel("p11", 5, target=2, weight=Fraction(8, 7)),
+            PhaseChannel("p13", 6, target=2, weight=Fraction(10, 9)),
+            PhaseChannel("p19", 9, target=5, weight=Fraction(16, 15)),
         )
     )
     h12 = RelationalPhaseLaw(
