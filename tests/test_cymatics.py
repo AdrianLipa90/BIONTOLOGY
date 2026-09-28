@@ -1,4 +1,5 @@
 from fractions import Fraction
+from math import cos, pi, sin
 
 from biontology.control import (
     MatchedPhaseWordController,
@@ -9,6 +10,7 @@ from biontology.cymatics import (
     build_fractal_orbital_cymatic_operator,
     commutator_residual,
     cymatic_response_tensor,
+    fixed_word_transition_matrix,
     identity_matrix,
     kronecker_product,
     matrix_multiply,
@@ -582,3 +584,254 @@ def test_arpl30_synthetic_noncommuting_carrier_has_exact_half_coupling():
         < controller.ordered_indices(law.observe(tick)).index(0)
     )
     assert b_before_a_ticks == tuple(range(0, 30, 2))
+
+
+
+def _tensor_vector(
+    left: tuple[complex | float | int, ...],
+    right: tuple[complex | float | int, ...],
+) -> tuple[complex, ...]:
+    return tuple(
+        complex(a) * complex(b)
+        for a in left
+        for b in right
+    )
+
+
+def _fourier_character(
+    modulus: int,
+    character: int,
+) -> tuple[complex, ...]:
+    return tuple(
+        complex(
+            cos(2.0 * pi * character * tick / modulus),
+            sin(2.0 * pi * character * tick / modulus),
+        )
+        for tick in range(modulus)
+    )
+
+
+def _assert_vector_close(
+    left: tuple[complex | float | int, ...],
+    right: tuple[complex | float | int, ...],
+    *,
+    atol: float = 1.0e-10,
+) -> None:
+    assert len(left) == len(right)
+    assert max(
+        (abs(complex(a) - complex(b)) for a, b in zip(left, right)),
+        default=0.0,
+    ) <= atol
+
+
+def test_arpl30_s3_state_irrep_factor_is_exact():
+    identity = Operator("I", lambda current: current)
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    states = (state(0), state(1), state(2))
+
+    orbit_transition = fixed_word_transition_matrix(
+        states,
+        (left, right, identity),
+    )
+    orbit_laplacian = transport_laplacian(
+        orbit_transition,
+    )
+    state_factor = (
+        (2, -1, -1),
+        (-1, 2, -1),
+        (-1, -1, 2),
+    )
+
+    assert orbit_laplacian == state_factor
+
+    symmetric = (1, 1, 1)
+    standard_a = (1, -1, 0)
+    standard_b = (1, 1, -2)
+
+    assert matrix_vector(state_factor, symmetric) == (0, 0, 0)
+    assert matrix_vector(state_factor, standard_a) == (3, -3, 0)
+    assert matrix_vector(state_factor, standard_b) == (3, 3, -6)
+
+
+def test_arpl30_odd_projector_preserves_refinement_sector_exactly():
+    detail = refinement_detail_matrix(6, 30)
+    odd_projector = tuple(
+        tuple(
+            1 if i == j and i % 2 == 1 else 0
+            for j in range(30)
+        )
+        for i in range(30)
+    )
+
+    assert matrix_multiply(
+        detail,
+        odd_projector,
+    ) == matrix_multiply(
+        odd_projector,
+        detail,
+    )
+
+
+def test_arpl30_s3_fourier_selection_rule_is_exact_up_to_character_roundoff():
+    identity = Operator("I", lambda current: current)
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1, weight=Fraction(2, 1)),
+            PhaseChannel("p7", 3, target=1, weight=Fraction(4, 3)),
+            PhaseChannel("p11", 5, target=2, weight=Fraction(8, 7)),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+            PhaseOrderBinding(identity, 2),
+        ),
+    )
+    operator = build_fractal_orbital_cymatic_operator(
+        controller,
+        (state(0), state(1), state(2)),
+        coarse_modulus=6,
+        alpha=1,
+        beta=1,
+        gamma=1,
+        eta=1,
+    )
+
+    symmetric_state = (1, 1, 1)
+    standard_state = (1, -1, 0)
+
+    for character in (0, 1, 5, 7, 10, 14):
+        partner = character + 15
+        phase = _fourier_character(30, character)
+        partner_phase = _fourier_character(30, partner)
+
+        theta = pi * character / 30
+        phase_eigenvalue = 4.0 * sin(theta) ** 2
+        detail_eigenvalue = 0 if character % 5 == 0 else 1
+
+        symmetric_vector = _tensor_vector(
+            symmetric_state,
+            phase,
+        )
+        symmetric_expected = tuple(
+            (phase_eigenvalue + detail_eigenvalue) * value
+            for value in symmetric_vector
+        )
+        _assert_vector_close(
+            matrix_vector(
+                operator.matrix,
+                symmetric_vector,
+            ),
+            symmetric_expected,
+        )
+
+        standard_vector = _tensor_vector(
+            standard_state,
+            phase,
+        )
+        standard_partner = _tensor_vector(
+            standard_state,
+            partner_phase,
+        )
+        diagonal = (
+            3.0
+            + phase_eigenvalue
+            + detail_eigenvalue
+            + 1.5
+        )
+        standard_expected = tuple(
+            diagonal * value - 1.5 * partner_value
+            for value, partner_value
+            in zip(standard_vector, standard_partner)
+        )
+        _assert_vector_close(
+            matrix_vector(
+                operator.matrix,
+                standard_vector,
+            ),
+            standard_expected,
+        )
+
+
+def test_arpl30_standard_pair_closed_form_matches_full_matrix_spectrum():
+    identity = Operator("I", lambda current: current)
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+            PhaseOrderBinding(identity, 2),
+        ),
+    )
+    operator = build_fractal_orbital_cymatic_operator(
+        controller,
+        (state(0), state(1), state(2)),
+        coarse_modulus=6,
+        alpha=1,
+        beta=1,
+        gamma=1,
+        eta=1,
+    )
+
+    standard_state = (1, -1, 0)
+
+    for character in (0, 5, 10):
+        partner = character + 15
+        phase = _fourier_character(30, character)
+        partner_phase = _fourier_character(30, partner)
+        left_vector = _tensor_vector(standard_state, phase)
+        right_vector = _tensor_vector(standard_state, partner_phase)
+
+        lambda_left = 4.0 * sin(pi * character / 30) ** 2
+        lambda_right = 4.0 - lambda_left
+        detail = 0
+
+        a = 3.0 + lambda_left + detail + 1.5
+        d = 3.0 + lambda_right + detail + 1.5
+        b = -1.5
+        center = 0.5 * (a + d)
+        radius = (
+            ((a - d) * 0.5) ** 2 + b ** 2
+        ) ** 0.5
+        eigenvalues = (
+            center - radius,
+            center + radius,
+        )
+
+        for eigenvalue in eigenvalues:
+            if abs(b) <= 1.0e-15:
+                ratio = 0.0
+            else:
+                ratio = -(a - eigenvalue) / b
+            candidate = tuple(
+                value + ratio * partner_value
+                for value, partner_value
+                in zip(left_vector, right_vector)
+            )
+            acted = matrix_vector(
+                operator.matrix,
+                candidate,
+            )
+            expected = tuple(
+                eigenvalue * value
+                for value in candidate
+            )
+            _assert_vector_close(
+                acted,
+                expected,
+                atol=2.0e-9,
+            )
