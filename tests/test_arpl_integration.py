@@ -237,3 +237,42 @@ def test_noncanonical_exported_target_phase_fails_closed():
         assert "already be canonical" in str(exc)
     else:
         raise AssertionError("noncanonical exported target phase must fail closed")
+
+
+
+def test_exported_record_rejects_zero_correction_numerator():
+    payload = {
+        "schema": ARPL_RECORD_SCHEMA,
+        "prime": 5,
+        "period": 2,
+        "target_phase": 1,
+        "correction_numerator": 0,
+        "correction_denominator": 1,
+        "provenance": "x",
+    }
+
+    try:
+        ARPLChannelRecord.from_exported_record(payload)
+    except ValueError as exc:
+        assert "numerator" in str(exc)
+    else:
+        raise AssertionError("zero correction numerator must fail closed")
+
+
+def test_exported_record_rejects_empty_provenance():
+    payload = {
+        "schema": ARPL_RECORD_SCHEMA,
+        "prime": 5,
+        "period": 2,
+        "target_phase": 1,
+        "correction_numerator": 2,
+        "correction_denominator": 1,
+        "provenance": "",
+    }
+
+    try:
+        ARPLChannelRecord.from_exported_record(payload)
+    except ValueError as exc:
+        assert "provenance" in str(exc)
+    else:
+        raise AssertionError("empty provenance must fail closed")
