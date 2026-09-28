@@ -3,7 +3,7 @@ from pathlib import Path
 
 from fractions import Fraction
 
-from biontology.integrations.arpl import ARPLChannelRecord, ARPLPhaseBridge, ARPL_RECORD_SCHEMA
+from biontology.integrations.arpl import ARPLChannelRecord, ARPLPhaseBridge, ARPL_RECORD_SCHEMA, validate_exported_arpl_case
 
 
 def fixture_bridge() -> ARPLPhaseBridge:
@@ -299,3 +299,71 @@ def test_multi_h_cross_repo_corpus_reconstructs_exact_phase_geometry():
         for r_text, expected_hits in case["probes"].items():
             observation = bridge.observe_dyadic_time(int(r_text))
             assert list(observation.hits) == expected_hits
+
+
+
+def test_multi_h_corpus_self_validation_passes_all_cases():
+    fixture_path = Path(__file__).parent / "fixtures" / "arpl_multih_corpus_v1.json"
+    corpus = json.loads(fixture_path.read_text(encoding="utf-8"))
+
+    reports = [
+        validate_exported_arpl_case(
+            case,
+            source_ref=corpus["source_ref"],
+        )
+        for case in corpus["cases"]
+    ]
+
+    assert len(reports) == 5
+    assert sum(report.record_count for report in reports) == 26
+    assert all(report.passed for report in reports)
+    assert all(report.failures == () for report in reports)
+
+
+def test_arpl_case_validator_detects_corrupted_refinement_clock():
+    fixture_path = Path(__file__).parent / "fixtures" / "arpl_multih_corpus_v1.json"
+    corpus = json.loads(fixture_path.read_text(encoding="utf-8"))
+    case = dict(corpus["cases"][0])
+    case["moduli"] = list(case["moduli"])
+    case["moduli"][-1] += 1
+
+    report = validate_exported_arpl_case(
+        case,
+        source_ref=corpus["source_ref"],
+    )
+
+    assert report.passed is False
+    assert any("refinement moduli mismatch" in failure for failure in report.failures)
+
+
+def test_arpl_case_validator_detects_corrupted_probe_vector():
+    fixture_path = Path(__file__).parent / "fixtures" / "arpl_multih_corpus_v1.json"
+    corpus = json.loads(fixture_path.read_text(encoding="utf-8"))
+    case = dict(corpus["cases"][1])
+    case["probes"] = dict(case["probes"])
+    case["probes"]["0"] = list(case["probes"]["0"])
+    case["probes"]["0"][0] = not case["probes"]["0"][0]
+
+    report = validate_exported_arpl_case(
+        case,
+        source_ref=corpus["source_ref"],
+    )
+
+    assert report.passed is False
+    assert any("probe mismatch" in failure for failure in report.failures)
+
+
+def test_arpl_case_validator_rejects_nonboolean_probe_payload():
+    fixture_path = Path(__file__).parent / "fixtures" / "arpl_multih_corpus_v1.json"
+    corpus = json.loads(fixture_path.read_text(encoding="utf-8"))
+    case = dict(corpus["cases"][2])
+    case["probes"] = dict(case["probes"])
+    case["probes"]["0"] = [1, 0, 0, 0, 0, 0]
+
+    report = validate_exported_arpl_case(
+        case,
+        source_ref=corpus["source_ref"],
+    )
+
+    assert report.passed is False
+    assert any("malformed probe hits" in failure for failure in report.failures)
