@@ -136,3 +136,19 @@ def test_bijective_homomorphism_without_declared_inverse_is_not_promoted():
     assert report.bijective_homomorphism_passed
     assert report.inverse_roundtrip is None
     assert report.isomorphism_passed is False
+
+
+
+def test_duplicate_canonical_domain_keys_fail_closed():
+    report = validate_finite_operator_morphism(
+        (0, 2),
+        ("x", "y"),
+        {"id": lambda x: x},
+        {"id": lambda x: x},
+        lambda x: "x" if x == 0 else "y",
+        source_key=lambda x: x % 2,
+        target_key=lambda x: x,
+    )
+
+    assert report.homomorphism_passed is False
+    assert any(failure.kind == "source_duplicate" for failure in report.failures)
