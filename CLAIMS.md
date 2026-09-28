@@ -124,3 +124,16 @@ VALIDATED FOR THE DECLARED FIXTURE.
 **T15 — Canonical import fail-closed rule.** A cross-repository record with an unsupported schema version, missing required fields, non-positive correction denominator, or noncanonical target phase outside \([0,e_p)\) is rejected rather than normalized or silently repaired. EXECUTABLE / PROVENANCE-SAFE.
 
 **H6 remains OPEN globally.** T14 validates one canonical commuting fixture, not every active ARPL channel or every \(h\). Promotion of the general bridge requires broader generated cross-repository agreement tests.
+
+
+## Matched permutation experiment harness v0.2
+
+**D10 — Exhaustive matched permutation null.** For a frozen set of \(n\) concrete operator occurrences, the experiment harness enumerates every occurrence-index permutation when \(n!\) is below the declared safety cap. Every candidate therefore preserves the exact operator multiset.
+
+**T16 — Null-space completeness under the cap.** When exhaustive enumeration is allowed, the control set contains all matched occurrence-order permutations except the phase-selected permutation itself. EXECUTABLE / BY CONSTRUCTION.
+
+**T17 — Metric-direction sensitivity is explicit, not hidden.** In the reference three-operator fixture, the phase-selected word has score \(1\) under relation count. If larger relation count is declared better, three matched controls beat phase and two tie it. If smaller relation count is declared better, no control beats phase but two still tie it. VERIFIED REFERENCE COUNTEREXAMPLE TO AUTOMATIC PHASE SUPERIORITY.
+
+**T18 — Factorial and nonfinite guards.** The harness rejects an exhaustive permutation space above its declared cap and rejects nonfinite metric outputs. EXECUTABLE / FAIL-CLOSED.
+
+**H5 remains OPEN.** The experiment harness operationalizes a fair test of phase-order utility; it does not establish utility. Any promotion requires a preregistered metric, direction, domain, and matched control policy before outcomes are inspected.
