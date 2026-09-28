@@ -25,6 +25,7 @@ from biontology.cymatics import (
     phase_coherence_scalar,
     phase_operator_coupling_report,
     phase_shift_matrix,
+    phase_translation_matrix,
     parity_fourier_pair,
     parity_refinement_is_compatible,
     parity_refinement_commutator_frobenius_squared,
@@ -1262,3 +1263,88 @@ def test_generic_periodic_mask_refinement_rule_matches_exact_commutators():
                     coarse_modulus,
                     fine_modulus,
                 )
+
+
+def test_phase_origin_translation_conjugates_full_cymatic_operator_exactly():
+    identity = Operator("I", lambda current: current)
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    states = (state(0), state(1), state(2))
+
+    for shift in (1, 2, 7, 13):
+        shifted_law = law.shift_targets(-shift)
+        controller = MatchedPhaseWordController(
+            law,
+            (
+                PhaseOrderBinding(left, 0),
+                PhaseOrderBinding(right, 1),
+                PhaseOrderBinding(identity, 2),
+            ),
+        )
+        shifted_controller = MatchedPhaseWordController(
+            shifted_law,
+            (
+                PhaseOrderBinding(left, 0),
+                PhaseOrderBinding(right, 1),
+                PhaseOrderBinding(identity, 2),
+            ),
+        )
+
+        phase_translation = phase_translation_matrix(
+            law.common_modulus,
+            shift,
+        )
+        joint_translation = kronecker_product(
+            identity_matrix(len(states)),
+            phase_translation,
+        )
+
+        joint = joint_phase_operator_transition_matrix(
+            controller,
+            states,
+        )
+        shifted_joint = joint_phase_operator_transition_matrix(
+            shifted_controller,
+            states,
+        )
+        assert shifted_joint == matrix_multiply(
+            matrix_multiply(
+                joint_translation,
+                joint,
+            ),
+            transpose(joint_translation),
+        )
+
+        original = build_fractal_orbital_cymatic_operator(
+            controller,
+            states,
+            coarse_modulus=6,
+            alpha=1,
+            beta=1,
+            gamma=1,
+            eta=1,
+        )
+        shifted = build_fractal_orbital_cymatic_operator(
+            shifted_controller,
+            states,
+            coarse_modulus=6,
+            alpha=1,
+            beta=1,
+            gamma=1,
+            eta=1,
+        )
+
+        assert shifted.matrix == matrix_multiply(
+            matrix_multiply(
+                joint_translation,
+                original.matrix,
+            ),
+            transpose(joint_translation),
+        )
