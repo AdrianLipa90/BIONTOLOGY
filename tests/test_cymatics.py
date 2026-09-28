@@ -6,6 +6,7 @@ from biontology.control import (
 )
 from biontology.core import Operator, RelationalState
 from biontology.cymatics import (
+    build_fractal_orbital_cymatic_operator,
     commutator_residual,
     cymatic_response_tensor,
     operator_response_tensor,
@@ -292,4 +293,170 @@ def test_non_divisible_refinement_fails_closed():
     else:
         raise AssertionError(
             "non-divisible refinement must fail closed"
+        )
+
+
+def test_refinement_matrices_form_exact_projection_pair():
+    pullback = refinement_pullback_matrix(2, 6)
+    projection = refinement_projection_matrix(2, 6)
+
+    assert matrix_multiply(
+        projection,
+        pullback,
+    ) == identity_matrix(2)
+
+    detail = refinement_detail_matrix(2, 6)
+
+    assert matrix_multiply(
+        detail,
+        pullback,
+    ) == (
+        (0, 0),
+        (0, 0),
+        (0, 0),
+        (0, 0),
+        (0, 0),
+        (0, 0),
+    )
+    assert matrix_multiply(
+        detail,
+        detail,
+    ) == detail
+
+
+def test_fractal_orbital_cymatic_operator_is_symmetric_psd_on_fixture():
+    left = permutation_operator(
+        "A",
+        {0: 1, 1: 0, 2: 2},
+    )
+    right = permutation_operator(
+        "B",
+        {0: 0, 1: 2, 2: 1},
+    )
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+
+    operator = build_fractal_orbital_cymatic_operator(
+        controller,
+        (state(0), state(1), state(2)),
+        coarse_modulus=2,
+        alpha=1,
+        beta=1,
+        gamma=1,
+        eta=1,
+    )
+
+    assert operator.matrix == transpose(
+        operator.matrix
+    )
+
+    dimension = len(operator.matrix)
+    probes = [
+        tuple(
+            1 if i == basis_index else 0
+            for i in range(dimension)
+        )
+        for basis_index in range(
+            min(8, dimension)
+        )
+    ]
+    probes.append(
+        tuple(
+            (i % 5) - 2
+            for i in range(dimension)
+        )
+    )
+
+    for probe in probes:
+        assert quadratic_form(
+            operator.matrix,
+            probe,
+        ) >= -1.0e-12
+
+
+def test_fractal_orbital_cymatic_operator_requires_scale_for_gamma():
+    identity = Operator(
+        "I",
+        lambda current: current,
+    )
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel(
+                "q2",
+                2,
+                target=0,
+            ),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(
+                identity,
+                0,
+            ),
+        ),
+    )
+
+    try:
+        build_fractal_orbital_cymatic_operator(
+            controller,
+            (state(0),),
+            gamma=1.0,
+        )
+    except ValueError as exc:
+        assert "coarse_modulus" in str(exc)
+    else:
+        raise AssertionError(
+            "non-zero scale weight without scale "
+            "must fail closed"
+        )
+
+
+def test_fractal_orbital_cymatic_operator_rejects_negative_coefficients():
+    identity = Operator(
+        "I",
+        lambda current: current,
+    )
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel(
+                "q2",
+                2,
+                target=0,
+            ),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(
+                identity,
+                0,
+            ),
+        ),
+    )
+
+    try:
+        build_fractal_orbital_cymatic_operator(
+            controller,
+            (state(0),),
+            eta=-1.0,
+        )
+    except ValueError as exc:
+        assert "non-negative" in str(exc)
+    else:
+        raise AssertionError(
+            "negative coefficient must fail closed"
         )
