@@ -91,3 +91,71 @@ Noncommuting ordered operator words are not automatically braid representations.
 **T12 — Clock preservation.** For an imported record family, the BIONTOLOGY refinement tower is exactly the LCM tower of the imported ARPL periods. EXECUTABLE / BY CONSTRUCTION.
 
 **H6 — Cross-repository commuting bridge.** A future On-Primes exporter and BIONTOLOGY importer can be validated by commuting-diagram tests showing that On-Primes period/phase outputs and BIONTOLOGY PhaseObservation results agree on the same declared arithmetic inputs. OPEN UNTIL CROSS-REPO TESTED.
+
+
+## Cross-repository ARPL commuting fixture v0.2
+
+**T13 — Shared bridge artifact identity.** The ARPL channel-record JSON Schema and the canonical \(h=6,\ p\in\{5,7,11\}\) fixture are byte-identical in BIONTOLOGY and On-Primes. Matching Git blob SHA values:
+- schema: b748befa82d4d4f9ee0ba363b766b4dea3dd7332;
+- fixture: c6d7e4ebf49aeac32d92bbb44d30d5a1dc6401d1.
+VALIDATED / CROSS-REPO ARTIFACT IDENTITY.
+
+**T14 — Canonical fixture commuting diagram.** For \(h=6\), \(p=5,7,11\),
+\[
+(e_p,\rho_p,w_p)
+=
+(2,1,2),\ (3,1,4/3),\ (5,2,8/7).
+\]
+The BIONTOLOGY importer reconstructs common clocks \(2\to6\to30\), branching \(2,3,5\), and hit vectors
+\[
+r=1:(1,1,0),\qquad r=2:(0,0,1).
+\]
+VALIDATED FOR THE DECLARED FIXTURE.
+
+**T15 — Canonical import fail-closed rule.** Unsupported schema versions, missing fields, non-positive correction numerator/denominator, empty provenance, invalid periods, and noncanonical target phases are rejected rather than silently repaired. EXECUTABLE / PROVENANCE-SAFE.
+
+**H6 remains OPEN globally.** T14 validates the canonical fixture only, not every active ARPL channel or every \(h\).
+
+## Matched permutation experiment harness v0.2
+
+**D10 — Exhaustive matched permutation null.** For a frozen set of \(n\) concrete operator occurrences, the experiment harness enumerates every occurrence-index permutation whenever \(n!\) is below the declared safety cap.
+
+**T16 — Null-space completeness under the cap.** The control set contains every matched occurrence-order permutation except the phase-selected permutation itself. EXECUTABLE / BY CONSTRUCTION.
+
+**T17 — Metric-direction sensitivity is explicit.** In the reference three-operator fixture, maximizing relation count leaves three controls better than phase and two tied; minimizing it leaves zero controls better but two tied. VERIFIED REFERENCE COUNTEREXAMPLE TO AUTOMATIC PHASE SUPERIORITY.
+
+**T18 — Factorial and nonfinite guards.** The harness rejects a permutation space above the declared cap and rejects NaN/infinite metric outputs. EXECUTABLE / FAIL-CLOSED.
+
+**H5 remains OPEN.** A preregistered metric, direction, domain and matched-null policy are required before any phase-order utility claim.
+
+## Chromosome D/I/T/R exhaustive matched null v0.2
+
+**T19 — Full D/I/T/R permutation coverage.** The reference chromosome harness evaluates all \(4!=24\) matched D/I/T/R occurrence-order permutations from the same source chromosome and concrete lifted operators. EXECUTABLE / EXHAUSTIVE UNDER THE DECLARED FIXTURE.
+
+**T20 — Structural diversity.** Independent exhaustive enumeration yields 18 distinct chromosome structures across the 24 matched permutations. VERIFIED REFERENCE RESULT.
+
+**T21 — No unique phase optimum under segment count.** The phase-selected word \(R,T,D,I\) produces 6 segments. Under maximize: 0 controls better, 11 tie, 12 worse. Under minimize: 12 controls better, 11 tie, 0 worse. VERIFIED REFERENCE COUNTEREXAMPLE.
+
+## Explicit braid validation gate v0.2
+
+**D11 — State-domain Artin relation check.** For declared operators \(A,B\) and state \(x\), the gate compares structural outcomes of \(ABA(x)\) and \(BAB(x)\).
+
+**T22 — Reference adjacent transpositions satisfy Artin relations.** On the declared four-segment chromosome domain, adjacent \(\sigma_1,\sigma_2,\sigma_3\) satisfy the adjacent Artin relations and \(\sigma_1,\sigma_3\) commute. VERIFIED ON THE DECLARED TEST DOMAIN.
+
+**T23 — Bad-generator rejection.** A deliberately incompatible rotation generator fails the adjacent Artin relation. VERIFIED NEGATIVE CONTROL.
+
+**T24 — Finite-domain braid report.** The validator records adjacent braid failures and distant commutation failures and returns PASS only when both sets are empty. EXECUTABLE / FAIL-CLOSED.
+
+## Finite-domain braid representation gate v0.2
+
+**D12 — Supplied inverse pair.** Each candidate braid generator is paired with a declared inverse and tested in both orders on every validation state.
+
+**T25 — Two-sided inverse gate.** The checker requires \(g^{-1}g(x)=x\) and \(gg^{-1}(x)=x\) at structural-signature level. EXECUTABLE / FINITE-DOMAIN.
+
+**T26 — Reference adjacent-swap representation PASS.** On the declared four-segment states, \(\sigma_1,\sigma_2,\sigma_3\) satisfy Artin relations, distant commutation and two-sided invertibility with \(\sigma_i^{-1}=\sigma_i\). VERIFIED ON THE DECLARED FINITE DOMAIN.
+
+**T27 — Wrong-inverse negative control.** Supplying the incompatible rotation as inverse of \(\sigma_1\) yields an inverse failure and representation FAIL. VERIFIED NEGATIVE CONTROL.
+
+### Braid promotion boundary
+
+When T22--T27 pass, the correct wording is **validated braid representation on the declared finite domain**. A faithful or global braid-group representation remains a stronger claim.
