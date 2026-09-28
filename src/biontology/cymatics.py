@@ -142,6 +142,24 @@ def phase_shift_matrix(modulus: int) -> Matrix:
     )
 
 
+def phase_translation_matrix(
+    modulus: int,
+    steps: int,
+) -> Matrix:
+    """Permutation matrix for translation t -> t + steps on Z/modulus Z."""
+
+    if modulus <= 0:
+        raise ValueError("phase modulus must be positive")
+    shift = int(steps) % modulus
+    return tuple(
+        tuple(
+            1 if j == (i + shift) % modulus else 0
+            for j in range(modulus)
+        )
+        for i in range(modulus)
+    )
+
+
 def _state_index(
     states: Sequence[RelationalState],
 ) -> tuple[tuple[RelationalState, ...], dict[object, int]]:
