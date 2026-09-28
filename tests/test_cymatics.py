@@ -23,6 +23,7 @@ from biontology.cymatics import (
     exact_invariant_sector_harmonic_support,
     exact_matrix_harmonic_support,
     gram_harmonic_transfer_report,
+    lagged_cross_response_profile,
     fixed_word_transition_matrix,
     identity_matrix,
     joint_phase_operator_transition_matrix,
@@ -2101,3 +2102,106 @@ def test_exact_invariant_sector_periods_reconstruct_lcm_six_generically():
     assert decomposition.support_union_indices == (
         decomposition.global_support.lifted_clock_indices
     )
+
+
+def test_lagged_orientation_tensor_recovers_direction_lost_by_gram():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    states = (state(0), state(1), state(2))
+
+    report = phase_operator_coupling_report(
+        controller,
+        states,
+        reference_word=(),
+    )
+    residual = coupling_residual_phase_profile(report)
+    energy = coupling_energy_phase_profile(report)
+    lagged = lagged_cross_response_profile(
+        residual,
+        lag=1,
+    )
+
+    assert residual.minimal_period == 2
+    assert energy.minimal_period == 1
+    assert lagged.cross_period == 2
+    assert lagged.symmetric_period == 1
+    assert lagged.orientation_period == 2
+    assert lagged.has_directed_orientation
+    assert lagged.orientation_frobenius_squared == (
+        Fraction(27, 2),
+    ) * law.common_modulus
+    assert lagged.mean_orientation_frobenius_squared == Fraction(27, 2)
+
+    for phase, tensor in enumerate(lagged.orientation_tensors):
+        assert transpose(tensor) == tuple(
+            tuple(-value for value in row)
+            for row in tensor
+        )
+        assert tensor == tuple(
+            tuple(
+                (-1 if phase % 2 else 1) * value
+                for value in row
+            )
+            for row in lagged.orientation_tensors[0]
+        )
+
+
+def test_lagged_orientation_tensor_is_zero_for_identity_action_control():
+    identity_a = Operator("A", lambda current: current)
+    identity_b = Operator("B", lambda current: current)
+    identity_c = Operator("C", lambda current: current)
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(identity_a, 0),
+            PhaseOrderBinding(identity_b, 1),
+            PhaseOrderBinding(identity_c, 2),
+        ),
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0),),
+    )
+    residual = coupling_residual_phase_profile(report)
+    lagged = lagged_cross_response_profile(
+        residual,
+        lag=1,
+    )
+
+    assert not lagged.has_directed_orientation
+    assert lagged.cross_period == 1
+    assert lagged.symmetric_period == 1
+    assert lagged.orientation_period == 1
+    assert lagged.mean_orientation_frobenius_squared == 0
+
+    try:
+        lagged_cross_response_profile(
+            residual,
+            lag=law.common_modulus,
+        )
+    except ValueError as exc:
+        assert "non-zero cyclic lag" in str(exc)
+    else:
+        raise AssertionError(
+            "zero cyclic lag must fail closed"
+        )
