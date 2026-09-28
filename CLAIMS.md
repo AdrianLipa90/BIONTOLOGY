@@ -2069,3 +2069,104 @@ from the residual centroid. This distinguishes raw reference-dependent span dime
 ### Reference-free geometry boundary
 
 The centered residual geometry is complete only modulo Euclidean isometries of the vectorized residual point cloud: a common translation plus an orthogonal transformation. That orthogonal group is generally larger than the physically or operator-theoretically meaningful left/right matrix-frame group. The result is therefore a finite relational geometry invariant, not a physical spacetime metric or gauge law.
+
+
+## Information hierarchy and phase-retrieval no-go
+
+**T157 — The full Frobenius phase kernel is a complete vectorized Gram invariant.** Let
+\[
+r_t=\operatorname{vec}(R_t)\in\mathbb R^{d^2},
+\]
+and define
+\[
+\kappa_{ts}
+=
+\langle r_t,r_s\rangle.
+\]
+If two labelled residual families have the same full matrix \(\kappa\), then their vectorized point configurations have the same Gram matrix and therefore differ by one common orthogonal transformation in \(\mathbb R^{d^2}\):
+\[
+\boxed{
+r'_t=Qr_t,
+\qquad
+Q\in O(d^2).
+}
+\]
+Thus the full phase kernel is complete modulo a vectorized orthogonal frame, but generally forgets the matrix-product structure preserved by the stronger block relational Gram \(\mathcal G_R\). DERIVED FROM FINITE GRAM THEORY.
+
+**T158 — Lag autocorrelation is not a complete orbit invariant.** The scalar
+\[
+a_\ell
+=
+\frac1L\sum_t\kappa_{t,t+\ell}
+\]
+is only a cyclic-diagonal average of the full phase kernel. Distinct residual orbits can therefore share the same \(a_\ell\), period and harmonic support.
+
+A concrete exact six-clock scalar pair is
+\[
+x=(-1,-1,0,0,0,1),
+\]
+\[
+y=(-1,0,-1,0,1,0).
+\]
+Both have
+\[
+\boxed{
+a_\ell
+=
+\left(
+\frac12,
+0,
+-\frac16,
+0,
+-\frac16,
+0
+\right),
+}
+\]
+the same minimal period \(6\), and the same exact harmonic support. Yet \(y\) is not obtainable from \(x\) by cyclic shift, reversal, or global sign. Their full phase kernels differ. VERIFIED EXACTLY.
+
+**T159 — Reference-free distance geometry distinguishes the homometric control.** For the pair in T158,
+\[
+D_x^2\ne D_y^2
+\]
+even though
+\[
+a^{(x)}_\ell=a^{(y)}_\ell.
+\]
+Thus the full reference-free pairwise distance geometry retains labelled relational information lost by lag averaging. VERIFIED EXACTLY.
+
+**T160 — Current information flow is strictly lossy under projection/averaging.** The implemented finite objects obey the deterministic flow
+\[
+\boxed{
+\{R_t\}
+\longrightarrow
+\mathcal G_R
+\longrightarrow
+\kappa
+\longrightarrow
+\begin{cases}
+D^2\\
+a_\ell
+\end{cases}
+}
+\]
+with
+\[
+D^2
+\longrightarrow
+\begin{cases}
+B_{\rm centered}\\
+d_\ell^2
+\end{cases}
+\]
+and
+\[
+a_\ell
+\longrightarrow
+\text{power/support invariants}.
+\]
+Each arrow may discard structure unless the corresponding quotient ambiguity is explicitly accepted. In particular, lag averaging is not invertible in general. DERIVED / EXECUTABLE RELATIONS.
+
+### Information-hierarchy boundary
+
+“Complete” always means complete only modulo the explicitly stated representation symmetry. The block relational Gram is complete modulo a common left orthogonal frame; the full Frobenius phase kernel is complete modulo a larger orthogonal action on vectorized residual space; distance geometry additionally removes common translation; lag autocorrelation and lag distance are lossy spectral summaries.
