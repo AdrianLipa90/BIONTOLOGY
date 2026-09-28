@@ -2624,3 +2624,69 @@ def test_residual_relational_gram_contains_all_lagged_cross_responses_exactly():
                     (phase + lag) % 6
                 ]
             )
+
+
+def test_residual_relational_gram_is_phase_origin_equivariant():
+    identity = Operator("I", lambda current: current)
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    bindings = (
+        PhaseOrderBinding(left, 0),
+        PhaseOrderBinding(right, 1),
+        PhaseOrderBinding(identity, 2),
+    )
+    states = (state(0), state(1), state(2))
+
+    controller = MatchedPhaseWordController(
+        law,
+        bindings,
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        states,
+    )
+    original = residual_relational_gram_profile(
+        coupling_residual_phase_profile(report),
+    )
+
+    for shift in (1, 2, 7, 13):
+        shifted_controller = MatchedPhaseWordController(
+            law.shift_targets(-shift),
+            bindings,
+        )
+        shifted_report = phase_operator_coupling_report(
+            shifted_controller,
+            states,
+        )
+        shifted = residual_relational_gram_profile(
+            coupling_residual_phase_profile(
+                shifted_report,
+            )
+        )
+
+        phase_translation = phase_translation_matrix(
+            law.common_modulus,
+            shift,
+        )
+        block_translation = kronecker_product(
+            phase_translation,
+            identity_matrix(len(states)),
+        )
+
+        expected = matrix_multiply(
+            matrix_multiply(
+                block_translation,
+                original.block_gram,
+            ),
+            transpose(block_translation),
+        )
+
+        assert shifted.block_gram == expected
+        assert shifted.exact_rank == original.exact_rank
