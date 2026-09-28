@@ -5,7 +5,7 @@ from typing import Sequence
 
 from .control import MatchedPhaseWordController
 from .core import Operator, RelationalState, apply_word, structural_signature
-from .word_graph import PhaseWordGraph, build_phase_word_graph
+from .word_graph import BehaviorQuotientGraph, PhaseWordGraph, build_phase_word_graph, quotient_phase_word_graph_by_behavior
 
 
 @dataclass(frozen=True, slots=True)
@@ -222,6 +222,7 @@ class PhaseBraidWordReport:
 
     representation_report: BraidRepresentationReport
     word_graph: PhaseWordGraph
+    behavior_quotient: BehaviorQuotientGraph
     generator_binding_failures: tuple[int, ...]
 
     @property
@@ -253,9 +254,14 @@ def validate_phase_braid_word_graph(
         inverses,
     )
     word_graph = build_phase_word_graph(controller)
+    behavior_quotient = quotient_phase_word_graph_by_behavior(
+        controller,
+        tuple(states),
+    )
 
     return PhaseBraidWordReport(
         representation_report=representation_report,
         word_graph=word_graph,
+        behavior_quotient=behavior_quotient,
         generator_binding_failures=generator_binding_failures,
     )
