@@ -2635,6 +2635,7 @@ class ResidualPhaseDistanceProfile:
     behavioral_period: int
     lag_mean_squared_distance: tuple[Fraction, ...]
     lag_distance_period: int
+    lag_distance_harmonic_support: ExactHarmonicSupport
 
 
 def residual_phase_distance_profile(
@@ -2739,6 +2740,38 @@ def residual_phase_distance_profile(
             "lag-distance/autocorrelation identity failed"
         )
 
+    lag_distance_harmonic_support = exact_matrix_harmonic_support(
+        tuple(
+            ((value,),)
+            for value in lag_mean_squared_distance
+        )
+    )
+
+    residual_dynamic_support = tuple(
+        harmonic
+        for harmonic in kernel_profile.residual_harmonic_support.lifted_clock_indices
+        if harmonic != 0
+    )
+    expected_distance_support = (
+        ()
+        if behavioral_period == 1
+        else tuple(
+            sorted(
+                {
+                    0,
+                    *residual_dynamic_support,
+                }
+            )
+        )
+    )
+    if (
+        lag_distance_harmonic_support.lifted_clock_indices
+        != expected_distance_support
+    ):
+        raise RuntimeError(
+            "lag-distance support must equal DC plus non-zero residual support"
+        )
+
     return ResidualPhaseDistanceProfile(
         clock_modulus=clock,
         squared_distances=squared_distances,
@@ -2747,6 +2780,7 @@ def residual_phase_distance_profile(
         behavioral_period=behavioral_period,
         lag_mean_squared_distance=lag_mean_squared_distance,
         lag_distance_period=lag_distance_period,
+        lag_distance_harmonic_support=lag_distance_harmonic_support,
     )
 
 
@@ -2759,6 +2793,7 @@ class ResidualCenteredGeometryProfile:
     exact_affine_rank: int
     squared_radii: tuple[Fraction, ...]
     mean_squared_radius: Fraction
+    centered_harmonic_support: ExactHarmonicSupport
 
 
 def residual_centered_geometry_profile(
@@ -2831,6 +2866,47 @@ def residual_centered_geometry_profile(
             "centered residual squared radius became negative"
         )
 
+    blocks = _validate_exact_square_matrix_field(
+        residual_profile.phase_blocks,
+    )
+    dimension = len(blocks[0])
+    mean_block: Matrix = tuple(
+        tuple(
+            sum(
+                blocks[phase][row][column]
+                for phase in range(clock)
+            )
+            / clock
+            for column in range(dimension)
+        )
+        for row in range(dimension)
+    )
+    centered_blocks = tuple(
+        matrix_subtract(
+            block,
+            mean_block,
+        )
+        for block in blocks
+    )
+    centered_harmonic_support = exact_matrix_harmonic_support(
+        centered_blocks,
+    )
+    residual_harmonic_support = exact_matrix_harmonic_support(
+        blocks,
+    )
+    expected_centered_support = tuple(
+        harmonic
+        for harmonic in residual_harmonic_support.lifted_clock_indices
+        if harmonic != 0
+    )
+    if (
+        centered_harmonic_support.lifted_clock_indices
+        != expected_centered_support
+    ):
+        raise RuntimeError(
+            "centered residual support must equal non-zero residual support"
+        )
+
     return ResidualCenteredGeometryProfile(
         clock_modulus=clock,
         centered_gram=centered_gram,
@@ -2842,4 +2918,5 @@ def residual_centered_geometry_profile(
             sum(squared_radii, Fraction(0, 1))
             / clock
         ),
+        centered_harmonic_support=centered_harmonic_support,
     )
