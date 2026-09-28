@@ -300,3 +300,28 @@ A behavioral phase address is defined relative to a declared controller and vali
 ### Terminology correction
 
 The phrase validated braid representation on a declared finite domain is reserved for domains that pass T46 in addition to Artin, distant-commutation, and inverse checks. Earlier finite-state relation checks remain valid relation tests but are not by themselves representation-on-domain proofs.
+
+
+## Finite operator morphism gate v0.2
+
+**D17 — Finite operator commuting diagram.** For declared finite source and target state domains, a forward map \(F\), and matched named operator families \(\{O_i^A\},\{O_i^B\}\), the executable gate checks
+\[
+F(O_i^A(x))
+=
+O_i^B(F(x))
+\]
+for every declared source state and shared operator name.
+
+**T50 — Domain/signature fail-closed rule.** Duplicate canonical state keys, mismatched operator signatures, a forward map leaving the declared target domain, or source/target operators leaving their declared finite domains block the homomorphism verdict. EXECUTABLE / FAIL-CLOSED.
+
+**T51 — Finite-domain homomorphism gate.** A finite operator homomorphism PASS requires exact operator-signature agreement, declared-domain closure and commuting-diagram equality on every supplied source state. EXECUTABLE.
+
+**T52 — Embedding and bijection are separate gates.** Injectivity and surjectivity are reported independently from commuting. A commuting but noninjective map is not promoted to an embedding; a bijection whose operator diagram fails to commute is not promoted to a homomorphism. EXECUTABLE / NEGATIVE-CONTROLLED.
+
+**T53 — Finite-domain operator isomorphism promotion rule.** The isomorphism verdict requires a bijective finite-domain homomorphism plus an explicitly supplied inverse map satisfying both round trips on the declared source and target domains. A bijective homomorphism without an explicit inverse remains below the isomorphism rung. EXECUTABLE / CONSERVATIVE PROMOTION.
+
+**H7 — Cross-domain operator morphisms.** Candidate translations between arithmetic, chromosome, memory, chemistry or other relational domains may be promoted above ENCODING only when the declared operator diagrams pass the finite morphism gate on a stated domain. OPEN / DOMAIN-SPECIFIC.
+
+### Morphism terminology firewall
+
+This gate validates operator dynamics only on the declared finite domains and canonical state keys. It does not by itself prove preservation of every domain relation, a global unrestricted isomorphism, category equivalence, physical identity, or biological identity.
