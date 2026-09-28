@@ -4,6 +4,9 @@ from pathlib import Path
 from fractions import Fraction
 
 from biontology.integrations.arpl import ARPLChannelRecord, ARPLPhaseBridge, ARPL_RECORD_SCHEMA, validate_exported_arpl_case
+from biontology.control import MatchedPhaseWordController, PhaseOrderBinding
+from biontology.core import Operator
+from biontology.word_graph import build_phase_word_graph
 
 
 def fixture_bridge() -> ARPLPhaseBridge:
@@ -367,3 +370,50 @@ def test_arpl_case_validator_rejects_nonboolean_probe_payload():
 
     assert report.passed is False
     assert any("malformed probe hits" in failure for failure in report.failures)
+
+
+def test_dyadic_h_shift_is_a_time_origin_conjugacy_in_multi_h_corpus():
+    fixture_path = Path(__file__).parent / "fixtures" / "arpl_multih_corpus_v1.json"
+    corpus = json.loads(fixture_path.read_text(encoding="utf-8"))
+    by_h = {case["h"]: case for case in corpus["cases"]}
+
+    bridge6 = ARPLPhaseBridge.from_exported_records(
+        6,
+        by_h[6]["records"],
+        source_ref=corpus["source_ref"],
+    )
+    bridge12 = ARPLPhaseBridge.from_exported_records(
+        12,
+        by_h[12]["records"],
+        source_ref=corpus["source_ref"],
+    )
+
+    assert tuple(record.prime for record in bridge6.records) == tuple(
+        record.prime for record in bridge12.records
+    )
+    assert tuple(record.period for record in bridge6.records) == tuple(
+        record.period for record in bridge12.records
+    )
+    assert tuple(record.target_phase for record in bridge12.records) == tuple(
+        (record.target_phase - 1) % record.period
+        for record in bridge6.records
+    )
+
+    operators = tuple(
+        Operator(f"C{i}", lambda state: state)
+        for i in range(len(bridge6.records))
+    )
+    bindings = tuple(
+        PhaseOrderBinding(operator, i)
+        for i, operator in enumerate(operators)
+    )
+
+    graph6 = build_phase_word_graph(MatchedPhaseWordController(bridge6.law, bindings))
+    graph12 = build_phase_word_graph(MatchedPhaseWordController(bridge12.law, bindings))
+
+    assert graph6.time_shift_offset_to(graph12) == 1
+    assert graph6.common_modulus == graph12.common_modulus == 90
+    assert graph6.minimal_period == graph12.minimal_period == 90
+    assert graph6.distinct_word_count == graph12.distinct_word_count == 34
+    assert graph6.node_collision_probability == graph12.node_collision_probability == Fraction(1, 27)
+    assert graph6.effective_word_count == graph12.effective_word_count == 27
