@@ -147,15 +147,23 @@ __all__ += [
 
 
 from .word_graph import (
+    BehaviorClass,
+    BehaviorEdge,
+    BehaviorQuotientGraph,
     PhaseWordEdge,
     PhaseWordGraph,
     PhaseWordNode,
     build_phase_word_graph,
+    quotient_phase_word_graph_by_behavior,
 )
 
 __all__ += [
+    "BehaviorClass",
+    "BehaviorEdge",
+    "BehaviorQuotientGraph",
     "PhaseWordEdge",
     "PhaseWordGraph",
     "PhaseWordNode",
     "build_phase_word_graph",
+    "quotient_phase_word_graph_by_behavior",
 ]
