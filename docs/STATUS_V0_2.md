@@ -550,41 +550,46 @@ Still open before branch merge-readiness is claimed:
 
 No merge to \`main\` is implied.
 
-
 ### Parity / refinement compatibility gate
 
-The block analysis now includes a general compatibility theorem for parity/half-clock coupling and canonical refinement.
+For an even fine clock \(L\) and a canonical coarse divisor \(c\mid L\),
 
-For an even fine clock (L) and a coarse divisor (cmid L),
+\[
+[D,\Pi_{\rm odd}]=0
+\iff
+2\mid c.
+\]
 
-[
-[D,Pi_{m odd}]=0
-iff
-c 	ext{is even}.
-]
+For odd \(c\),
 
-For odd (c),
-
-[
-|[D,Pi_{m odd}]|_F^2
+\[
+\|[D,\Pi_{\rm odd}]\|_F^2
 =
-rac c2.
-]
+\frac c2.
+\]
 
 The theorem was verified with exact finite matrices and rational arithmetic across every divisor of
 
-[
-Lin{6,10,12,18,30}.
-]
+\[
+L\in\{6,10,12,18,30\}.
+\]
 
-The ARPL tower (2	o6	o30) satisfies the compatibility condition at both refinement boundaries.
+The ARPL tower
 
-New receipt:
+\[
+2\to6\to30
+\]
 
-`docs/VALIDATION_CYMATICS_PARITY_REFINEMENT_GATE_20260928.md`.
+satisfies the compatibility condition at both refinement boundaries.
 
-Current local compatible cymatics suite:
+Receipt:
 
-[
-oxed{26/26	ext{ PASS}}.
-]
+\`docs/VALIDATION_CYMATICS_PARITY_REFINEMENT_GATE_20260928.md\`.
+
+A compatible local cymatics reconstruction including this gate recorded
+
+\[
+\boxed{26/26\text{ PASS}}.
+\]
+
+The full BIONTOLOGY branch-wide regression remains open as a separate infrastructure gate.
