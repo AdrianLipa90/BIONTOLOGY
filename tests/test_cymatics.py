@@ -10,7 +10,9 @@ from biontology.cymatics import (
     commutator_residual,
     cymatic_response_tensor,
     identity_matrix,
+    kronecker_product,
     matrix_multiply,
+    matrix_vector,
     operator_response_tensor,
     orbital_closure_residual,
     phase_coherence_scalar,
@@ -465,3 +467,118 @@ def test_fractal_orbital_cymatic_operator_rejects_negative_coefficients():
         raise AssertionError(
             "negative coefficient must fail closed"
         )
+
+
+def test_arpl30_phase_laplacian_intertwines_refinement_tower_exactly():
+    u26 = refinement_pullback_matrix(2, 6)
+    u630 = refinement_pullback_matrix(6, 30)
+
+    delta2 = transport_laplacian(phase_shift_matrix(2))
+    delta6 = transport_laplacian(phase_shift_matrix(6))
+    delta30 = transport_laplacian(phase_shift_matrix(30))
+
+    assert matrix_multiply(delta6, u26) == matrix_multiply(u26, delta2)
+    assert matrix_multiply(delta30, u630) == matrix_multiply(u630, delta6)
+
+
+def test_arpl30_parity_mode_survives_2_6_30_refinement_exactly():
+    parity2 = (1, -1)
+    u26 = refinement_pullback_matrix(2, 6)
+    u630 = refinement_pullback_matrix(6, 30)
+
+    parity6 = matrix_vector(u26, parity2)
+    parity30 = matrix_vector(u630, parity6)
+
+    delta2 = transport_laplacian(phase_shift_matrix(2))
+    delta6 = transport_laplacian(phase_shift_matrix(6))
+    delta30 = transport_laplacian(phase_shift_matrix(30))
+
+    assert matrix_vector(delta2, parity2) == tuple(4 * value for value in parity2)
+    assert matrix_vector(delta6, parity6) == tuple(4 * value for value in parity6)
+    assert matrix_vector(delta30, parity30) == tuple(4 * value for value in parity30)
+
+    assert refinement_detail(parity6, coarse_modulus=2) == (0,) * 6
+    assert refinement_detail(parity30, coarse_modulus=6) == (0,) * 30
+
+
+def test_arpl30_identity_action_is_exact_zero_coupling():
+    identity = Operator("I", lambda current: current)
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1, weight=Fraction(2, 1)),
+            PhaseChannel("p7", 3, target=1, weight=Fraction(4, 3)),
+            PhaseChannel("p11", 5, target=2, weight=Fraction(8, 7)),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(identity, 0),
+            PhaseOrderBinding(identity, 1),
+            PhaseOrderBinding(identity, 2),
+        ),
+    )
+
+    report = phase_operator_coupling_report(controller, (state(0),))
+
+    assert report.frobenius_squared == 0
+    assert report.coupled_transition_fraction == 0
+
+
+def test_arpl30_synthetic_noncommuting_carrier_has_exact_half_coupling():
+    identity = Operator("I", lambda current: current)
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1, weight=Fraction(2, 1)),
+            PhaseChannel("p7", 3, target=1, weight=Fraction(4, 3)),
+            PhaseChannel("p11", 5, target=2, weight=Fraction(8, 7)),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+            PhaseOrderBinding(identity, 2),
+        ),
+    )
+
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0), state(1), state(2)),
+    )
+
+    assert report.frobenius_squared == 90
+    assert report.coupled_transition_fraction == Fraction(1, 2)
+
+    coupling_energy = matrix_multiply(
+        transpose(report.residual),
+        report.residual,
+    )
+    state_standard_projector_times_three = (
+        (2, -1, -1),
+        (-1, 2, -1),
+        (-1, -1, 2),
+    )
+    odd_target_projector = tuple(
+        tuple(
+            1 if i == j and i % 2 == 1 else 0
+            for j in range(30)
+        )
+        for i in range(30)
+    )
+
+    assert coupling_energy == kronecker_product(
+        state_standard_projector_times_three,
+        odd_target_projector,
+    )
+
+    b_before_a_ticks = tuple(
+        tick
+        for tick in range(30)
+        if controller.ordered_indices(law.observe(tick)).index(1)
+        < controller.ordered_indices(law.observe(tick)).index(0)
+    )
+    assert b_before_a_ticks == tuple(range(0, 30, 2))
