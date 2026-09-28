@@ -144,3 +144,18 @@ __all__ += [
     "validate_braid_relations",
     "validate_braid_representation",
 ]
+
+
+from .word_graph import (
+    PhaseWordEdge,
+    PhaseWordGraph,
+    PhaseWordNode,
+    build_phase_word_graph,
+)
+
+__all__ += [
+    "PhaseWordEdge",
+    "PhaseWordGraph",
+    "PhaseWordNode",
+    "build_phase_word_graph",
+]
