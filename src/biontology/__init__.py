@@ -78,9 +78,98 @@ __all__ += [
 ]
 
 
-from .integrations.arpl import ARPLChannelRecord, ARPLPhaseBridge
+from .integrations.arpl import ARPLCaseValidationReport, ARPLChannelRecord, ARPLPhaseBridge, ARPL_RECORD_SCHEMA, validate_exported_arpl_case
 
 __all__ += [
+    "ARPLCaseValidationReport",
     "ARPLChannelRecord",
+    "ARPL_RECORD_SCHEMA",
     "ARPLPhaseBridge",
+    "validate_exported_arpl_case",
+]
+
+
+from .experiments import (
+    MatchedPermutationExperiment,
+    MatchedPermutationOutcome,
+    run_matched_permutation_experiment,
+)
+
+__all__ += [
+    "MatchedPermutationExperiment",
+    "MatchedPermutationOutcome",
+    "run_matched_permutation_experiment",
+]
+
+
+from .chromosome_phase import (
+    ChromosomeOrderComparison,
+    ChromosomePhaseBinding,
+    ChromosomePhaseRun,
+    build_chromosome_phase_controller,
+    compare_chromosome_phase_to_control,
+    run_chromosome_matched_permutation_experiment,
+    run_chromosome_phase,
+)
+
+__all__ += [
+    "ChromosomeOrderComparison",
+    "ChromosomePhaseBinding",
+    "ChromosomePhaseRun",
+    "build_chromosome_phase_controller",
+    "compare_chromosome_phase_to_control",
+    "run_chromosome_matched_permutation_experiment",
+    "run_chromosome_phase",
+]
+
+
+from .braid import (
+    BraidRepresentationReport,
+    BraidValidationReport,
+    InverseRelationResult,
+    OperatorRelationResult,
+    PhaseBraidWordReport,
+    check_braid_relation,
+    check_commutation_relation,
+    check_inverse_pair,
+    validate_braid_relations,
+    validate_braid_representation,
+    validate_phase_braid_word_graph,
+)
+
+__all__ += [
+    "BraidRepresentationReport",
+    "BraidValidationReport",
+    "InverseRelationResult",
+    "OperatorRelationResult",
+    "PhaseBraidWordReport",
+    "check_braid_relation",
+    "check_commutation_relation",
+    "check_inverse_pair",
+    "validate_braid_relations",
+    "validate_braid_representation",
+    "validate_phase_braid_word_graph",
+]
+
+
+from .word_graph import (
+    BehaviorClass,
+    BehaviorEdge,
+    BehaviorQuotientGraph,
+    PhaseWordEdge,
+    PhaseWordGraph,
+    PhaseWordNode,
+    build_phase_word_graph,
+    quotient_phase_word_graph_by_behavior,
+)
+
+__all__ += [
+    "BehaviorClass",
+    "BehaviorEdge",
+    "BehaviorQuotientGraph",
+    "PhaseWordEdge",
+    "PhaseWordGraph",
+    "PhaseWordNode",
+    "build_phase_word_graph",
+    "quotient_phase_word_graph_by_behavior",
 ]

@@ -158,20 +158,60 @@ The bridge preserves source repository/ref metadata and a per-record provenance 
 
 This is intended to make cross-repository evidence auditable rather than silently copying constants.
 
-## 8. Next validation gate
+## 8. Multi-h commuting corpus
 
-The next stronger test is a true cross-repository commuting diagram:
+The single canonical fixture has been extended to the byte-identical cross-repository corpus
+
+arpl_multih_corpus_v1.json
+
+covering
+
+\[
+h\in\{6,12,18,30,42\}
+\]
+
+with 26 active channel records.
+
+For every declared case, On-Primes generates:
+
+- exact channel records;
+- cumulative LCM moduli;
+- refinement branching;
+- selected phase-hit probe vectors.
+
+BIONTOLOGY reconstructs those quantities from the imported records and verifies them independently.
+
+The shared corpus Git blob is
+
+7093262e1a8f737e583e890f9f48c3ff3a4ae068.
+
+Corrupted-clock and corrupted-probe negative controls are required to fail.
+
+Therefore the current bridge status is:
 
 \[
 \boxed{
-\text{On-Primes}(p,h)
-\longrightarrow
-(e_p,\rho_p,w_p)
-\longrightarrow
-\text{BIONTOLOGY}
+\text{finite multi-}h\text{ commuting corpus: VALIDATED}
 }
 \]
 
-versus directly recomputing the same phase signature inside a test harness.
+while
 
-Until that test is implemented, the bridge is a verified record transport layer, not a proof that both repositories are fully isomorphic.
+\[
+\boxed{
+\text{universal all-}h\text{ / all-channel theorem: OPEN}.
+}
+\]
+
+## 9. Promotion boundary
+
+The bridge establishes a tested exact transport of declared ARPL phase data into the BIONTOLOGY phase representation layer.
+
+It does not establish:
+
+- an arithmetic-to-biological isomorphism;
+- universal phase utility;
+- a physical phase carrier;
+- a global equivalence between On-Primes and BIONTOLOGY.
+
+Those require separate commuting diagrams at the operator and behavior layers.
