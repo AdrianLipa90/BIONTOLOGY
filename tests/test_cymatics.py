@@ -58,6 +58,7 @@ from biontology.cymatics import (
     refinement_strain_tensor,
     residual_relational_gram_profile,
     residual_centered_geometry_profile,
+    residual_information_hierarchy_report,
     residual_phase_distance_profile,
     residual_phase_kernel_profile,
     three_state_permutation_irrep_projectors,
@@ -3252,3 +3253,88 @@ def test_lag_autocorrelation_is_not_a_complete_orbit_invariant():
     assert second_values not in first_orbit
     assert first_kernel.kernel != second_kernel.kernel
     assert first_distance.squared_distances != second_distance.squared_distances
+
+
+def test_residual_information_hierarchy_cross_checks_orientation_control():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0), state(1), state(2)),
+        reference_word=(),
+    )
+    residual = coupling_residual_phase_profile(report)
+
+    hierarchy = residual_information_hierarchy_report(
+        residual,
+    )
+
+    assert hierarchy.residual_period == 2
+    assert hierarchy.relational_gram.exact_rank == 2
+    assert hierarchy.phase_kernel.exact_rank == 2
+    assert hierarchy.centered_geometry.exact_affine_rank == 1
+    assert hierarchy.phase_distance.behavioral_period == 2
+    assert hierarchy.phase_distance.class_count == 2
+    assert hierarchy.orientation_spectrum is not None
+    assert hierarchy.orientation_spectrum.orientation_family_period == 2
+
+
+def test_residual_information_hierarchy_keeps_period_when_orientation_collapses():
+    residual = CouplingResidualPhaseProfile(
+        clock_modulus=3,
+        state_count=1,
+        phase_blocks=(
+            ((0,),),
+            ((1,),),
+            ((2,),),
+        ),
+        minimal_period=3,
+    )
+
+    hierarchy = residual_information_hierarchy_report(
+        residual,
+    )
+
+    assert hierarchy.residual_period == 3
+    assert hierarchy.relational_gram.exact_rank == 1
+    assert hierarchy.phase_kernel.exact_rank == 1
+    assert hierarchy.centered_geometry.exact_affine_rank == 1
+    assert hierarchy.phase_distance.behavioral_period == 3
+    assert hierarchy.orientation_spectrum is not None
+    assert hierarchy.orientation_spectrum.orientation_family_period == 1
+    assert hierarchy.orientation_spectrum.active_lags == ()
+
+
+def test_residual_information_hierarchy_handles_single_tick_without_lag_layer():
+    residual = CouplingResidualPhaseProfile(
+        clock_modulus=1,
+        state_count=1,
+        phase_blocks=(
+            ((2,),),
+        ),
+        minimal_period=1,
+    )
+
+    hierarchy = residual_information_hierarchy_report(
+        residual,
+    )
+
+    assert hierarchy.residual_period == 1
+    assert hierarchy.relational_gram.exact_rank == 1
+    assert hierarchy.phase_kernel.exact_rank == 1
+    assert hierarchy.centered_geometry.exact_affine_rank == 0
+    assert hierarchy.phase_distance.class_count == 1
+    assert hierarchy.orientation_spectrum is None
