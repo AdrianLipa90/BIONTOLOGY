@@ -144,3 +144,98 @@ class ARPLPhaseBridge:
 
     def provenance_manifest(self) -> tuple[tuple[int, str], ...]:
         return tuple((record.prime, record.provenance) for record in self.records)
+
+
+
+@dataclass(frozen=True, slots=True)
+class ARPLCaseValidationReport:
+    h: int
+    record_count: int
+    failures: tuple[str, ...]
+
+    @property
+    def passed(self) -> bool:
+        return not self.failures
+
+
+def validate_exported_arpl_case(
+    case: Mapping[str, object],
+    *,
+    source_ref: str = "",
+) -> ARPLCaseValidationReport:
+    """Validate one self-checking On-Primes ARPL case inside BIONTOLOGY."""
+    failures: list[str] = []
+
+    try:
+        h = int(case["h"])
+        records_obj = case["records"]
+        if not isinstance(records_obj, Sequence) or isinstance(records_obj, (str, bytes)):
+            raise TypeError("records must be a sequence")
+        records = tuple(records_obj)
+        bridge = ARPLPhaseBridge.from_exported_records(
+            h,
+            records,
+            source_ref=source_ref,
+        )
+    except (KeyError, TypeError, ValueError) as exc:
+        return ARPLCaseValidationReport(
+            h=int(case.get("h", 0) or 0),
+            record_count=0,
+            failures=(f"malformed case: {exc}",),
+        )
+
+    expected_primes = case.get("primes")
+    if expected_primes is not None:
+        try:
+            primes = tuple(int(p) for p in expected_primes)  # type: ignore[arg-type]
+        except (TypeError, ValueError):
+            failures.append("primes field is malformed")
+        else:
+            actual = tuple(record.prime for record in bridge.records)
+            if actual != primes:
+                failures.append(f"prime sequence mismatch: {actual!r} != {primes!r}")
+
+    expected_moduli = case.get("moduli")
+    if expected_moduli is not None:
+        try:
+            moduli = tuple(int(x) for x in expected_moduli)  # type: ignore[arg-type]
+        except (TypeError, ValueError):
+            failures.append("moduli field is malformed")
+        else:
+            if bridge.refinement_tower.moduli != moduli:
+                failures.append(
+                    f"refinement moduli mismatch: {bridge.refinement_tower.moduli!r} != {moduli!r}"
+                )
+
+    expected_branching = case.get("branching")
+    if expected_branching is not None:
+        try:
+            branching = tuple(int(x) for x in expected_branching)  # type: ignore[arg-type]
+        except (TypeError, ValueError):
+            failures.append("branching field is malformed")
+        else:
+            if bridge.refinement_tower.branching != branching:
+                failures.append(
+                    f"refinement branching mismatch: {bridge.refinement_tower.branching!r} != {branching!r}"
+                )
+
+    probes = case.get("probes", {})
+    if not isinstance(probes, Mapping):
+        failures.append("probes field is malformed")
+    else:
+        for r_text, expected_hits in probes.items():
+            try:
+                r = int(r_text)
+                expected = tuple(bool(x) for x in expected_hits)  # type: ignore[arg-type]
+            except (TypeError, ValueError):
+                failures.append(f"malformed probe at {r_text!r}")
+                continue
+            actual = bridge.observe_dyadic_time(r).hits
+            if actual != expected:
+                failures.append(f"probe mismatch at r={r}: {actual!r} != {expected!r}")
+
+    return ARPLCaseValidationReport(
+        h=h,
+        record_count=len(bridge.records),
+        failures=tuple(failures),
+    )
