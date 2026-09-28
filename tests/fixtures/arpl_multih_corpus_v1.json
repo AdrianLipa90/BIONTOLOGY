@@ -1,0 +1,498 @@
+{
+  "schema": "biontology.arpl-multih-corpus/v1",
+  "source_ref": "generated-corpus-v1",
+  "cases": [
+    {
+      "h": 6,
+      "primes": [
+        5,
+        7,
+        11,
+        13,
+        19
+      ],
+      "records": [
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 5,
+          "period": 2,
+          "target_phase": 1,
+          "correction_numerator": 2,
+          "correction_denominator": 1,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 7,
+          "period": 3,
+          "target_phase": 1,
+          "correction_numerator": 4,
+          "correction_denominator": 3,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 11,
+          "period": 5,
+          "target_phase": 2,
+          "correction_numerator": 8,
+          "correction_denominator": 7,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 13,
+          "period": 6,
+          "target_phase": 2,
+          "correction_numerator": 10,
+          "correction_denominator": 9,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 19,
+          "period": 9,
+          "target_phase": 5,
+          "correction_numerator": 16,
+          "correction_denominator": 15,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        }
+      ],
+      "moduli": [
+        2,
+        6,
+        30,
+        30,
+        90
+      ],
+      "branching": [
+        2,
+        3,
+        5,
+        1,
+        3
+      ],
+      "probes": {
+        "0": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "1": [
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "2": [
+          false,
+          false,
+          true,
+          true,
+          false
+        ],
+        "5": [
+          true,
+          false,
+          false,
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "h": 12,
+      "primes": [
+        5,
+        7,
+        11,
+        13,
+        19
+      ],
+      "records": [
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 5,
+          "period": 2,
+          "target_phase": 0,
+          "correction_numerator": 2,
+          "correction_denominator": 1,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 7,
+          "period": 3,
+          "target_phase": 0,
+          "correction_numerator": 4,
+          "correction_denominator": 3,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 11,
+          "period": 5,
+          "target_phase": 1,
+          "correction_numerator": 8,
+          "correction_denominator": 7,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 13,
+          "period": 6,
+          "target_phase": 1,
+          "correction_numerator": 10,
+          "correction_denominator": 9,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 19,
+          "period": 9,
+          "target_phase": 4,
+          "correction_numerator": 16,
+          "correction_denominator": 15,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        }
+      ],
+      "moduli": [
+        2,
+        6,
+        30,
+        30,
+        90
+      ],
+      "branching": [
+        2,
+        3,
+        5,
+        1,
+        3
+      ],
+      "probes": {
+        "0": [
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "1": [
+          false,
+          false,
+          true,
+          true,
+          false
+        ],
+        "4": [
+          true,
+          false,
+          false,
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "h": 18,
+      "primes": [
+        5,
+        7,
+        11,
+        13,
+        17,
+        19
+      ],
+      "records": [
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 5,
+          "period": 2,
+          "target_phase": 0,
+          "correction_numerator": 2,
+          "correction_denominator": 1,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 7,
+          "period": 3,
+          "target_phase": 2,
+          "correction_numerator": 4,
+          "correction_denominator": 3,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 11,
+          "period": 5,
+          "target_phase": 4,
+          "correction_numerator": 8,
+          "correction_denominator": 7,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 13,
+          "period": 6,
+          "target_phase": 4,
+          "correction_numerator": 10,
+          "correction_denominator": 9,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 17,
+          "period": 4,
+          "target_phase": 1,
+          "correction_numerator": 14,
+          "correction_denominator": 13,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 19,
+          "period": 9,
+          "target_phase": 1,
+          "correction_numerator": 16,
+          "correction_denominator": 15,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        }
+      ],
+      "moduli": [
+        2,
+        6,
+        30,
+        30,
+        60,
+        180
+      ],
+      "branching": [
+        2,
+        3,
+        5,
+        1,
+        2,
+        3
+      ],
+      "probes": {
+        "0": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "1": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "4": [
+          true,
+          false,
+          true,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "h": 30,
+      "primes": [
+        7,
+        11,
+        13,
+        17,
+        19
+      ],
+      "records": [
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 7,
+          "period": 3,
+          "target_phase": 0,
+          "correction_numerator": 4,
+          "correction_denominator": 3,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 11,
+          "period": 5,
+          "target_phase": 3,
+          "correction_numerator": 8,
+          "correction_denominator": 7,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 13,
+          "period": 6,
+          "target_phase": 5,
+          "correction_numerator": 10,
+          "correction_denominator": 9,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 17,
+          "period": 4,
+          "target_phase": 3,
+          "correction_numerator": 14,
+          "correction_denominator": 13,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 19,
+          "period": 9,
+          "target_phase": 7,
+          "correction_numerator": 16,
+          "correction_denominator": 15,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        }
+      ],
+      "moduli": [
+        3,
+        15,
+        30,
+        60,
+        180
+      ],
+      "branching": [
+        3,
+        5,
+        2,
+        2,
+        3
+      ],
+      "probes": {
+        "0": [
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "3": [
+          true,
+          true,
+          false,
+          true,
+          false
+        ],
+        "5": [
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "h": 42,
+      "primes": [
+        5,
+        11,
+        13,
+        17,
+        19
+      ],
+      "records": [
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 5,
+          "period": 2,
+          "target_phase": 0,
+          "correction_numerator": 2,
+          "correction_denominator": 1,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 11,
+          "period": 5,
+          "target_phase": 0,
+          "correction_numerator": 8,
+          "correction_denominator": 7,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 13,
+          "period": 6,
+          "target_phase": 3,
+          "correction_numerator": 10,
+          "correction_denominator": 9,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 17,
+          "period": 4,
+          "target_phase": 2,
+          "correction_numerator": 14,
+          "correction_denominator": 13,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        },
+        {
+          "schema": "biontology.arpl-channel-record/v1",
+          "prime": 19,
+          "period": 9,
+          "target_phase": 8,
+          "correction_numerator": 16,
+          "correction_denominator": 15,
+          "provenance": "AdrianLipa90/On-Primes@generated-corpus-v1:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+        }
+      ],
+      "moduli": [
+        2,
+        10,
+        30,
+        60,
+        180
+      ],
+      "branching": [
+        2,
+        5,
+        3,
+        2,
+        3
+      ],
+      "probes": {
+        "0": [
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "2": [
+          true,
+          false,
+          false,
+          true,
+          false
+        ],
+        "3": [
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    }
+  ]
+}
