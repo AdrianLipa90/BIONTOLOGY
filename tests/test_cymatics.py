@@ -1227,3 +1227,38 @@ def test_phase_operator_period_hierarchy_fails_closed_on_nondividing_periods():
             raise AssertionError(
                 "non-dividing period hierarchy must fail closed"
             )
+
+
+def test_generic_periodic_mask_refinement_rule_matches_exact_commutators():
+    for fine_modulus in (12, 18, 30):
+        divisors = tuple(
+            value
+            for value in range(1, fine_modulus + 1)
+            if fine_modulus % value == 0
+        )
+
+        for selector_period in divisors:
+            selector = tuple(
+                tuple(
+                    (tick % selector_period)
+                    if row == tick
+                    else 0
+                    for tick in range(fine_modulus)
+                )
+                for row in range(fine_modulus)
+            )
+
+            for coarse_modulus in divisors:
+                detail = refinement_detail_matrix(
+                    coarse_modulus,
+                    fine_modulus,
+                )
+                left = matrix_multiply(detail, selector)
+                right = matrix_multiply(selector, detail)
+                commutes = left == right
+
+                assert commutes == periodic_mask_refinement_is_compatible(
+                    selector_period,
+                    coarse_modulus,
+                    fine_modulus,
+                )
