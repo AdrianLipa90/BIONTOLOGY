@@ -1508,3 +1508,20 @@ for every phase tick, and therefore all lagged cross, symmetric, and orientation
 ### Lagged-orientation boundary
 
 (Omega_t^{(ell)}) is an antisymmetric finite representation tensor designed to retain order/orientation information that an instantaneous Gram map may erase. It is not Berry curvature, a gauge field, angular momentum, vorticity, or a physical transport tensor without an independently supplied physical binding. T129 is a fixture-specific recovery witness, not a universal reconstruction theorem.
+
+
+**T131 — Lagged orientation profile is phase-origin equivariant.** Under a common target translation by (-s), the directed residual profile rotates as (R_t^{(s)}=R_{t+s}). Therefore for fixed lag (ell),
+[
+X_t^{(ell,s)}
+=
+X_{t+s}^{(ell)},
+qquad
+S_t^{(ell,s)}
+=
+S_{t+s}^{(ell)},
+qquad
+Omega_t^{(ell,s)}
+=
+Omega_{t+s}^{(ell)}.
+]
+Hence cross, symmetric and orientation periods, together with the mean orientation Frobenius scalar, are invariant under phase-origin translation. The branch test covers shifts (sin{1,2,5}) on the six-clock orientation control. DERIVED / EXECUTABLE CONTRACT.
