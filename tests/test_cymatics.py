@@ -47,6 +47,7 @@ from biontology.cymatics import (
     periodic_mask_refinement_activation_level,
     periodic_mask_refinement_is_compatible,
     quadratic_form,
+    reference_free_behavior_quotient,
     refinement_character_origin,
     refinement_defect,
     refinement_detail,
@@ -3338,3 +3339,145 @@ def test_residual_information_hierarchy_handles_single_tick_without_lag_layer():
     assert hierarchy.centered_geometry.exact_affine_rank == 0
     assert hierarchy.phase_distance.class_count == 1
     assert hierarchy.orientation_spectrum is None
+
+
+def test_reference_free_behavior_quotient_matches_word_graph_behavior_partition():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    states = (state(0), state(1), state(2))
+
+    word_quotient = quotient_phase_word_graph_by_behavior(
+        controller,
+        states,
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        states,
+        reference_word=(),
+    )
+    distance_quotient = reference_free_behavior_quotient(
+        coupling_residual_phase_profile(report)
+    )
+
+    assert distance_quotient.class_count == word_quotient.class_count == 2
+    assert distance_quotient.behavioral_period == word_quotient.behavioral_period == 2
+
+    class_map = {}
+    for distance_class, word_class in zip(
+        distance_quotient.tick_classes,
+        word_quotient.tick_classes,
+    ):
+        if distance_class in class_map:
+            assert class_map[distance_class] == word_class
+        else:
+            class_map[distance_class] = word_class
+
+    assert len(class_map) == distance_quotient.class_count
+    assert len(set(class_map.values())) == word_quotient.class_count
+
+    distance_class_stats = {
+        class_map[item.class_id]: (item.count, item.mass)
+        for item in distance_quotient.classes
+    }
+    word_class_stats = {
+        item.class_id: (item.count, item.mass)
+        for item in word_quotient.classes
+    }
+    assert distance_class_stats == word_class_stats
+
+    distance_edges = {
+        (
+            class_map[item.source_class],
+            class_map[item.target_class],
+        ): (item.count, item.mass)
+        for item in distance_quotient.edges
+    }
+    word_edges = {
+        (item.source_class, item.target_class): (item.count, item.mass)
+        for item in word_quotient.edges
+    }
+    assert distance_edges == word_edges
+
+
+def test_reference_free_behavior_quotient_is_reference_word_independent():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    states = (state(0), state(1), state(2))
+
+    quotients = tuple(
+        reference_free_behavior_quotient(
+            coupling_residual_phase_profile(
+                phase_operator_coupling_report(
+                    controller,
+                    states,
+                    reference_word=reference_word,
+                )
+            )
+        )
+        for reference_word in (
+            (),
+            (left, right),
+            (right, left),
+        )
+    )
+
+    first = quotients[0]
+    assert all(
+        quotient == first
+        for quotient in quotients[1:]
+    )
+
+
+def test_reference_free_behavior_quotient_distinguishes_homometric_lag_orbits():
+    first_values = (-1, -1, 0, 0, 0, 1)
+    second_values = (-1, 0, -1, 0, 1, 0)
+
+    first = CouplingResidualPhaseProfile(
+        clock_modulus=6,
+        state_count=1,
+        phase_blocks=tuple(((value,),) for value in first_values),
+        minimal_period=6,
+    )
+    second = CouplingResidualPhaseProfile(
+        clock_modulus=6,
+        state_count=1,
+        phase_blocks=tuple(((value,),) for value in second_values),
+        minimal_period=6,
+    )
+
+    first_kernel = residual_phase_kernel_profile(first)
+    second_kernel = residual_phase_kernel_profile(second)
+    assert first_kernel.lag_autocorrelation == second_kernel.lag_autocorrelation
+
+    first_quotient = reference_free_behavior_quotient(first)
+    second_quotient = reference_free_behavior_quotient(second)
+
+    assert first_quotient.class_count == second_quotient.class_count == 3
+    assert first_quotient.tick_classes != second_quotient.tick_classes
+    assert first_quotient.edges != second_quotient.edges
