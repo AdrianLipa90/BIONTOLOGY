@@ -925,61 +925,140 @@ Thus a full 30-tick selected-word period can reduce to singleton or two-characte
 
 T96–T100 are finite harmonic-analysis and representation results. They do not establish a physical coupling field, quantum dynamics, physical cymatics, or a new interaction.
 
-
 ## Directed residual versus coupling-energy period
 
-**T101 — Directed residual period equals behavioral period on the declared closed domain.** Let (A_t) be the exact structural transition matrix induced by the selected word at phase tick (t), and let (A_0) be a fixed reference transition. The phase-aligned residual is
-[
+**T101 — Directed residual period equals behavioral period on the declared closed domain.** Let \(A_t\) be the exact structural transition induced by the selected word at phase tick \(t\), and let \(A_0\) be a fixed reference transition. Define
+
+\[
 R_t=A_t-A_0.
-]
+\]
+
 Because subtraction by a fixed matrix is injective,
-[
+
+\[
 R_t=R_s
-quadLongleftrightarrowquad
+\iff
 A_t=A_s.
-]
+\]
+
 Therefore, on the same declared closed validation domain,
-[
-oxed{
-P_R=P_{m behavior}.
+
+\[
+\boxed{
+P_R=P_{\rm behavior}.
 }
-]
-The hierarchy builder now verifies this equality and fails if it is violated. DERIVED / EXECUTABLE.
+\]
+
+The hierarchy builder verifies this equality and fails closed if it is violated. DERIVED / EXECUTABLE.
 
 **T102 — Gram coupling energy can have a strictly shorter period than the directed residual.** With
-[
-C_t=R_t^T R_t,
-]
-the map (R_tmapsto C_t) is not injective. Hence
-[
-oxed{
-P_Emid P_R
-}
-]
-with strict compression possible. A finite three-state control using inverse 3-cycles relative to the identity reference gives
-[
-P_R=2,
-qquad
-P_E=1,
-]
-while the two residual blocks remain distinct. VERIFIED FINITE CONTROL.
 
-**T103 — Refined period hierarchy.** Combining T95, T101 and T102 gives
-[
-oxed{
+\[
+C_t=R_t^TR_t,
+\]
+
+the map \(R_t\mapsto C_t\) is not injective. Hence
+
+\[
+\boxed{
+P_E\mid P_R
+}
+\]
+
+with strict compression possible. A finite three-state control relative to the identity reference gives
+
+\[
+P_R=2,
+\qquad
+P_E=1,
+\]
+
+while the two directed residual blocks remain distinct. VERIFIED FINITE CONTROL.
+
+**T103 — Refined period hierarchy.** Combining the finite quotient and Gram-compression results gives
+
+\[
+\boxed{
 P_E
-mid
+\mid
 P_R
 =
-P_{m behavior}
-mid
-P_{m word}
-mid
-P_{m phase}.
+P_{\rm behavior}
+\mid
+P_{\rm word}
+\mid
+P_{\rm phase}.
 }
-]
-The spectral phase-block bound is governed by (P_E), while directed/order-sensitive analysis must retain (R_t) or an equivalent orientation-preserving object. DERIVED / EXECUTABLE.
+\]
+
+The spectral phase-block bound is governed by \(P_E\), while directed/order-sensitive analysis must retain \(R_t\) or another orientation-preserving object. DERIVED / EXECUTABLE.
 
 ### Residual/energy boundary
 
-(K^TK) is an energy/Gram object and can erase orientation or sign information present in (K). Therefore equality of coupling energies must not be promoted to equality of directed phase/operator dynamics.
+\(K^TK\) is a Gram/energy object and may erase orientation or sign information present in \(K\). Equality of coupling energies must not be promoted to equality of directed phase/operator dynamics.
+
+## Cymatic phase-origin conjugacy
+
+**T104 — Joint transition is phase-origin conjugate.** For a common target translation
+
+\[
+L_s=L.\operatorname{shift\_targets}(-s),
+\]
+
+let \(G_s(x,t)=(x,t+s)\). Then the shifted phase-controlled joint transition obeys
+
+\[
+\boxed{
+T_{\rm joint}^{(s)}
+=
+G_sT_{\rm joint}G_s^T.
+}
+\]
+
+DERIVED FROM T66 / EXECUTABLE CONTRACT.
+
+**T105 — Directed residual and coupling energy are phase-origin conjugate.** The frozen separable reference commutes with \(G_s\), so
+
+\[
+K^{(s)}
+=
+G_sKG_s^T,
+\]
+
+and therefore
+
+\[
+\boxed{
+(K^{(s)})^TK^{(s)}
+=
+G_sK^TKG_s^T.
+}
+\]
+
+Consequently directed-residual period, coupling-energy period, rank, nullity, trace, Frobenius norm, Fourier-coset block structure, and coupling-energy eigenvalue multiplicities are invariant under common phase-origin translation. DERIVED / EXECUTABLE CONTRACT.
+
+**T106 — Full finite cymatic operator is phase-origin isospectral.** Orbital, cyclic-phase, and canonical-refinement components commute with phase translation, while the coupling component transforms by T105. Thus
+
+\[
+\boxed{
+\mathcal C^{(s)}
+=
+G_s\mathcal C G_s^T,
+}
+\]
+
+and hence
+
+\[
+\boxed{
+\operatorname{spec}\mathcal C^{(s)}
+=
+\operatorname{spec}\mathcal C
+}
+\]
+
+including multiplicities and characteristic polynomial. The ARPL-30 branch test covers shifts \(s\in\{1,2,7,13\}\). DERIVED / EXECUTABLE CONTRACT.
+
+### Phase-origin conjugacy boundary
+
+T104–T106 establish a gauge-like coordinate equivariance of the declared finite modular representation only. They do not establish a physical gauge field or a physical time-translation law.
