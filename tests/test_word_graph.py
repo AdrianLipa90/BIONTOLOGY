@@ -1,9 +1,9 @@
 from fractions import Fraction
 
 from biontology.control import MatchedPhaseWordController, PhaseOrderBinding
-from biontology.core import Operator
+from biontology.core import Operator, Relation, RelationalState
 from biontology.phase import PhaseChannel, RelationalPhaseLaw
-from biontology.word_graph import build_phase_word_graph
+from biontology.word_graph import build_phase_word_graph, quotient_phase_word_graph_by_behavior
 
 
 IDENTITY_A = Operator("A", lambda state: state)
@@ -99,3 +99,78 @@ def test_word_graph_is_deterministic_for_same_controller():
     second = build_phase_word_graph(controller)
 
     assert first == second
+
+
+
+def test_behavior_quotient_collapses_syntactically_distinct_identity_words():
+    controller = arpl_fixture_controller()
+    state = RelationalState(
+        frozenset({"a", "b"}),
+        frozenset({Relation("a", "b", "next")}),
+    )
+
+    quotient = quotient_phase_word_graph_by_behavior(controller, (state,))
+
+    assert quotient.word_graph.distinct_word_count == 4
+    assert quotient.class_count == 1
+    assert quotient.behavioral_compression_ratio == Fraction(1, 4)
+    assert quotient.classes[0].mass == 1
+    assert sum(edge.mass for edge in quotient.edges) == 1
+
+
+def test_behavior_quotient_preserves_noncommuting_path_memory():
+    def add_x(state: RelationalState) -> RelationalState:
+        nodes = set(state.nodes)
+        nodes.add("x")
+        relations = set(state.relations)
+        relations.add(Relation("a", "x", "copy"))
+        return RelationalState(frozenset(nodes), frozenset(relations), state.history)
+
+    def bridge_x(state: RelationalState) -> RelationalState:
+        if "x" not in state.nodes:
+            return state
+        relations = set(state.relations)
+        relations.add(Relation("x", "b", "bridge"))
+        return RelationalState(state.nodes, frozenset(relations), state.history)
+
+    add = Operator("ADD", add_x)
+    bridge = Operator("BRIDGE", bridge_x)
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(add, 0),
+            PhaseOrderBinding(bridge, 1),
+        ),
+    )
+    state = RelationalState(
+        frozenset({"a", "b"}),
+        frozenset({Relation("a", "b", "next")}),
+    )
+
+    quotient = quotient_phase_word_graph_by_behavior(controller, (state,))
+
+    assert quotient.word_graph.common_modulus == 6
+    assert quotient.word_graph.distinct_word_count == 2
+    assert quotient.class_count == 2
+    assert quotient.behavioral_compression_ratio == 1
+    assert tuple(sorted(cls.mass for cls in quotient.classes)) == (
+        Fraction(1, 2),
+        Fraction(1, 2),
+    )
+    assert sum(edge.count for edge in quotient.edges) == 6
+    assert sum((edge.mass for edge in quotient.edges), Fraction()) == 1
+
+
+def test_behavior_quotient_requires_validation_domain():
+    try:
+        quotient_phase_word_graph_by_behavior(arpl_fixture_controller(), ())
+    except ValueError as exc:
+        assert "at least one validation state" in str(exc)
+    else:
+        raise AssertionError("empty behavior-validation domain must fail closed")
