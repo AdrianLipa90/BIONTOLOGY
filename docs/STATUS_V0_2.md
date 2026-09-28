@@ -532,7 +532,7 @@ The branch currently contains 25 cymatics tests. The last recorded compatible co
 \boxed{22/22\text{ PASS}}.
 \]
 
-The newly added helper algebra has been independently checked, but an exact current-blob \(25/25\) run is not claimed because repository checkout/download remains infrastructure-blocked in the current container.
+The newly added helper algebra has been independently checked, but an exact current-blob \(26/26\) run is not claimed because repository checkout/download remains infrastructure-blocked in the current container.
 
 Receipt:
 
@@ -549,3 +549,42 @@ Still open before branch merge-readiness is claimed:
 3. confirmation that ARPL, braid, morphism, chromosome, word-graph, and phase-origin suites remain green.
 
 No merge to \`main\` is implied.
+
+
+### Parity / refinement compatibility gate
+
+The block analysis now includes a general compatibility theorem for parity/half-clock coupling and canonical refinement.
+
+For an even fine clock (L) and a coarse divisor (cmid L),
+
+[
+[D,Pi_{m odd}]=0
+iff
+c 	ext{is even}.
+]
+
+For odd (c),
+
+[
+|[D,Pi_{m odd}]|_F^2
+=
+rac c2.
+]
+
+The theorem was verified with exact finite matrices and rational arithmetic across every divisor of
+
+[
+Lin{6,10,12,18,30}.
+]
+
+The ARPL tower (2	o6	o30) satisfies the compatibility condition at both refinement boundaries.
+
+New receipt:
+
+`docs/VALIDATION_CYMATICS_PARITY_REFINEMENT_GATE_20260928.md`.
+
+Current local compatible cymatics suite:
+
+[
+oxed{26/26	ext{ PASS}}.
+]
