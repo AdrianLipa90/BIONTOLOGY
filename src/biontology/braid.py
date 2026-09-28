@@ -128,3 +128,86 @@ def validate_braid_relations(
         adjacent_braid_failures=tuple(adjacent_failures),
         distant_commutation_failures=tuple(distant_failures),
     )
+
+
+
+@dataclass(frozen=True, slots=True)
+class InverseRelationResult:
+    forward_name: str
+    inverse_name: str
+    forward_then_inverse_equal: bool
+    inverse_then_forward_equal: bool
+
+    @property
+    def passed(self) -> bool:
+        return (
+            self.forward_then_inverse_equal
+            and self.inverse_then_forward_equal
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class BraidRepresentationReport:
+    relation_report: BraidValidationReport
+    inverse_failures: tuple[tuple[int, int], ...]
+
+    @property
+    def passed(self) -> bool:
+        return self.relation_report.passed and not self.inverse_failures
+
+
+def check_inverse_pair(
+    state: RelationalState,
+    forward: Operator,
+    inverse: Operator,
+) -> InverseRelationResult:
+    """Check two-sided inverse behaviour on one declared state."""
+
+    original = structural_signature(state)
+    forward_then_inverse = structural_signature(
+        apply_word(state, (forward, inverse))
+    )
+    inverse_then_forward = structural_signature(
+        apply_word(state, (inverse, forward))
+    )
+
+    return InverseRelationResult(
+        forward_name=forward.name,
+        inverse_name=inverse.name,
+        forward_then_inverse_equal=(forward_then_inverse == original),
+        inverse_then_forward_equal=(inverse_then_forward == original),
+    )
+
+
+def validate_braid_representation(
+    states: Sequence[RelationalState],
+    generators: Sequence[Operator],
+    inverses: Sequence[Operator],
+) -> BraidRepresentationReport:
+    """Validate Artin relations plus supplied two-sided inverses on a finite domain."""
+
+    states = tuple(states)
+    generators = tuple(generators)
+    inverses = tuple(inverses)
+
+    if len(generators) != len(inverses):
+        raise ValueError("each braid generator requires one supplied inverse")
+
+    relation_report = validate_braid_relations(states, generators)
+    inverse_failures: list[tuple[int, int]] = []
+
+    for state_index, state in enumerate(states):
+        for generator_index, (generator, inverse) in enumerate(
+            zip(generators, inverses)
+        ):
+            if not check_inverse_pair(
+                state,
+                generator,
+                inverse,
+            ).passed:
+                inverse_failures.append((state_index, generator_index))
+
+    return BraidRepresentationReport(
+        relation_report=relation_report,
+        inverse_failures=tuple(inverse_failures),
+    )
