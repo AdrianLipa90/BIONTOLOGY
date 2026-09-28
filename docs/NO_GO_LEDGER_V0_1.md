@@ -64,3 +64,10 @@ The reference one-operator fixture has phase modulus \(5\) but word period \(1\)
 An operator word is not admitted as a braid word merely because its operators are noncommuting or have braid-like names. Every bound operator occurrence must be identity-equal to a member of a generator family that passed the declared finite-domain Artin, distant-commutation, and inverse gate.
 
 A phase controller containing an unvalidated bound operator fails the phase-braid admission report.
+
+
+## NG-013 — Relation checks without domain closure are not a representation on that domain
+
+Even exact Artin and inverse identities on sampled states do not establish a group representation **on** the sampled set when generator action can leave the set.
+
+Finite-domain braid representation terminology therefore requires an explicit invariant-domain closure check in addition to relation and inverse checks.
