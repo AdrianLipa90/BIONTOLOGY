@@ -3062,3 +3062,105 @@ def residual_information_hierarchy_report(
         centered_geometry=centered,
         orientation_spectrum=orientation,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class ReferenceFreeBehaviorClass:
+    class_id: int
+    ticks: tuple[int, ...]
+    count: int
+    mass: Fraction
+
+
+@dataclass(frozen=True, slots=True)
+class ReferenceFreeBehaviorEdge:
+    source_class: int
+    target_class: int
+    count: int
+    mass: Fraction
+
+
+@dataclass(frozen=True, slots=True)
+class ReferenceFreeBehaviorQuotient:
+    """Behavior quotient reconstructed from residual distance geometry only."""
+
+    clock_modulus: int
+    classes: tuple[ReferenceFreeBehaviorClass, ...]
+    edges: tuple[ReferenceFreeBehaviorEdge, ...]
+    tick_classes: tuple[int, ...]
+    behavioral_period: int
+
+    @property
+    def class_count(self) -> int:
+        return len(self.classes)
+
+    @property
+    def class_collision_probability(self) -> Fraction:
+        return sum(
+            (behavior_class.mass * behavior_class.mass for behavior_class in self.classes),
+            Fraction(0, 1),
+        )
+
+    @property
+    def effective_behavior_count(self) -> Fraction:
+        collision = self.class_collision_probability
+        return Fraction(1, 1) / collision
+
+
+def reference_free_behavior_quotient(
+    residual_profile: CouplingResidualPhaseProfile,
+) -> ReferenceFreeBehaviorQuotient:
+    """Recover unlabeled behavior classes and phase adjacency from exact distances.
+
+    This quotient contains tick classes, masses, and class-transition counts.
+    It intentionally does not recover operator-word labels or permutations.
+    """
+
+    distance = residual_phase_distance_profile(
+        residual_profile,
+    )
+    clock = int(distance.clock_modulus)
+    tick_classes = distance.tick_classes
+
+    class_ticks: dict[int, list[int]] = {}
+    for tick, class_id in enumerate(tick_classes):
+        class_ticks.setdefault(class_id, []).append(tick)
+
+    classes = tuple(
+        ReferenceFreeBehaviorClass(
+            class_id=class_id,
+            ticks=tuple(class_ticks[class_id]),
+            count=len(class_ticks[class_id]),
+            mass=Fraction(
+                len(class_ticks[class_id]),
+                clock,
+            ),
+        )
+        for class_id in sorted(class_ticks)
+    )
+
+    edge_counts: dict[tuple[int, int], int] = {}
+    for tick in range(clock):
+        edge = (
+            tick_classes[tick],
+            tick_classes[(tick + 1) % clock],
+        )
+        edge_counts[edge] = edge_counts.get(edge, 0) + 1
+
+    edges = tuple(
+        ReferenceFreeBehaviorEdge(
+            source_class=source,
+            target_class=target,
+            count=count,
+            mass=Fraction(count, clock),
+        )
+        for (source, target), count in sorted(edge_counts.items())
+    )
+
+    return ReferenceFreeBehaviorQuotient(
+        clock_modulus=clock,
+        classes=classes,
+        edges=edges,
+        tick_classes=tick_classes,
+        behavioral_period=distance.behavioral_period,
+    )
