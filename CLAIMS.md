@@ -346,3 +346,24 @@ This gate validates operator dynamics only on the declared finite domains and ca
 ### Relational isomorphism firewall
 
 A finite relational-system PASS applies only to the declared finite state domains, node maps, relation labels/orientations and operator families. It does not establish an unrestricted global isomorphism or category equivalence.
+
+
+## Chromosome encoding operator isomorphism v0.2
+
+**T60 — Exact chromosome encode/decode bijection on the declared 24-state domain.** For all \(4!=24\) permutations of four distinct positively oriented reference segments, encode_chromosome maps each Chromosome to a unique RelationalState structural signature and decode_chromosome returns the original Chromosome. VERIFIED EXHAUSTIVELY ON THE DECLARED DOMAIN.
+
+**T61 — Adjacent-swap commuting diagrams close exhaustively.** For the three adjacent chromosome transpositions \(\sigma_1,\sigma_2,\sigma_3\) and their lifted RelationalState operators, every one of the \(24\times3=72\) commuting-diagram checks satisfies
+\[
+\operatorname{encode}(\sigma_i(c))
+=
+\widehat{\sigma_i}(\operatorname{encode}(c))
+\]
+at structural-signature level. VERIFIED EXHAUSTIVELY.
+
+**T62 — Finite-domain operator isomorphism of the reference chromosome encoding.** On the declared 24-state permutation domain, encode_chromosome together with decode_chromosome passes the finite operator isomorphism gate for the three adjacent transpositions. VALIDATED FINITE-DOMAIN OPERATOR ISOMORPHISM.
+
+**T63 — Wrong-lift negative control.** Replacing the lifted \(\sigma_1\) target operator by the lifted \(\sigma_2\) operator leaves the state map bijective and inverse-valid but breaks the commuting diagram on all 24 declared source states. VERIFIED NEGATIVE CONTROL.
+
+### Encoding-isomorphism boundary
+
+T60--T63 validate the executable reference encoding of one abstract chromosome permutation domain. They do not establish a biological chromosome isomorphism, genomic mechanism, fitness claim or cross-domain biological equivalence.
