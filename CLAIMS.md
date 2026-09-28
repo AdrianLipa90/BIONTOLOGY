@@ -215,3 +215,20 @@ match the corpus exactly, as do every declared cumulative LCM modulus, branching
 **T30 — Self-checking case validation.** BIONTOLOGY now reconstructs each imported case from its channel records and verifies declared prime labels, refinement moduli, branching factors, and boolean probe hit vectors. Corrupted clock and probe negative controls return explicit validation failures. EXECUTABLE / FAIL-CLOSED.
 
 **H6 status update.** The cross-repository bridge is now validated on a multi-h, multi-channel finite corpus rather than a single fixture. A universal all-h, all-active-channel commuting theorem remains OPEN.
+
+
+## Phase-selected operator word graph v0.2
+
+**D13 — Phase word graph.** For a finite phase law with common modulus \(L\) and a matched phase-word controller, the exact word orbit is the length-\(L\) sequence of operator-occurrence permutations selected at integer phase ticks \(r=0,\ldots,L-1\).
+
+**T31 — Finite exact word dynamics.** The phase-selected operator-order sequence is periodic with period dividing the common phase modulus \(L\). The executable graph computes its minimal period, distinct permutation nodes, cyclic one-step transition edges, and exact rational node/edge masses. EXECUTABLE / FINITE EXACT.
+
+**T32 — Word-graph mass normalization.** Over one common phase clock, node occurrence masses and cyclic transition masses each sum exactly to \(1\). EXECUTABLE / BY COUNTING.
+
+**T33 — Canonical ARPL three-channel graph.** For the validated \(h=6\) channels \(p=5,7,11\), periods \(2,3,5\), targets \(1,1,2\), and one operator occurrence bound to each channel, the reference phase-ranking policy produces common modulus \(30\), minimal word period \(30\), and exactly four operator permutations with counts \(9,6,9,6\), hence masses \(3/10,1/5,3/10,1/5\). VERIFIED REFERENCE RESULT.
+
+**T34 — Phase-clock compression is observable-dependent.** A nontrivial phase clock need not generate equally complex operator-word dynamics: with one bound operator and modulus \(5\), the phase clock has \(L=5\) while the operator-word orbit has minimal period \(1\). VERIFIED REFERENCE RESULT.
+
+### Graph interpretation boundary
+
+The phase word graph is a finite deterministic quotient of the declared modular phase clock under a declared controller policy. It is not automatically a physical state graph, a biological mechanism, or a faithful representation of the underlying phase space.
