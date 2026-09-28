@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
-from math import cos, isfinite, lcm, pi, sin, sqrt
+from functools import lru_cache
+from math import cos, gcd, isfinite, lcm, pi, sin, sqrt
 from typing import Sequence
 
 from .control import MatchedPhaseWordController
@@ -1441,3 +1442,350 @@ def coupling_residual_phase_profile(
         phase_blocks=frozen_blocks,
         minimal_period=minimal_period,
     )
+
+
+def _exact_fraction(value: Scalar) -> Fraction:
+    if isinstance(value, bool):
+        return Fraction(int(value), 1)
+    if isinstance(value, int):
+        return Fraction(value, 1)
+    if isinstance(value, Fraction):
+        return value
+    raise ValueError(
+        "exact harmonic support requires integer or Fraction matrix entries"
+    )
+
+
+def _trim_polynomial(
+    coefficients: Sequence[Fraction | int],
+) -> tuple[Fraction, ...]:
+    values = [Fraction(value) for value in coefficients]
+    if not values:
+        return (Fraction(0),)
+    while len(values) > 1 and values[-1] == 0:
+        values.pop()
+    return tuple(values)
+
+
+def _polynomial_remainder(
+    dividend: Sequence[Fraction | int],
+    divisor: Sequence[Fraction | int],
+) -> tuple[Fraction, ...]:
+    remainder = list(_trim_polynomial(dividend))
+    divisor_values = list(_trim_polynomial(divisor))
+    if len(divisor_values) == 1 and divisor_values[0] == 0:
+        raise ZeroDivisionError("zero polynomial divisor")
+
+    while (
+        len(remainder) >= len(divisor_values)
+        and any(remainder)
+    ):
+        coefficient = (
+            remainder[-1]
+            / divisor_values[-1]
+        )
+        shift = len(remainder) - len(divisor_values)
+        for index, value in enumerate(divisor_values):
+            remainder[shift + index] -= coefficient * value
+        remainder = list(_trim_polynomial(remainder))
+
+    return tuple(remainder)
+
+
+def _polynomial_exact_divide(
+    dividend: Sequence[Fraction | int],
+    divisor: Sequence[Fraction | int],
+) -> tuple[Fraction, ...]:
+    dividend_values = list(_trim_polynomial(dividend))
+    divisor_values = list(_trim_polynomial(divisor))
+    if len(divisor_values) == 1 and divisor_values[0] == 0:
+        raise ZeroDivisionError("zero polynomial divisor")
+
+    degree_difference = len(dividend_values) - len(divisor_values)
+    if degree_difference < 0:
+        raise ValueError("polynomial division is not exact")
+
+    quotient = [Fraction(0)] * (degree_difference + 1)
+    remainder = dividend_values
+
+    while (
+        len(remainder) >= len(divisor_values)
+        and any(remainder)
+    ):
+        coefficient = (
+            remainder[-1]
+            / divisor_values[-1]
+        )
+        shift = len(remainder) - len(divisor_values)
+        quotient[shift] = coefficient
+        for index, value in enumerate(divisor_values):
+            remainder[shift + index] -= coefficient * value
+        remainder = list(_trim_polynomial(remainder))
+
+    if any(remainder):
+        raise ValueError("polynomial division is not exact")
+
+    return _trim_polynomial(quotient)
+
+
+def _positive_divisors(value: int) -> tuple[int, ...]:
+    if value <= 0:
+        raise ValueError("value must be positive")
+    return tuple(
+        divisor
+        for divisor in range(1, value + 1)
+        if value % divisor == 0
+    )
+
+
+@lru_cache(maxsize=None)
+def _cyclotomic_polynomial(
+    order: int,
+) -> tuple[Fraction, ...]:
+    if order <= 0:
+        raise ValueError("cyclotomic order must be positive")
+
+    polynomial: tuple[Fraction, ...] = tuple(
+        [Fraction(-1)]
+        + [Fraction(0)] * (order - 1)
+        + [Fraction(1)]
+    )
+
+    for divisor in _positive_divisors(order):
+        if divisor == order:
+            continue
+        polynomial = _polynomial_exact_divide(
+            polynomial,
+            _cyclotomic_polynomial(divisor),
+        )
+
+    return polynomial
+
+
+def _matrix_field_minimal_period(
+    phase_blocks: Sequence[Sequence[Sequence[Scalar]]],
+) -> int:
+    frozen = tuple(
+        tuple(tuple(row) for row in matrix)
+        for matrix in phase_blocks
+    )
+    if not frozen:
+        raise ValueError("matrix field must contain at least one phase block")
+
+    for candidate in range(1, len(frozen) + 1):
+        if len(frozen) % candidate:
+            continue
+        if all(
+            frozen[index] == frozen[index % candidate]
+            for index in range(len(frozen))
+        ):
+            return candidate
+
+    return len(frozen)
+
+
+def _validate_exact_square_matrix_field(
+    phase_blocks: Sequence[Sequence[Sequence[Scalar]]],
+) -> tuple[tuple[tuple[Fraction, ...], ...], ...]:
+    if not phase_blocks:
+        raise ValueError("matrix field must contain at least one phase block")
+
+    dimension = _require_square(
+        phase_blocks[0],
+        name="phase block",
+    )
+    frozen: list[tuple[tuple[Fraction, ...], ...]] = []
+
+    for matrix in phase_blocks:
+        if _require_square(matrix, name="phase block") != dimension:
+            raise ValueError("all phase blocks must have one common dimension")
+        frozen.append(
+            tuple(
+                tuple(_exact_fraction(value) for value in row)
+                for row in matrix
+            )
+        )
+
+    return tuple(frozen)
+
+
+def _harmonic_order(
+    period: int,
+    harmonic_index: int,
+) -> int:
+    index = int(harmonic_index) % period
+    if index == 0:
+        return 1
+    return period // gcd(period, index)
+
+
+@dataclass(frozen=True, slots=True)
+class ExactHarmonicSupport:
+    """Exact rational Fourier-support metadata for a matrix-valued phase field."""
+
+    clock_modulus: int
+    minimal_period: int
+    active_period_indices: tuple[int, ...]
+    active_orders: tuple[int, ...]
+    lifted_clock_indices: tuple[int, ...]
+    mixing_component_size: int
+    mixing_components: tuple[tuple[int, ...], ...]
+    zero_field: bool
+
+    @property
+    def support_generates_minimal_period(self) -> bool:
+        return self.mixing_component_size == self.minimal_period
+
+
+def exact_matrix_harmonic_support(
+    phase_blocks: Sequence[Sequence[Sequence[Scalar]]],
+) -> ExactHarmonicSupport:
+    """Compute exact dual support using cyclotomic divisibility over Q.
+
+    The input is a matrix-valued field sampled on one full finite phase clock.
+    Entries must be integers or Fractions.  No floating tolerance is used.
+
+    For a minimal period q, the harmonic m has root order
+    q/gcd(q,m).  A rational entry polynomial vanishes on that Galois orbit iff
+    it is divisible by the corresponding cyclotomic polynomial.
+    """
+
+    frozen = _validate_exact_square_matrix_field(phase_blocks)
+    clock = len(frozen)
+    period = _matrix_field_minimal_period(frozen)
+    base = frozen[:period]
+    dimension = len(base[0])
+
+    active_by_order: dict[int, bool] = {}
+    active_indices: list[int] = []
+
+    for harmonic in range(period):
+        order = _harmonic_order(period, harmonic)
+        active = active_by_order.get(order)
+
+        if active is None:
+            cyclotomic = _cyclotomic_polynomial(order)
+            active = False
+
+            for row in range(dimension):
+                for column in range(dimension):
+                    polynomial = tuple(
+                        base[phase][row][column]
+                        for phase in range(period)
+                    )
+                    if any(
+                        _polynomial_remainder(
+                            polynomial,
+                            cyclotomic,
+                        )
+                    ):
+                        active = True
+                        break
+                if active:
+                    break
+
+            active_by_order[order] = active
+
+        if active:
+            active_indices.append(harmonic)
+
+    active_period_indices = tuple(active_indices)
+    active_orders = tuple(
+        sorted(
+            {
+                _harmonic_order(period, harmonic)
+                for harmonic in active_period_indices
+            }
+        )
+    )
+
+    lift = clock // period
+    lifted = tuple(
+        sorted(
+            {
+                (harmonic * lift) % clock
+                for harmonic in active_period_indices
+            }
+        )
+    )
+
+    nonzero_shifts = tuple(
+        shift
+        for shift in lifted
+        if shift % clock
+    )
+    subgroup_step = clock
+    for shift in nonzero_shifts:
+        subgroup_step = gcd(subgroup_step, shift)
+
+    mixing_component_size = clock // subgroup_step
+    mixing_components = tuple(
+        tuple(
+            (base_index + multiple * subgroup_step) % clock
+            for multiple in range(mixing_component_size)
+        )
+        for base_index in range(subgroup_step)
+    )
+
+    zero_field = not active_period_indices
+
+    return ExactHarmonicSupport(
+        clock_modulus=clock,
+        minimal_period=period,
+        active_period_indices=active_period_indices,
+        active_orders=active_orders,
+        lifted_clock_indices=lifted,
+        mixing_component_size=mixing_component_size,
+        mixing_components=mixing_components,
+        zero_field=zero_field,
+    )
+
+
+def exact_invariant_sector_harmonic_support(
+    phase_blocks: Sequence[Sequence[Sequence[Scalar]]],
+    projector: Sequence[Sequence[Scalar]],
+) -> ExactHarmonicSupport:
+    """Exact harmonic support after projection to a declared invariant sector.
+
+    The projector must be exact, symmetric and idempotent, and it must commute
+    with every phase block.  This prevents silently projecting a non-invariant
+    state subspace.
+    """
+
+    frozen = _validate_exact_square_matrix_field(phase_blocks)
+    dimension = len(frozen[0])
+
+    if _require_square(projector, name="sector projector") != dimension:
+        raise ValueError("sector projector dimension must match phase blocks")
+
+    exact_projector: Matrix = tuple(
+        tuple(_exact_fraction(value) for value in row)
+        for row in projector
+    )
+
+    if transpose(exact_projector) != exact_projector:
+        raise ValueError("sector projector must be symmetric")
+
+    if matrix_multiply(
+        exact_projector,
+        exact_projector,
+    ) != exact_projector:
+        raise ValueError("sector projector must be idempotent")
+
+    projected: list[Matrix] = []
+
+    for matrix in frozen:
+        left = matrix_multiply(exact_projector, matrix)
+        right = matrix_multiply(matrix, exact_projector)
+        if left != right:
+            raise ValueError(
+                "sector projector must commute with every phase block"
+            )
+        projected.append(
+            matrix_multiply(
+                left,
+                exact_projector,
+            )
+        )
+
+    return exact_matrix_harmonic_support(projected)
