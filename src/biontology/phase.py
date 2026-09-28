@@ -73,6 +73,15 @@ class PhaseChannel:
     def target_phase(self) -> ModularPhase:
         return ModularPhase(self.target, self.modulus)
 
+    def shift_target(self, steps: int) -> "PhaseChannel":
+        """Shift the target by an integer number of local clock ticks."""
+        return PhaseChannel(
+            name=self.name,
+            modulus=self.modulus,
+            target=self.target + int(steps),
+            weight=self.weight,
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class PhaseObservation:
@@ -135,6 +144,13 @@ class RelationalPhaseLaw:
             signature=self.encode(displacement),
             hits=self.hit_vector(displacement),
             common_modulus=self.common_modulus,
+        )
+
+    def shift_targets(self, steps: int) -> "RelationalPhaseLaw":
+        """Translate every target by the same integer clock-tick offset."""
+        steps = int(steps)
+        return RelationalPhaseLaw(
+            tuple(channel.shift_target(steps) for channel in self.channels)
         )
 
 

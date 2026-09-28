@@ -100,3 +100,125 @@ For every claimed cross-domain isomorphism:
 8. preserve provenance for every failed case;
 9. state the exact domain over which the result holds;
 10. prohibit extrapolation beyond that domain without a new test.
+
+## 7. v0.2 phase-bridge update
+
+The earlier prime/twin/dyadic controller paragraph is retained as historical context, but the current executable arithmetic bridge is narrower and more explicit.
+
+On-Primes exports verified channel records
+
+\[
+(p,e_p,\rho_p,w_p)
+\]
+
+through the versioned schema
+
+biontology.arpl-channel-record/v1.
+
+BIONTOLOGY consumes those records without recomputing prime arithmetic and reconstructs:
+
+- exact modular phase channels;
+- the finite LCM refinement tower;
+- phase hit vectors;
+- phase-selected operator words.
+
+The shared multi-h corpus currently validates five base separations
+
+\[
+h\in\{6,12,18,30,42\}
+\]
+
+and 26 active channel records.
+
+This establishes a tested ENCODING / commuting-record bridge on the declared finite corpus. It does **not** establish an isomorphism between arithmetic and another domain.
+
+## 8. Dynamic commuting diagrams
+
+The v0.2 programme now distinguishes three maps that must be tested separately:
+
+\[
+\text{domain state}
+\to
+\text{phase observation},
+\]
+
+\[
+\text{phase observation}
+\to
+\text{operator word},
+\]
+
+\[
+\text{operator word}
+\to
+\text{structural behavior}.
+\]
+
+A cross-domain claim must identify which of these maps is proposed to commute.
+
+Matching only the phase encoding does not imply matching operator algebra or matching behavioral quotient.
+
+Likewise, matching selected words does not imply matching structural action.
+
+This layered criterion is now the preferred route for future DNA, chemistry, memory, and physical-network tests.
+
+
+## 9. First validated finite-domain operator isomorphism
+
+The reference chromosome encoder now provides the first executable PASS above the ENCODING rung.
+
+Declared source domain:
+
+\[
+24
+\]
+
+permutations of four distinct reference segments.
+
+Declared target domain:
+
+their RelationalState chain encodings.
+
+Forward map:
+
+\[
+F=\operatorname{encode\_chromosome}.
+\]
+
+Inverse map:
+
+\[
+F^{-1}=\operatorname{decode\_chromosome}.
+\]
+
+Declared operator family:
+
+three adjacent transpositions
+
+\[
+\sigma_1,\sigma_2,\sigma_3.
+\]
+
+Exhaustive validation gives:
+
+- 24/24 state round trips PASS;
+- 72/72 operator commuting diagrams PASS;
+- injectivity PASS;
+- surjectivity PASS;
+- explicit inverse PASS.
+
+Therefore the correct evidence label is:
+
+\[
+\boxed{
+\text{FINITE-DOMAIN OPERATOR ISOMORPHISM VERIFIED}
+}
+\]
+
+for this reference representation.
+
+A wrong-lift negative control preserves the state bijection but breaks all 24 tested \(\sigma_1\) commuting diagrams.
+
+This establishes that the validator is testing dynamics, not merely state relabelling.
+
+The result is an isomorphism between two executable representations of the same abstract chromosome permutation system. It is not yet a cross-domain biological isomorphism.
