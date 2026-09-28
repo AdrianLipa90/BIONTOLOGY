@@ -31,3 +31,7 @@ To test whether state-dependent order matters, the null must preserve the same o
 The current surviving candidate is an **ordered mutation-word algebra** in which the experimental variable is the alignment between relational state and operator order while operator multiset, parameter commitments, authority, and evaluation budget are matched.
 
 This survivor is not yet promoted to a universal law.
+
+## NG-007 — Post-hoc metric or direction selection is invalid for phase-order utility
+
+A phase-selected word may look favourable under one metric direction and unfavourable under another while the underlying outcomes are unchanged. Therefore the evaluation metric and whether higher or lower is better must be declared before inspecting matched-permutation results. Choosing or reversing the metric after observing outcomes cannot support H5.
