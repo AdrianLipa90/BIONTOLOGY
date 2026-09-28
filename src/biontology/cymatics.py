@@ -2920,3 +2920,145 @@ def residual_centered_geometry_profile(
         ),
         centered_harmonic_support=centered_harmonic_support,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class ResidualInformationHierarchyReport:
+    """Cross-validated hierarchy of exact residual information projections."""
+
+    clock_modulus: int
+    state_count: int
+    residual_period: int
+    relational_gram: ResidualRelationalGramProfile
+    phase_kernel: ResidualPhaseKernelProfile
+    phase_distance: ResidualPhaseDistanceProfile
+    centered_geometry: ResidualCenteredGeometryProfile
+    orientation_spectrum: MultiLagOrientationSpectrum | None
+
+
+def residual_information_hierarchy_report(
+    residual_profile: CouplingResidualPhaseProfile,
+) -> ResidualInformationHierarchyReport:
+    """Build and cross-check all exact residual geometry projections."""
+
+    relational = residual_relational_gram_profile(
+        residual_profile,
+    )
+    kernel = residual_phase_kernel_profile(
+        residual_profile,
+    )
+    distance = residual_phase_distance_profile(
+        residual_profile,
+    )
+    centered = residual_centered_geometry_profile(
+        residual_profile,
+    )
+    orientation = (
+        multi_lag_orientation_spectrum(
+            residual_profile,
+        )
+        if residual_profile.clock_modulus > 1
+        else None
+    )
+
+    clock = int(residual_profile.clock_modulus)
+    state_count = int(residual_profile.state_count)
+
+    traced_kernel: Matrix = tuple(
+        tuple(
+            sum(
+                relational.cross_blocks[left][right][index][index]
+                for index in range(state_count)
+            )
+            for right in range(clock)
+        )
+        for left in range(clock)
+    )
+    if traced_kernel != kernel.kernel:
+        raise RuntimeError(
+            "phase kernel must equal block traces of residual relational Gram"
+        )
+
+    reconstructed_distance: Matrix = tuple(
+        tuple(
+            kernel.kernel[left][left]
+            + kernel.kernel[right][right]
+            - 2 * kernel.kernel[left][right]
+            for right in range(clock)
+        )
+        for left in range(clock)
+    )
+    if reconstructed_distance != distance.squared_distances:
+        raise RuntimeError(
+            "residual distances must reconstruct exactly from phase kernel"
+        )
+
+    row_means = tuple(
+        sum(
+            _exact_fraction(value)
+            for value in row
+        )
+        / clock
+        for row in kernel.kernel
+    )
+    grand_mean = (
+        sum(row_means, Fraction(0, 1))
+        / clock
+    )
+    centered_from_kernel: Matrix = tuple(
+        tuple(
+            _exact_fraction(kernel.kernel[left][right])
+            - row_means[left]
+            - row_means[right]
+            + grand_mean
+            for right in range(clock)
+        )
+        for left in range(clock)
+    )
+    if centered_from_kernel != centered.centered_gram:
+        raise RuntimeError(
+            "centered geometry must equal centered phase kernel"
+        )
+
+    if kernel.lag_autocorrelation_period != residual_profile.minimal_period:
+        raise RuntimeError(
+            "phase-kernel lag period must equal residual period"
+        )
+    if distance.behavioral_period != residual_profile.minimal_period:
+        raise RuntimeError(
+            "distance behavior period must equal residual period"
+        )
+    if distance.lag_distance_period != residual_profile.minimal_period:
+        raise RuntimeError(
+            "lag-distance period must equal residual period"
+        )
+
+    if relational.exact_rank > state_count:
+        raise RuntimeError(
+            "matrix relational-Gram rank exceeds residual row dimension"
+        )
+    if kernel.exact_rank > state_count * state_count:
+        raise RuntimeError(
+            "phase-kernel rank exceeds vectorized residual dimension"
+        )
+    if centered.exact_affine_rank > kernel.exact_rank:
+        raise RuntimeError(
+            "centered affine rank exceeds uncentered phase-kernel rank"
+        )
+
+    if orientation is not None:
+        if residual_profile.minimal_period % orientation.orientation_family_period:
+            raise RuntimeError(
+                "orientation lag-family period must divide residual period"
+            )
+
+    return ResidualInformationHierarchyReport(
+        clock_modulus=clock,
+        state_count=state_count,
+        residual_period=residual_profile.minimal_period,
+        relational_gram=relational,
+        phase_kernel=kernel,
+        phase_distance=distance,
+        centered_geometry=centered,
+        orientation_spectrum=orientation,
+    )
