@@ -1432,3 +1432,81 @@ def test_directed_residual_period_matches_behavior_period_on_matched_arpl30_fixt
     assert behavior.behavioral_period == 2
     assert residual_profile.minimal_period == behavior.behavioral_period
     assert energy_profile.minimal_period == 2
+
+
+def test_phase_origin_translation_rotates_coupling_profiles_and_preserves_hierarchy():
+    identity = Operator("I", lambda current: current)
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    states = (state(0), state(1), state(2))
+
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+            PhaseOrderBinding(identity, 2),
+        ),
+    )
+    original_report = phase_operator_coupling_report(
+        controller,
+        states,
+    )
+    original_residual = coupling_residual_phase_profile(
+        original_report,
+    )
+    original_energy = coupling_energy_phase_profile(
+        original_report,
+    )
+    original_hierarchy = build_phase_operator_period_hierarchy(
+        controller,
+        states,
+    )
+
+    for shift in (1, 2, 7, 13):
+        shifted_controller = MatchedPhaseWordController(
+            law.shift_targets(-shift),
+            (
+                PhaseOrderBinding(left, 0),
+                PhaseOrderBinding(right, 1),
+                PhaseOrderBinding(identity, 2),
+            ),
+        )
+        shifted_report = phase_operator_coupling_report(
+            shifted_controller,
+            states,
+        )
+        shifted_residual = coupling_residual_phase_profile(
+            shifted_report,
+        )
+        shifted_energy = coupling_energy_phase_profile(
+            shifted_report,
+        )
+        shifted_hierarchy = build_phase_operator_period_hierarchy(
+            shifted_controller,
+            states,
+        )
+
+        assert shifted_residual.minimal_period == original_residual.minimal_period
+        assert shifted_energy.minimal_period == original_energy.minimal_period
+        assert shifted_hierarchy == original_hierarchy
+
+        assert shifted_residual.phase_blocks == tuple(
+            original_residual.phase_blocks[
+                (phase + shift) % law.common_modulus
+            ]
+            for phase in range(law.common_modulus)
+        )
+        assert shifted_energy.phase_blocks == tuple(
+            original_energy.phase_blocks[
+                (phase + shift) % law.common_modulus
+            ]
+            for phase in range(law.common_modulus)
+        )
