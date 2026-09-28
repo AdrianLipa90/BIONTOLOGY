@@ -1422,3 +1422,89 @@ VERIFIED EXACTLY.
 ### Direct-sum boundary
 
 T124–T126 require a complete family of invariant orthogonal projectors. An incomplete, overlapping, non-invariant or degenerate projector family is rejected. These statements are finite representation/harmonic-analysis results, not physical superselection rules.
+
+
+## Lagged directed-orientation tensor
+
+**T127 — Lagged cross-response splits exactly into symmetric and orientation tensors.** For a non-zero cyclic lag (ell), define
+[
+X_t^{(ell)}
+=
+R_t^TR_{t+ell}.
+]
+Then
+[
+S_t^{(ell)}
+=
+rac12
+left(
+X_t^{(ell)}
++
+(X_t^{(ell)})^T
+ight)
+]
+is symmetric, while
+[
+oxed{
+Omega_t^{(ell)}
+=
+rac12
+left(
+X_t^{(ell)}
+-
+(X_t^{(ell)})^T
+ight)
+}
+]
+is antisymmetric. The implementation evaluates both exactly on rational residual blocks and separately tracks their minimal periods. EXECUTABLE / EXACT.
+
+**T128 — Lagged orientation can remain non-zero when instantaneous Gram energy has lost direction.** In the finite three-state orientation-loss control,
+[
+P_R=2,
+qquad
+P_E=1,
+]
+but for lag (ell=1),
+[
+Omega_t^{(1)}
+e0.
+]
+The cross-response period is (2), the symmetric lagged period is (1), and the orientation period is (2). Moreover
+[
+oxed{
+|Omega_t^{(1)}|_F^2
+=
+rac{27}{2}
+}
+]
+for every tick. VERIFIED EXACTLY.
+
+**T129 — The lagged orientation witness recovers the Gram-lost harmonic in the control fixture.** For the same six-clock control, the directed residual has lifted support
+[
+S_R={0,3},
+]
+while the Gram energy has
+[
+S_E={0}.
+]
+The lag-one orientation tensor field has exact support
+[
+oxed{
+S_{Omega}={3},
+}
+]
+which equals the residual-only harmonic
+[
+S_Rsetminus S_E.
+]
+VERIFIED EXACTLY ON THE DECLARED CONTROL.
+
+**T130 — Identity-action control has zero lagged orientation.** For the declared identity-action ARPL-30 negative control,
+[
+R_t=0
+]
+for every phase tick, and therefore all lagged cross, symmetric, and orientation tensors vanish. The implementation also rejects zero cyclic lag as a meaningless orientation request. VERIFIED NEGATIVE CONTROL / FAIL-CLOSED.
+
+### Lagged-orientation boundary
+
+(Omega_t^{(ell)}) is an antisymmetric finite representation tensor designed to retain order/orientation information that an instantaneous Gram map may erase. It is not Berry curvature, a gauge field, angular momentum, vorticity, or a physical transport tensor without an independently supplied physical binding. T129 is a fixture-specific recovery witness, not a universal reconstruction theorem.
