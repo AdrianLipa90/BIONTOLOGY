@@ -433,3 +433,85 @@ Validation receipt:
 `docs/VALIDATION_CYMATICS_ARPL30_SPECTRUM_20260928.md`.
 
 The exact refinement-stable cyclic mode is a theorem of the declared finite representation, but remains compatible with standard cyclic/Fourier refinement and is not promoted as independent physical novelty.
+
+
+### S3 × Fourier × refinement block decomposition
+
+The ARPL-30 synthetic carrier has now been reduced analytically from one (90	imes90) matrix to protected scalar modes plus repeated (2	imes2) blocks.
+
+Exact state factor:
+
+[
+L_X=3I_3-J_3,
+]
+
+so the three-state permutation representation splits into:
+
+- one trivial state direction, eigenvalue (0);
+- one two-dimensional standard state sector, eigenvalue (3).
+
+For Fourier characters (phi_k) on the 30-clock:
+
+[
+lambda_k=4sin^2(pi k/30),
+]
+
+and the odd-tick coupling projector obeys
+
+[
+Pi_{m odd}phi_k
+=
+rac12(phi_k-phi_{k+15}).
+]
+
+Hence the only off-diagonal phase-character coupling is
+
+[
+kleftrightarrow k+15.
+]
+
+The (6	o30) refinement label is preserved exactly because (k) is coarse-compatible iff (5mid k), and adding (15) preserves divisibility by (5).
+
+The full 90-dimensional space therefore decomposes into:
+
+[
+30_{m trivial}+60_{m standard}
+]
+
+and simultaneously into
+
+[
+18_{m coarse-compatible}+72_{m refinement-detail}.
+]
+
+The standard sector consists of 15 symmetric (2	imes2) Fourier-pair blocks, each repeated twice by the two-dimensional standard state irrep.
+
+Closed-form eigenvalues:
+
+[
+E_{k,pm}
+=
+3alpha+gamma d_k+2eta+rac{3eta}{2}
+pm
+sqrt{
+4eta^2cos^2(pi k/15)+rac{9eta^2}{4}
+}.
+]
+
+Direct (90	imes90) numerical spectrum versus the block formula agrees to approximately
+
+[
+8.9	imes10^{-15}.
+]
+
+Four new block tests were added. A local compatible cymatics reconstruction now gives
+
+[
+oxed{22/22	ext{ PASS}}.
+]
+
+Receipt:
+
+`docs/VALIDATION_CYMATICS_S3_FOURIER_BLOCKS_20260928.md`.
+
+The result remains a finite representation theorem. It is not promoted to a physical (S_3) carrier or a new law.
