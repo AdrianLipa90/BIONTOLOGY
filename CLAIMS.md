@@ -137,3 +137,14 @@ VALIDATED FOR THE DECLARED FIXTURE.
 **T18 — Factorial and nonfinite guards.** The harness rejects an exhaustive permutation space above its declared cap and rejects nonfinite metric outputs. EXECUTABLE / FAIL-CLOSED.
 
 **H5 remains OPEN.** The experiment harness operationalizes a fair test of phase-order utility; it does not establish utility. Any promotion requires a preregistered metric, direction, domain, and matched control policy before outcomes are inspected.
+
+
+## Chromosome D/I/T/R exhaustive matched null v0.2
+
+**T19 — Full D/I/T/R permutation coverage.** The reference chromosome phase harness evaluates all \(4!=24\) matched D/I/T/R occurrence-order permutations from the same source chromosome and the same concrete lifted operators. EXECUTABLE / EXHAUSTIVE UNDER THE DECLARED FIXTURE.
+
+**T20 — Structural diversity of the reference D/I/T/R null.** Independent exhaustive enumeration of the declared fixture yields 18 distinct chromosome structures across the 24 matched permutations. VERIFIED REFERENCE RESULT.
+
+**T21 — No unique phase optimum under segment-count metric.** For the current phase observation, the selected word is \(R,T,D,I\) and produces 6 segments. Under segment-count maximize, no control is better but 11 controls tie and 12 are worse. Under segment-count minimize, 12 controls are better and 11 tie. Therefore the phase word is not uniquely optimal under either direction. VERIFIED REFERENCE COUNTEREXAMPLE.
+
+**H5 remains OPEN.** The D/I/T/R toy domain demonstrates order sensitivity and matched-null evaluation, not biological advantage or universal phase utility.
