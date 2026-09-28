@@ -3,7 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Sequence
 
+from .control import MatchedPhaseWordController
 from .core import Operator, RelationalState, apply_word, structural_signature
+from .word_graph import PhaseWordGraph, build_phase_word_graph
 
 
 @dataclass(frozen=True, slots=True)
@@ -210,4 +212,50 @@ def validate_braid_representation(
     return BraidRepresentationReport(
         relation_report=relation_report,
         inverse_failures=tuple(inverse_failures),
+    )
+
+
+
+@dataclass(frozen=True, slots=True)
+class PhaseBraidWordReport:
+    """Validate that a phase-word graph is built from a declared braid representation."""
+
+    representation_report: BraidRepresentationReport
+    word_graph: PhaseWordGraph
+    generator_binding_failures: tuple[int, ...]
+
+    @property
+    def passed(self) -> bool:
+        return (
+            self.representation_report.passed
+            and not self.generator_binding_failures
+        )
+
+
+def validate_phase_braid_word_graph(
+    controller: MatchedPhaseWordController,
+    states: Sequence[RelationalState],
+    generators: Sequence[Operator],
+    inverses: Sequence[Operator],
+) -> PhaseBraidWordReport:
+    """Gate phase-selected words into braid terminology on a declared finite domain."""
+
+    generators = tuple(generators)
+    generator_binding_failures = tuple(
+        index
+        for index, binding in enumerate(controller.bindings)
+        if not any(binding.operator is generator for generator in generators)
+    )
+
+    representation_report = validate_braid_representation(
+        states,
+        generators,
+        inverses,
+    )
+    word_graph = build_phase_word_graph(controller)
+
+    return PhaseBraidWordReport(
+        representation_report=representation_report,
+        word_graph=word_graph,
+        generator_binding_failures=generator_binding_failures,
     )
