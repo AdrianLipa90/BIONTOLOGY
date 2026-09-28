@@ -2546,6 +2546,7 @@ class ResidualPhaseKernelProfile:
     exact_rank: int
     lag_autocorrelation: tuple[Fraction, ...]
     lag_autocorrelation_period: int
+    residual_harmonic_support: ExactHarmonicSupport
     lag_harmonic_support: ExactHarmonicSupport
 
 
@@ -2589,16 +2590,35 @@ def residual_phase_kernel_profile(
         for lag in range(clock)
     )
 
+    residual_harmonic_support = exact_matrix_harmonic_support(
+        blocks,
+    )
+    lag_harmonic_support = exact_matrix_harmonic_support(
+        tuple(((value,),) for value in lag_autocorrelation)
+    )
+    lag_autocorrelation_period = _minimal_period_sequence(
+        lag_autocorrelation,
+    )
+
+    if (
+        lag_harmonic_support.lifted_clock_indices
+        != residual_harmonic_support.lifted_clock_indices
+    ):
+        raise RuntimeError(
+            "lag autocorrelation support must equal directed residual support"
+        )
+    if lag_autocorrelation_period != residual_profile.minimal_period:
+        raise RuntimeError(
+            "lag autocorrelation period must equal directed residual period"
+        )
+
     return ResidualPhaseKernelProfile(
         clock_modulus=clock,
         state_count=state_count,
         kernel=kernel,
         exact_rank=_exact_matrix_rank(kernel),
         lag_autocorrelation=lag_autocorrelation,
-        lag_autocorrelation_period=_minimal_period_sequence(
-            lag_autocorrelation,
-        ),
-        lag_harmonic_support=exact_matrix_harmonic_support(
-            tuple(((value,),) for value in lag_autocorrelation)
-        ),
+        lag_autocorrelation_period=lag_autocorrelation_period,
+        residual_harmonic_support=residual_harmonic_support,
+        lag_harmonic_support=lag_harmonic_support,
     )
