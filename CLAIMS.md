@@ -400,3 +400,117 @@ PROVED BY MODULAR CONGRUENCE / EXECUTABLE.
 ### Equivariance boundary
 
 These claims concern phase-origin translation of the declared modular controller. They do not assert that arbitrary changes of \(h\), arbitrary domain parameters, or arbitrary controller policies are conjugate.
+
+
+## Fractal-orbital cymatics v0.2
+
+**D20 — Finite joint phase/operator state space.** For a declared finite invariant state domain (X) and phase clock (mathbb Z/Lmathbb Z), the matched controller induces the deterministic transition
+[
+F(x,t)=left(W_t(x),t+1mod Light).
+]
+EXECUTABLE.
+
+**T69 — Exact separability residual.** Let (T_{m joint}) be the one-hot transition matrix induced by (F), let (T_{m orb}) be the transition matrix of a declared fixed reference word, and let (S_L) be the one-step cyclic phase shift. Then
+[
+K_{m op-phase}
+=
+T_{m joint}
+-
+T_{m orb}otimes S_L.
+]
+If structural state evolution is phase-independent relative to the reference word, (K_{m op-phase}=0). VERIFIED BY EXACT NEGATIVE CONTROL.
+
+**T70 — Exact coupled-transition fraction.** Because both transition matrices are deterministic one-hot row maps, every mismatched row contributes exactly (2) to (|K_{m op-phase}|_F^2). Therefore
+[
+f_{m coupled}
+=
+rac{|K_{m op-phase}|_F^2}
+{2|X|L}
+]
+is exactly the fraction of joint state/tick rows whose transition differs from the separable reference. EXECUTABLE / EXACT.
+
+**T71 — Transport Laplacian is PSD.** For every real finite transition matrix (T),
+[
+Delta_T=(I-T)^T(I-T)
+]
+is symmetric positive semidefinite because
+[
+v^TDelta_Tv=|(I-T)v|^2ge0.
+]
+EXECUTABLE / ALGEBRAIC.
+
+**T72 — Exact refinement retraction.** For (L_cmid L_f), the canonical residue pullback (U) and fiber-average projection (P) satisfy
+[
+PU=I.
+]
+For exact rational inputs this identity is evaluated exactly. EXECUTABLE / EXACT.
+
+**T73 — Refinement detail is a projector.** With
+[
+D=I-UP,
+]
+T72 implies
+[
+D^2=D,
+qquad
+DU=0.
+]
+The scale Laplacian
+[
+Delta_{m scale}=D^TD
+]
+is therefore symmetric positive semidefinite. EXECUTABLE / EXACT.
+
+**T74 — Normalized phase coherence is bounded.** The implemented weighted phase coherence
+[
+chi
+=
+rac{
+left|
+sum_a w_a
+e^{2pi i(phi_a-ho_a)}
+ight|^2
+}{
+left(sum_a|w_a|ight)^2
+}
+]
+satisfies
+[
+0lechile1
+]
+by the triangle inequality. A zero total absolute weight fails closed. EXECUTABLE.
+
+**T75 — Hermitian cymatic response tensor.** For explicit directional derivative vectors and finite non-negative component weights,
+[
+Q_{ij}
+=
+sum_a
+w_a
+(D_iPsi_a)^*
+(D_jPsi_a)
+]
+is Hermitian. Hence
+[
+C_{ij}=Re Q_{ij}
+]
+is symmetric and positive semidefinite, while
+[
+Omega_{ij}=Im Q_{ij}
+]
+is antisymmetric. EXECUTABLE / ALGEBRAIC.
+
+**T76 — Composite finite cymatic operator is PSD under admitted coefficients.** The current implementation constructs the finite operator from lifted orbital, phase, scale and coupling Gram/Laplacian components using only finite non-negative coefficients. Therefore the assembled matrix is symmetric positive semidefinite on the declared finite representation. EXECUTABLE / ALGEBRAIC.
+
+**T77 — Noncommuting finite control produces non-zero phase/order coupling on the reference S3 fixture.** Two transposition operators on the declared three-state invariant domain, when phase ordering alternates their order over the six-tick clock, give a non-zero exact coupling residual against the frozen-word separable reference. In the current isolated harness the coupled-transition fraction is (1/2). VERIFIED FINITE FIXTURE.
+
+**T78 — Phase-independent control produces zero coupling residual.** Identity operator occurrences under the same phase-order machinery give exactly
+[
+K_{m op-phase}=0,
+qquad
+f_{m coupled}=0.
+]
+VERIFIED NEGATIVE CONTROL.
+
+### Cymatics boundary
+
+T69--T78 establish finite mathematical operators and diagnostics only. They do not establish physical cymatics, Berry curvature, physical braiding, biological mechanism, a physical Hamiltonian, or a new law of nature. A non-trivial multiscale eigenmode theorem remains OPEN.
