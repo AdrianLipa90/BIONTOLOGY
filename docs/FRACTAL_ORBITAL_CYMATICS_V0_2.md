@@ -477,3 +477,21 @@ Current isolated executable validation:
 including both positive and negative controls.
 
 A full branch-wide regression remains a separate gate and must not be inferred from the isolated module result.
+
+
+## Composite operator addendum
+
+The executable layer also provides a finite composite operator on the joint state/phase space.
+
+Its four components are:
+
+- the lifted orbital transport Laplacian;
+- the lifted cyclic phase transport Laplacian;
+- the lifted refinement-detail Laplacian when an explicit coarse clock is supplied;
+- the Gram energy of the phase/operator coupling residual.
+
+With finite non-negative coefficients `alpha`, `beta`, `gamma`, and `eta`, the composite matrix is a non-negative weighted sum of symmetric positive-semidefinite components.
+
+A non-zero scale coefficient is rejected unless the caller supplies an explicit coarse modulus dividing the current phase clock.
+
+This makes the finite spectral problem executable while keeping the construction at the mathematical representation level.
