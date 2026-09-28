@@ -1278,3 +1278,75 @@ Thus the trivial state irrep has singleton phase-character blocks, whereas the s
 The earlier statement that a minimal-period (q) field might globally split into Fourier components smaller than (q) merely because some harmonics vanish is too weak and can be misleading. For the true minimal period, the exact support necessarily generates the full (q)-component. Additional compression is sector-dependent.
 
 T115–T119 are finite harmonic-analysis statements. They do not establish a physical carrier, physical frequency spectrum, quantum transition rule, or physical selection law.
+
+
+## Gram harmonic-transfer theorem
+
+**T120 — Gram-energy support lies in the quadratic residual closure.** Let the exact directed residual field on a finite clock be
+[
+R_t
+=
+sum_{kin S_R}
+widehat R_k,e^{2pi i kt/L},
+]
+and let
+[
+C_t=R_t^TR_t.
+]
+Because time-domain multiplication becomes cyclic convolution in the dual group,
+[
+oxed{
+S_E
+subseteq
+S_R+S_R
+pmod L,
+}
+]
+where (S_E) is the exact support of (C_t). For real rational fields, (S_R=-S_R), so the same closure may be written (S_R-S_R). The implementation verifies this support gate exactly. DERIVED / EXECUTABLE.
+
+**T121 — Gram compression can erase directed harmonics.** Equality of Gram energies does not imply equality of directed residuals. In the finite orientation-loss control,
+[
+S_R={0,3}subsetmathbb Z/6mathbb Z,
+]
+while
+[
+S_E={0}.
+]
+Thus the directed harmonic (3) disappears under (R_tmapsto R_t^TR_t). VERIFIED EXACTLY.
+
+**T122 — Gram energy can contain harmonics absent from the directed residual.** For the exact scalar residual field
+[
+R=(1,0,-1,0)
+]
+on (mathbb Z/4mathbb Z),
+[
+S_R={1,3},
+]
+but
+[
+R_t^2=(1,0,1,0)
+]
+has
+[
+oxed{
+S_E={0,2}.
+}
+]
+Hence Gram formation may generate DC and sum-frequency harmonics not present in (S_R), while still satisfying T120 because
+[
+{0,2}
+=
+{1,3}+{1,3}
+pmod4.
+]
+VERIFIED EXACTLY.
+
+**T123 — Matched ARPL-30 control retains its complete period-two support through Gram formation.** For the declared matched synthetic ARPL-30 carrier,
+[
+S_R=S_E={0,15},
+]
+so no residual-only or energy-only harmonic remains. The exact quadratic closure is also ({0,15}). VERIFIED EXACTLY.
+
+### Gram harmonic-transfer boundary
+
+The Gram field (R_t^TR_t) is a quadratic energy representation. It may erase orientation-sensitive harmonics and generate quadratic harmonics. Therefore its Fourier support is not a lossless encoding of directed phase/operator dynamics. T120–T123 are finite harmonic-analysis statements only.
