@@ -102,6 +102,17 @@ class MatchedPhaseWordController:
     ) -> tuple[PhaseOrderBinding, ...]:
         return tuple(self.bindings[i] for i in self.ordered_indices(observation))
 
+    @property
+    def frozen_word(self) -> tuple[Operator, ...]:
+        return tuple(binding.operator for binding in self.bindings)
+
+    def word_from_permutation(self, permutation: Sequence[int]) -> tuple[Operator, ...]:
+        permutation = tuple(int(i) for i in permutation)
+        expected = tuple(range(len(self.bindings)))
+        if tuple(sorted(permutation)) != expected:
+            raise ValueError("control permutation must contain every binding index exactly once")
+        return tuple(self.bindings[i].operator for i in permutation)
+
     def ordered_word(self, observation: PhaseObservation) -> tuple[Operator, ...]:
         return tuple(binding.operator for binding in self.ordered_bindings(observation))
 
