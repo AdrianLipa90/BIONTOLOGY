@@ -52,7 +52,7 @@ class PhaseChannel:
     name: str
     modulus: int
     target: int = 0
-    weight: float = 1.0
+    weight: Fraction | float | int = 1.0
 
     def __post_init__(self) -> None:
         if not self.name:
