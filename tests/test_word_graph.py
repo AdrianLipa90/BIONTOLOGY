@@ -120,6 +120,9 @@ def test_behavior_quotient_collapses_syntactically_distinct_identity_words():
     assert quotient.class_collision_probability == 1
     assert quotient.effective_behavior_count == 1
     assert quotient.path_memory_witness is False
+    assert quotient.behavioral_period == 1
+    assert quotient.behavioral_clock_compression_ratio == Fraction(1, 30)
+    assert all(quotient.behavior_class_at_tick(r) == 0 for r in range(30))
     assert quotient.classes[0].mass == 1
     assert sum(edge.mass for edge in quotient.edges) == 1
 
@@ -168,6 +171,9 @@ def test_behavior_quotient_preserves_noncommuting_path_memory():
     assert quotient.class_collision_probability == Fraction(1, 2)
     assert quotient.effective_behavior_count == 2
     assert quotient.path_memory_witness is True
+    assert quotient.behavioral_period == 2
+    assert quotient.behavioral_clock_compression_ratio == Fraction(1, 3)
+    assert tuple(quotient.behavior_class_at_tick(r) for r in range(6)) == (0, 1, 0, 1, 0, 1)
     assert tuple(sorted(cls.mass for cls in quotient.classes)) == (
         Fraction(1, 2),
         Fraction(1, 2),
