@@ -1,3 +1,15 @@
-from .arpl import ARPLChannelRecord, ARPLPhaseBridge, ARPL_RECORD_SCHEMA
+from .arpl import (
+    ARPLCaseValidationReport,
+    ARPLChannelRecord,
+    ARPLPhaseBridge,
+    ARPL_RECORD_SCHEMA,
+    validate_exported_arpl_case,
+)
 
-__all__ = ["ARPLChannelRecord", "ARPLPhaseBridge", "ARPL_RECORD_SCHEMA"]
+__all__ = [
+    "ARPLCaseValidationReport",
+    "ARPLChannelRecord",
+    "ARPLPhaseBridge",
+    "ARPL_RECORD_SCHEMA",
+    "validate_exported_arpl_case",
+]
