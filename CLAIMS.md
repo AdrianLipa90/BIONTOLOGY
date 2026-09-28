@@ -1525,3 +1525,87 @@ Omega_t^{(ell,s)}
 Omega_{t+s}^{(ell)}.
 ]
 Hence cross, symmetric and orientation periods, together with the mean orientation Frobenius scalar, are invariant under phase-origin translation. The branch test covers shifts (sin{1,2,5}) on the six-clock orientation control. DERIVED / EXECUTABLE CONTRACT.
+
+
+## Multi-lag directed-orientation spectrum
+
+**T132 — Multi-lag orientation spectrum is exactly reverse-lag paired.** For every non-zero cyclic lag (ell),
+[
+oxed{
+Omega_t^{(-ell)}
+=
+-Omega_{t-ell}^{(ell)}.
+}
+]
+Therefore opposite lags have equal mean orientation Frobenius magnitude and carry the same orientation information up to phase translation and sign. The implementation checks this identity exactly for every lag. DERIVED / EXECUTABLE.
+
+**T133 — Lag-orientation observables are periodic in lag with period dividing the directed residual period.** If
+[
+R_{t+P_R}=R_t,
+]
+then replacing (ell) by (ell+P_R) leaves (R_{t+ell}) unchanged. Hence the complete lagged orientation family, the active/inactive lag pattern, and the mean orientation-magnitude sequence are all (P_R)-periodic in the lag coordinate. Their minimal lag periods therefore satisfy
+[
+oxed{
+P_{Omega,mathrm{lag}}
+mid
+P_R,
+}
+]
+with the same divisibility for activity and mean-magnitude lag periods. DERIVED / EXECUTABLE.
+
+**T134 — Orientation-loss control resolves odd/even lag classes exactly.** For the declared six-clock three-state orientation-loss control,
+[
+P_R=2.
+]
+The exact active lag set is
+[
+oxed{
+{1,3,5},
+}
+]
+while
+[
+{2,4}
+]
+is orientation-inactive. The full lag activity sequence is
+[
+(0,1,0,1,0,1),
+]
+its minimal lag period is (2), and
+[
+overlineomega_ell
+=
+egin{cases}
+27/2,&ell	ext{ odd},\
+0,&ell	ext{ even}.
+end{cases}
+]
+The exact lag-domain harmonic support of the mean orientation sequence is
+[
+oxed{
+{0,3}
+}
+]
+on the six-clock. VERIFIED EXACTLY.
+
+**T135 — Multi-lag orientation does not universally reconstruct the directed residual period.** A one-dimensional residual field with exact period
+[
+P_R=3
+]
+has
+[
+Omega_t^{(ell)}equiv0
+]
+for every lag because every (1	imes1) antisymmetric matrix is zero. Its lag-orientation activity, mean-magnitude and full orientation-family periods all collapse to (1). Thus
+[
+oxed{
+P_{Omega,mathrm{lag}}<P_R
+}
+]
+is possible. VERIFIED NEGATIVE CONTROL.
+
+**T136 — Identity-action control is orientation-inactive at every lag.** The ARPL-30 identity-action control has zero directed residual, hence every non-zero lag is orientation-inactive, all lag-orientation scalar sequences have period (1), and the exact mean-lag harmonic field is zero. VERIFIED NEGATIVE CONTROL.
+
+### Multi-lag orientation boundary
+
+The lag family provides exact orientation-sensitive diagnostics and can expose a directed periodic class when antisymmetric cross-response is present. It is not a universal period-reconstruction algorithm. A vanishing orientation spectrum may reflect commuting, collinear, scalar, or otherwise orientation-degenerate directed dynamics rather than absence of nontrivial behavior.
