@@ -1133,3 +1133,66 @@ with gap multiplicity \(2\), carried by the trivial-sector characters \(k=5,25\)
 ### Characteristic-factorization boundary
 
 T107–T110 describe a finite PSD representation spectrum. “Spectral gap” here is not a physical mass gap, particle gap, or Hamiltonian energy gap.
+
+
+## Periodic selector refinement activation
+
+**T107 — Periodic selector has an exact refinement activation level.** Let
+[
+L_1mid L_2midcdotsmid L_n
+]
+be a declared refinement tower and let a periodic coefficient field have minimal period (qmid L_n). Define
+[
+oxed{
+L_*(q)
+=
+min{L_j:qmid L_j}.
+}
+]
+Then (L_*(q)) is the earliest tower level whose canonical coarse/detail projector commutes with that periodic field. DERIVED FROM T98 / EXECUTABLE.
+
+**T108 — Full refinement-origin partition is preserved iff the selector period divides the first tower level.** The periodic field preserves every nested refinement-origin class exactly when
+[
+oxed{
+qmid L_1.
+}
+]
+If (q
+mid L_1), the field fails to commute with the first coarse projector and therefore mixes at least one lower-origin sector with a later refinement sector. VERIFIED BY EXACT FOURIER-COSET ENUMERATION ON MULTIPLE DECLARED TOWERS / DERIVED GENERALLY FROM T98.
+
+**T109 — Multiple periodic selectors activate at the LCM period.** For selector periods
+[
+q_1,ldots,q_m,
+]
+define
+[
+Q=operatorname{lcm}(q_1,ldots,q_m).
+]
+The jointly generated harmonic algebra has refinement activation level
+[
+oxed{
+L_*(Q)
+=
+min{L_j:Qmid L_j}.
+}
+]
+Thus the combined selector family preserves a coarse level exactly when every generator period divides that level. DERIVED / EXECUTABLE.
+
+**T110 — ARPL (2	o6	o30) activation classification.** On the canonical refinement tower:
+- (q=1,2) activate at (L=2) and preserve all origin classes;
+- (q=3,6) activate at (L=6);
+- (q=5,10,15,30) activate only at (L=30).
+
+For generator sets, for example,
+[
+operatorname{lcm}(2,3)=6,
+qquad
+operatorname{lcm}(2,5)=10,
+qquad
+operatorname{lcm}(2,3,5)=30,
+]
+so their activation levels are respectively (6,30,30). VERIFIED EXACTLY.
+
+### Activation-level boundary
+
+“Activation” here means only the earliest compatible level of the declared finite refinement representation. It does not denote a physical onset scale, energy threshold, causal emergence, or natural hierarchy without an independent physical binding.
