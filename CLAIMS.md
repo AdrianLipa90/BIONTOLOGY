@@ -583,3 +583,99 @@ is invariant under the full declared synthetic composite operator and reduces ex
 ### ARPL-30 spectral boundary
 
 T79--T85 close an exact finite multiscale spectral sector and an exact synthetic noncommuting coupling control. They do not establish a physical carrier, a universal operator-coupling theorem, or a new law of nature. The refinement-stable cyclic modes are compatible with standard Fourier/cyclic-refinement mathematics and must not be presented as independent novelty without a stronger invariant or prediction.
+
+
+## S3 × Fourier × refinement block decomposition
+
+**T86 — Exact S3 state-irrep decomposition.** For the declared three-state permutation carrier with frozen word (ABI), the orbital transport Laplacian is
+[
+L_X=3I_3-J_3.
+]
+Hence the three-dimensional permutation representation splits as one trivial state direction with eigenvalue (0) and a two-dimensional standard sector with eigenvalue (3). VERIFIED EXACTLY.
+
+**T87 — Odd-projector Fourier selection rule.** On the 30-clock Fourier characters
+[
+phi_k(t)=e^{2pi i kt/30},
+]
+the odd-tick projector satisfies
+[
+Pi_{m odd}phi_k
+=
+rac12(phi_k-phi_{k+15}).
+]
+Therefore coupling can mix only the character pair (kleftrightarrow k+15pmod{30}). DERIVED / EXECUTABLE.
+
+**T88 — Refinement sector is preserved by the coupling projector.** For the (6	o30) refinement map, a Fourier character is coarse-compatible exactly when (5mid k). Since (15equiv0pmod5), (k) and (k+15) always have the same refinement label, and
+[
+[Pi_{m odd},D_{6	o30}]=0.
+]
+VERIFIED ENTRY-BY-ENTRY.
+
+**T89 — Protected trivial-state spectrum.** On the state-trivial sector,
+[
+E_k^{m triv}
+=
+etalambda_k+gamma d_k,
+]
+with
+[
+lambda_k=4sin^2(pi k/30),
+qquad
+d_kin{0,1}.
+]
+Orbital and coupling terms vanish identically. DERIVED / EXECUTABLE.
+
+**T90 — Standard-sector (2	imes2) block theorem.** Each state-standard direction and Fourier pair ({phi_k,phi_{k+15}}) carries the exact block
+[
+B_k=
+egin{pmatrix}
+3alpha+etalambda_k+gamma d_k+rac{3eta}{2}
+&
+-rac{3eta}{2}
+\
+-rac{3eta}{2}
+&
+3alpha+eta(4-lambda_k)+gamma d_k+rac{3eta}{2}
+end{pmatrix}.
+]
+Every block occurs twice because the standard state irrep is two-dimensional. DERIVED / EXECUTABLE.
+
+**T91 — Closed-form standard-sector spectrum.** The two eigenvalues of T90 are
+[
+E_{k,pm}
+=
+3alpha+gamma d_k+2eta+rac{3eta}{2}
+pm
+sqrt{
+4eta^2cos^2(pi k/15)+rac{9eta^2}{4}
+}.
+]
+For unit coefficients, the (k=0) block has eigenvalues (4) and (9), while the coarse-compatible (k=5,10) blocks have eigenvalues
+[
+rac{13pmsqrt{13}}{2}.
+]
+DERIVED / NUMERICALLY CROSS-CHECKED.
+
+**T92 — Exact dimension decomposition.** The 90-dimensional synthetic joint space decomposes as
+[
+90
+=
+30_{m trivial}
++
+60_{m standard}
+=
+18_{m coarse-compatible}
++
+72_{m refinement-detail}.
+]
+The coupling respects both the state-irrep and refinement-sector splits. DERIVED / EXECUTABLE.
+
+**T93 — Full-matrix spectral cross-check.** A direct eigensolve of the full (90	imes90) unit-coefficient composite operator and the spectrum assembled from T89--T91 agree to maximum absolute discrepancy approximately
+[
+8.9	imes10^{-15}.
+]
+NUMERICAL CROSS-CHECK AT FLOATING-POINT ROUNDOFF.
+
+### Block-decomposition boundary
+
+T86--T93 concern one declared finite synthetic (S_3) carrier on the canonical ARPL-30 clock. They do not establish a physical carrier, a universal (S_3) interpretation of ARPL, or novelty beyond standard finite-group/Fourier representation theory without an additional non-reducible invariant or prediction.
