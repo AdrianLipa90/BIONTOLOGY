@@ -119,3 +119,20 @@ __all__ += [
     "run_chromosome_matched_permutation_experiment",
     "run_chromosome_phase",
 ]
+
+
+from .braid import (
+    BraidValidationReport,
+    OperatorRelationResult,
+    check_braid_relation,
+    check_commutation_relation,
+    validate_braid_relations,
+)
+
+__all__ += [
+    "BraidValidationReport",
+    "OperatorRelationResult",
+    "check_braid_relation",
+    "check_commutation_relation",
+    "validate_braid_relations",
+]
