@@ -2622,3 +2622,129 @@ def residual_phase_kernel_profile(
         residual_harmonic_support=residual_harmonic_support,
         lag_harmonic_support=lag_harmonic_support,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class ResidualPhaseDistanceProfile:
+    """Exact reference-free Frobenius geometry of phase-selected transitions."""
+
+    clock_modulus: int
+    squared_distances: Matrix
+    tick_classes: tuple[int, ...]
+    class_count: int
+    behavioral_period: int
+    lag_mean_squared_distance: tuple[Fraction, ...]
+    lag_distance_period: int
+
+
+def residual_phase_distance_profile(
+    residual_profile: CouplingResidualPhaseProfile,
+) -> ResidualPhaseDistanceProfile:
+    """Build d^2(t,s)=||R_t-R_s||_F^2 and recover the finite behavior quotient."""
+
+    kernel_profile = residual_phase_kernel_profile(
+        residual_profile,
+    )
+    kernel = kernel_profile.kernel
+    clock = kernel_profile.clock_modulus
+
+    squared_distances: Matrix = tuple(
+        tuple(
+            kernel[left][left]
+            + kernel[right][right]
+            - 2 * kernel[left][right]
+            for right in range(clock)
+        )
+        for left in range(clock)
+    )
+
+    for row in squared_distances:
+        for value in row:
+            if _exact_fraction(value) < 0:
+                raise RuntimeError(
+                    "squared residual distance became negative"
+                )
+
+    class_representatives: list[int] = []
+    tick_classes: list[int] = []
+
+    for tick in range(clock):
+        class_id = next(
+            (
+                index
+                for index, representative in enumerate(class_representatives)
+                if squared_distances[tick][representative] == 0
+            ),
+            None,
+        )
+        if class_id is None:
+            class_id = len(class_representatives)
+            class_representatives.append(tick)
+        tick_classes.append(class_id)
+
+    for left in range(clock):
+        for right in range(clock):
+            same_class = tick_classes[left] == tick_classes[right]
+            if (squared_distances[left][right] == 0) != same_class:
+                raise RuntimeError(
+                    "zero-distance relation failed to match behavior partition"
+                )
+
+    behavioral_period = clock
+    for candidate in range(1, clock + 1):
+        if clock % candidate:
+            continue
+        if all(
+            squared_distances[tick][
+                (tick + candidate) % clock
+            ] == 0
+            for tick in range(clock)
+        ):
+            behavioral_period = candidate
+            break
+
+    if behavioral_period != residual_profile.minimal_period:
+        raise RuntimeError(
+            "distance-derived behavioral period must equal directed residual period"
+        )
+
+    lag_mean_squared_distance = tuple(
+        sum(
+            squared_distances[tick][
+                (tick + lag) % clock
+            ]
+            for tick in range(clock)
+        )
+        / clock
+        for lag in range(clock)
+    )
+    lag_distance_period = _minimal_period_sequence(
+        lag_mean_squared_distance,
+    )
+
+    if lag_distance_period != behavioral_period:
+        raise RuntimeError(
+            "lag-distance period must equal behavioral period"
+        )
+
+    expected_lag_distance = tuple(
+        2 * (
+            kernel_profile.lag_autocorrelation[0]
+            - kernel_profile.lag_autocorrelation[lag]
+        )
+        for lag in range(clock)
+    )
+    if lag_mean_squared_distance != expected_lag_distance:
+        raise RuntimeError(
+            "lag-distance/autocorrelation identity failed"
+        )
+
+    return ResidualPhaseDistanceProfile(
+        clock_modulus=clock,
+        squared_distances=squared_distances,
+        tick_classes=tuple(tick_classes),
+        class_count=len(class_representatives),
+        behavioral_period=behavioral_period,
+        lag_mean_squared_distance=lag_mean_squared_distance,
+        lag_distance_period=lag_distance_period,
+    )
