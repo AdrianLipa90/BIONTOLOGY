@@ -40,3 +40,8 @@ A phase-selected word may look favourable under one metric direction and unfavou
 ## NG-008 — Executable chromosome toy structure is not biological evidence
 
 The D/I/T/R reference chromosome is an abstract ordered-segment test domain. Demonstrating phase-dependent operator ordering, structural diversity, or a favourable matched-null score in this executable model does not establish a genomic mechanism, fitness effect, evolutionary advantage, or biological phase law. Biological promotion requires real biological data and domain-valid metrics.
+
+
+## NG-009 — Finite-state Artin PASS is not automatically a global braid representation
+
+Passing \(ABA=BAB\) and distant commutation checks on a finite validation set proves those relations only on that declared set. A global braid-group representation additionally requires a declared invariant domain, generator invertibility, and relation closure across that domain. Finite regression success must not be promoted beyond its tested scope.
