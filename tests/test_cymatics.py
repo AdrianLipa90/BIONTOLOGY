@@ -3200,3 +3200,55 @@ def test_reference_free_dynamic_support_removes_only_residual_dc_mode():
                 distance.lag_distance_period
                 == residual_support.minimal_period
             )
+
+
+def test_lag_autocorrelation_is_not_a_complete_orbit_invariant():
+    first_values = (-1, -1, 0, 0, 0, 1)
+    second_values = (-1, 0, -1, 0, 1, 0)
+
+    first = CouplingResidualPhaseProfile(
+        clock_modulus=6,
+        state_count=1,
+        phase_blocks=tuple(((value,),) for value in first_values),
+        minimal_period=6,
+    )
+    second = CouplingResidualPhaseProfile(
+        clock_modulus=6,
+        state_count=1,
+        phase_blocks=tuple(((value,),) for value in second_values),
+        minimal_period=6,
+    )
+
+    first_kernel = residual_phase_kernel_profile(first)
+    second_kernel = residual_phase_kernel_profile(second)
+    first_distance = residual_phase_distance_profile(first)
+    second_distance = residual_phase_distance_profile(second)
+
+    assert first_kernel.lag_autocorrelation == second_kernel.lag_autocorrelation
+    assert first_kernel.lag_autocorrelation == (
+        Fraction(1, 2),
+        Fraction(0),
+        Fraction(-1, 6),
+        Fraction(0),
+        Fraction(-1, 6),
+        Fraction(0),
+    )
+    assert (
+        first_kernel.lag_harmonic_support.lifted_clock_indices
+        == second_kernel.lag_harmonic_support.lifted_clock_indices
+    )
+    assert first_kernel.lag_autocorrelation_period == 6
+    assert second_kernel.lag_autocorrelation_period == 6
+
+    first_orbit = set()
+    for shift in range(6):
+        shifted = first_values[shift:] + first_values[:shift]
+        reversed_shifted = tuple(reversed(shifted))
+        first_orbit.add(tuple(shifted))
+        first_orbit.add(reversed_shifted)
+        first_orbit.add(tuple(-value for value in shifted))
+        first_orbit.add(tuple(-value for value in reversed_shifted))
+
+    assert second_values not in first_orbit
+    assert first_kernel.kernel != second_kernel.kernel
+    assert first_distance.squared_distances != second_distance.squared_distances
