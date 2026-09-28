@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Sequence
 
-from .core import Operator, RelationalState, apply_word
+from .core import Operator, RelationalState, apply_word, structural_signature
 from .phase import PhaseObservation, RelationalPhaseLaw
 
 
@@ -143,3 +143,43 @@ def same_operator_multiset(
         else:
             return False
     return not remaining
+
+
+
+@dataclass(frozen=True, slots=True)
+class MatchedOrderComparison:
+    """Matched-multiset A/B result for isolating operator-order effects."""
+
+    phase_order_names: tuple[str, ...]
+    control_order_names: tuple[str, ...]
+    phase_state: RelationalState
+    control_state: RelationalState
+    structurally_equal: bool
+
+
+def compare_matched_orders(
+    state: RelationalState,
+    phase_word: Sequence[Operator],
+    control_word: Sequence[Operator],
+) -> MatchedOrderComparison:
+    """Compare two orderings only when they contain identical operator objects."""
+
+    phase_word = tuple(phase_word)
+    control_word = tuple(control_word)
+
+    if not same_operator_multiset(phase_word, control_word):
+        raise ValueError("phase and control words must contain the same operator multiset")
+
+    phase_state = apply_word(state, phase_word)
+    control_state = apply_word(state, control_word)
+
+    return MatchedOrderComparison(
+        phase_order_names=tuple(operator.name for operator in phase_word),
+        control_order_names=tuple(operator.name for operator in control_word),
+        phase_state=phase_state,
+        control_state=control_state,
+        structurally_equal=(
+            structural_signature(phase_state)
+            == structural_signature(control_state)
+        ),
+    )
