@@ -17,6 +17,7 @@ from biontology.cymatics import (
     cymatic_response_tensor,
     fixed_word_transition_matrix,
     identity_matrix,
+    joint_phase_operator_transition_matrix,
     kronecker_product,
     matrix_multiply,
     matrix_vector,
