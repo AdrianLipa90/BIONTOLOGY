@@ -1594,6 +1594,8 @@ def _validate_exact_square_matrix_field(
         phase_blocks[0],
         name="phase block",
     )
+    if dimension <= 0:
+        raise ValueError("matrix field dimension must be positive")
     frozen: list[tuple[tuple[Fraction, ...], ...]] = []
 
     for matrix in phase_blocks:
@@ -1762,6 +1764,13 @@ def exact_invariant_sector_harmonic_support(
         tuple(_exact_fraction(value) for value in row)
         for row in projector
     )
+
+    if not any(
+        value != 0
+        for row in exact_projector
+        for value in row
+    ):
+        raise ValueError("sector projector must be non-zero")
 
     if transpose(exact_projector) != exact_projector:
         raise ValueError("sector projector must be symmetric")
