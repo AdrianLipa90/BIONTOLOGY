@@ -50,8 +50,12 @@ class ARPLChannelRecord:
             provenance = str(record["provenance"])
         except (KeyError, TypeError, ValueError) as exc:
             raise ValueError("malformed ARPL bridge record") from exc
+        if numerator <= 0:
+            raise ValueError("ARPL correction numerator must be positive")
         if denominator <= 0:
             raise ValueError("ARPL correction denominator must be positive")
+        if not provenance:
+            raise ValueError("ARPL provenance is required")
         if period <= 0:
             raise ValueError("ARPL period must be positive")
         if not 0 <= target_phase < period:
