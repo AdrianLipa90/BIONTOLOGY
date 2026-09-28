@@ -356,162 +356,196 @@ This branch remains a feature branch.
 
 No merge to main is implied by this status file.
 
-
 ## 14. Fractal-orbital cymatics
 
-A new finite mathematical layer is implemented in:
+Implemented in:
 
-- `src/biontology/cymatics.py`;
-- `tests/test_cymatics.py`;
-- `docs/FRACTAL_ORBITAL_CYMATICS_V0_2.md`.
+- \`src/biontology/cymatics.py\`;
+- \`tests/test_cymatics.py\`;
+- \`docs/FRACTAL_ORBITAL_CYMATICS_V0_2.md\`.
 
-Current executable primitives include:
+Core executable objects include:
 
-- joint phase/operator deterministic transition matrices on a declared invariant finite domain;
-- a separable reference transition `T_orb ⊗ S_phase`;
-- exact coupling residual `K = T_joint - T_sep`;
+- \(T_{\rm joint}\);
+- \(T_{\rm sep}=T_{\rm orb}\otimes S_L\);
+- \(K_{\rm op-phase}=T_{\rm joint}-T_{\rm sep}\);
 - exact coupled-transition fraction;
-- PSD transport Laplacian `(I-T)^T(I-T)`;
-- exact refinement pullback/projection with `P U = I`;
-- refinement detail projector and scale Laplacian;
-- normalized phase coherence;
-- orbital-closure and commutator residuals on explicit linear representations;
-- Hermitian response tensor with symmetric directional and antisymmetric orientation parts;
-- operator-response tensor;
-- refinement-strain tensor;
-- a composite finite fractal-orbital cymatic operator built from non-negative PSD components.
+- PSD transport Laplacian \((I-T)^T(I-T)\);
+- exact refinement maps with \(PU=I\);
+- detail projector \(D=I-UP\);
+- phase coherence and residual scalars;
+- Hermitian response tensor \(Q=C+i\Omega\);
+- operator-response and refinement-strain tensors;
+- composite PSD cymatic operator;
+- Fourier/refinement block-decomposition helpers.
 
-Current isolated local validation:
+Terminology remains mathematical/representation-level only. No physical cymatics, Berry curvature, physical braiding, biological mechanism, or new-law claim follows automatically.
 
-[
-oxed{14/14	ext{ PASS}}
-]
+### ARPL-30 spectral/refinement closure
 
-This is not yet a branch-wide regression claim.
+On the canonical \(2\to6\to30\) clock:
 
-Terminology boundary:
-
-[
-oxed{
-	ext{mathematical finite operator layer only}
-}
-]
-
-No physical cymatics, Berry-curvature, physical braiding, biological mechanism, or new-law claim follows from this implementation.
-
-
-### ARPL-30 spectral/refinement extension
-
-The finite cymatics layer now includes an exact ARPL-30 spectral/refinement validation on the canonical (2	o6	o30) clock.
-
-New exact results:
-
-- cyclic phase Laplacian intertwines canonical pullback at (2	o6) and (6	o30);
-- the nonconstant parity eigenmode lifts through (2	o6	o30) with eigenvalue (4) unchanged and zero refinement-detail penalty;
-- identity-action ARPL control gives exactly (K=0);
-- a declared synthetic noncommuting three-state carrier on the same ARPL clock gives
-  [
-  |K|_F^2=90,
-  qquad
-  f_{m coupled}=rac12;
-  ]
-- its coupling energy factorizes exactly as
-  [
-  K^TK=(3I_3-J_3)otimesPi_{m odd};
-  ]
-- therefore coupling-energy rank is (30), nullity is (60), and every nonzero coupling-energy eigenvalue equals (3);
-- the 30-dimensional state-symmetric sector is protected and reduces exactly to the one-state ARPL phase/refinement baseline.
-
-Current isolated local cymatics suite:
-
-[
-oxed{18/18	ext{ PASS}}
-]
-
-Validation receipt:
-
-`docs/VALIDATION_CYMATICS_ARPL30_SPECTRUM_20260928.md`.
-
-The exact refinement-stable cyclic mode is a theorem of the declared finite representation, but remains compatible with standard cyclic/Fourier refinement and is not promoted as independent physical novelty.
-
-
-### S3 × Fourier × refinement block decomposition
-
-The ARPL-30 synthetic carrier has now been reduced analytically from one (90	imes90) matrix to protected scalar modes plus repeated (2	imes2) blocks.
-
-Exact state factor:
-
-[
-L_X=3I_3-J_3,
-]
-
-so the three-state permutation representation splits into:
-
-- one trivial state direction, eigenvalue (0);
-- one two-dimensional standard state sector, eigenvalue (3).
-
-For Fourier characters (phi_k) on the 30-clock:
-
-[
-lambda_k=4sin^2(pi k/30),
-]
-
-and the odd-tick coupling projector obeys
-
-[
-Pi_{m odd}phi_k
+\[
+\Delta_6U_{2\to6}
 =
-rac12(phi_k-phi_{k+15}).
-]
+U_{2\to6}\Delta_2,
+\]
 
-Hence the only off-diagonal phase-character coupling is
-
-[
-kleftrightarrow k+15.
-]
-
-The (6	o30) refinement label is preserved exactly because (k) is coarse-compatible iff (5mid k), and adding (15) preserves divisibility by (5).
-
-The full 90-dimensional space therefore decomposes into:
-
-[
-30_{m trivial}+60_{m standard}
-]
-
-and simultaneously into
-
-[
-18_{m coarse-compatible}+72_{m refinement-detail}.
-]
-
-The standard sector consists of 15 symmetric (2	imes2) Fourier-pair blocks, each repeated twice by the two-dimensional standard state irrep.
-
-Closed-form eigenvalues:
-
-[
-E_{k,pm}
+\[
+\Delta_{30}U_{6\to30}
 =
-3alpha+gamma d_k+2eta+rac{3eta}{2}
-pm
-sqrt{
-4eta^2cos^2(pi k/15)+rac{9eta^2}{4}
-}.
-]
+U_{6\to30}\Delta_6.
+\]
 
-Direct (90	imes90) numerical spectrum versus the block formula agrees to approximately
+The nonconstant parity mode lifts through the entire tower with eigenvalue \(4\) unchanged and zero refinement-detail penalty.
 
-[
-8.9	imes10^{-15}.
-]
+Identity-action control gives
 
-Seven block-decomposition tests are now present: four direct full-matrix tests plus three analytic-helper tests. A local compatible reconstruction of the current cymatics suite gives
+\[
+K_{\rm op-phase}=0.
+\]
 
-[
-oxed{25/25	ext{ PASS}}.
-]
+A declared synthetic three-state noncommuting carrier on the same ARPL clock gives
+
+\[
+\|K\|_F^2=90,
+\qquad
+f_{\rm coupled}=\frac12,
+\]
+
+with exact factorization
+
+\[
+K^TK
+=
+(3I_3-J_3)\otimes\Pi_{\rm odd}.
+\]
+
+Therefore coupling-energy rank is \(30\), nullity is \(60\), and every nonzero coupling-energy eigenvalue equals \(3\).
+
+The 30-dimensional state-symmetric sector is protected.
+
+Recorded compatible cymatics reconstruction at this stage:
+
+\[
+\boxed{18/18\text{ PASS}}.
+\]
 
 Receipt:
 
-`docs/VALIDATION_CYMATICS_S3_FOURIER_BLOCKS_20260928.md`.
+\`docs/VALIDATION_CYMATICS_ARPL30_SPECTRUM_20260928.md\`.
 
-The result remains a finite representation theorem. It is not promoted to a physical (S_3) carrier or a new law.
+### \(S_3\) × Fourier × refinement block decomposition
+
+The 90-dimensional synthetic carrier decomposes exactly as
+
+\[
+\mathbb R^3
+=
+V_{\rm triv}\oplus V_{\rm std},
+\]
+
+with
+
+\[
+L_X
+=
+3I_3-J_3,
+\]
+
+and
+
+\[
+\mathbb C^{30}
+=
+\bigoplus_{k=0}^{14}
+\operatorname{span}\{\phi_k,\phi_{k+15}\}.
+\]
+
+The odd-tick coupling projector obeys
+
+\[
+\Pi_{\rm odd}\phi_k
+=
+\frac12
+\left(
+\phi_k-\phi_{k+15}
+\right),
+\]
+
+so the only off-diagonal Fourier selection rule is
+
+\[
+k\longleftrightarrow k+15.
+\]
+
+The \(6\to30\) refinement label is preserved exactly. The 15 Fourier pairs split by nested refinement origin as
+
+\[
+15
+=
+1_{L=2}
++
+2_{L=6\setminus L=2}
++
+12_{L=30\setminus L=6}.
+\]
+
+On the trivial state sector,
+
+\[
+E_k^{\rm triv}
+=
+\beta\lambda_k+\gamma d_k.
+\]
+
+On the standard state sector, each Fourier pair carries a \(2\times2\) block repeated twice, with eigenvalues
+
+\[
+E_{k,\pm}
+=
+3\alpha
++
+\gamma d_k
++
+2\beta
++
+\frac{3\eta}{2}
+\pm
+\sqrt{
+4\beta^2
+\cos^2\left(\frac{\pi k}{15}\right)
++
+\frac{9\eta^2}{4}
+}.
+\]
+
+The closed-form block spectrum and the direct \(90\times90\) eigensolve agree to approximately
+
+\[
+8.9\times10^{-15}.
+\]
+
+The branch currently contains 25 cymatics tests. The last recorded compatible complete cymatics reconstruction before the newest helper additions was
+
+\[
+\boxed{22/22\text{ PASS}}.
+\]
+
+The newly added helper algebra has been independently checked, but an exact current-blob \(25/25\) run is not claimed because repository checkout/download remains infrastructure-blocked in the current container.
+
+Receipt:
+
+\`docs/VALIDATION_CYMATICS_S3_FOURIER_BLOCKS_20260928.md\`.
+
+### Current cymatics merge boundary
+
+The mathematical decomposition is closed for the declared finite synthetic fixture.
+
+Still open before branch merge-readiness is claimed:
+
+1. exact execution of the current 25-test cymatics blob;
+2. full BIONTOLOGY branch-wide local regression;
+3. confirmation that ARPL, braid, morphism, chromosome, word-graph, and phase-origin suites remain green.
+
+No merge to \`main\` is implied.
