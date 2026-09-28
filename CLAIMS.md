@@ -175,3 +175,24 @@ for adjacent pairs, and \(\sigma_1,\sigma_3\) commute. VERIFIED ON THE DECLARED 
 ### Braid promotion boundary
 
 A finite-domain PASS verifies the Artin relations only on the supplied validation states. It does not by itself prove generator invertibility, faithfulness, or a global braid-group representation on an unrestricted state space.
+
+
+## Finite-domain braid representation gate v0.2
+
+**D12 — Supplied inverse pair.** A candidate braid generator is paired with a declared inverse operator and tested in both orders on every declared validation state.
+
+**T25 — Two-sided inverse gate.** The executable checker requires
+\[
+g^{-1}g(x)=x
+\quad\text{and}\quad
+gg^{-1}(x)=x
+\]
+at the structural-signature level on every supplied state. EXECUTABLE / FINITE-DOMAIN.
+
+**T26 — Reference adjacent-swap representation PASS.** On the declared four-segment chromosome states, \(\sigma_1,\sigma_2,\sigma_3\) satisfy the Artin relations, distant commutation, and two-sided invertibility with \(\sigma_i^{-1}=\sigma_i\). VERIFIED ON THE DECLARED FINITE DOMAIN.
+
+**T27 — Wrong-inverse negative control.** Supplying the incompatible rotation operator as the inverse of \(\sigma_1\) produces an inverse failure and the representation report returns FAIL. VERIFIED NEGATIVE CONTROL.
+
+### Promotion terminology
+
+When T22--T27 pass on a declared finite invariant test domain, the correct wording is: **validated braid representation on the declared finite domain**. Global or faithful braid-group representation remains a stronger claim requiring proof beyond finite regression.
