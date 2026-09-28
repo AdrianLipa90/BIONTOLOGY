@@ -1,0 +1,101 @@
+from fractions import Fraction
+
+from biontology.control import MatchedPhaseWordController, PhaseOrderBinding
+from biontology.core import Operator
+from biontology.phase import PhaseChannel, RelationalPhaseLaw
+from biontology.word_graph import build_phase_word_graph
+
+
+IDENTITY_A = Operator("A", lambda state: state)
+IDENTITY_B = Operator("B", lambda state: state)
+IDENTITY_C = Operator("C", lambda state: state)
+
+
+def arpl_fixture_controller() -> MatchedPhaseWordController:
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    return MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(IDENTITY_A, 0),
+            PhaseOrderBinding(IDENTITY_B, 1),
+            PhaseOrderBinding(IDENTITY_C, 2),
+        ),
+    )
+
+
+def test_arpl_fixture_word_graph_is_exact_over_common_clock():
+    graph = build_phase_word_graph(arpl_fixture_controller())
+
+    assert graph.common_modulus == 30
+    assert graph.minimal_period == 30
+    assert graph.compression_ratio == 1
+    assert graph.distinct_word_count == 4
+
+    counts = {node.permutation: node.count for node in graph.nodes}
+    assert counts == {
+        (0, 1, 2): 9,
+        (0, 2, 1): 6,
+        (1, 2, 0): 9,
+        (2, 1, 0): 6,
+    }
+
+    masses = {node.permutation: node.mass for node in graph.nodes}
+    assert masses == {
+        (0, 1, 2): Fraction(3, 10),
+        (0, 2, 1): Fraction(1, 5),
+        (1, 2, 0): Fraction(3, 10),
+        (2, 1, 0): Fraction(1, 5),
+    }
+    assert sum((node.mass for node in graph.nodes), Fraction()) == 1
+
+
+def test_phase_word_graph_transition_mass_is_exact():
+    graph = build_phase_word_graph(arpl_fixture_controller())
+
+    assert sum(edge.count for edge in graph.edges) == 30
+    assert sum((edge.mass for edge in graph.edges), Fraction()) == 1
+
+    edge_counts = {
+        (edge.source, edge.target): edge.count
+        for edge in graph.edges
+    }
+
+    assert edge_counts[((1, 2, 0), (0, 1, 2))] == 5
+    assert edge_counts[((0, 1, 2), (1, 2, 0))] == 5
+    assert edge_counts[((0, 1, 2), (2, 1, 0))] == 4
+    assert edge_counts[((2, 1, 0), (0, 2, 1))] == 2
+
+
+def test_single_operator_word_graph_compresses_full_phase_clock():
+    law = RelationalPhaseLaw((PhaseChannel("q", 5, target=3),))
+    controller = MatchedPhaseWordController(
+        law,
+        (PhaseOrderBinding(IDENTITY_A, 0),),
+    )
+
+    graph = build_phase_word_graph(controller)
+
+    assert graph.common_modulus == 5
+    assert graph.minimal_period == 1
+    assert graph.compression_ratio == Fraction(1, 5)
+    assert graph.distinct_word_count == 1
+    assert graph.nodes[0].permutation == (0,)
+    assert graph.nodes[0].mass == 1
+    assert graph.edges[0].source == (0,)
+    assert graph.edges[0].target == (0,)
+    assert graph.edges[0].mass == 1
+
+
+def test_word_graph_is_deterministic_for_same_controller():
+    controller = arpl_fixture_controller()
+
+    first = build_phase_word_graph(controller)
+    second = build_phase_word_graph(controller)
+
+    assert first == second
