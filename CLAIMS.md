@@ -1747,3 +1747,18 @@ G_{t+ell,t}
 }
 ]
 Thus instantaneous coupling energy, lagged symmetric response and lagged orientation are not independent primitives; they are diagonal, block-symmetric and block-antisymmetric projections of the complete residual relational Gram. DERIVED / EXECUTABLE.
+
+
+**T143 — Residual relational Gram is phase-origin equivariant.** Under a common target translation by (-s),
+[
+R_t^{(s)}=R_{t+s}.
+]
+Let (P_s) be the corresponding phase-block permutation on the (dL)-dimensional Gram index space. Then
+[
+oxed{
+mathcal G_R^{(s)}
+=
+P_smathcal G_RP_s^T.
+}
+]
+Hence rank and the unlabeled spectrum of the complete relational Gram are phase-origin invariant, while the labelled cross-time blocks undergo only simultaneous cyclic relabelling of both phase indices. The branch test checks (sin{1,2,7,13}) on the matched ARPL-30 synthetic carrier. DERIVED / EXECUTABLE CONTRACT.
