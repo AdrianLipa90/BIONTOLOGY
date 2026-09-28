@@ -232,3 +232,24 @@ match the corpus exactly, as do every declared cumulative LCM modulus, branching
 ### Graph interpretation boundary
 
 The phase word graph is a finite deterministic quotient of the declared modular phase clock under a declared controller policy. It is not automatically a physical state graph, a biological mechanism, or a faithful representation of the underlying phase space.
+
+
+## Finite-domain behavioral quotient of the phase word graph v0.2
+
+**D14 — Behavioral equivalence on a declared validation domain.** Two phase-selected operator-occurrence permutations are behaviorally equivalent on a finite validation state set when they produce identical structural signatures on every supplied state.
+
+**T35 — Behavioral quotient construction.** The executable quotient groups phase-word nodes by this finite-domain behavioral equivalence relation and aggregates exact node and transition masses between the resulting classes. EXECUTABLE / FINITE-DOMAIN EXACT.
+
+**T36 — Syntactic diversity can collapse completely.** In the three-channel reference word graph with four distinct phase-selected permutations, replacing the bound operators by structural identity operators yields one behavioral class with total mass \(1\). VERIFIED REFERENCE RESULT.
+
+**T37 — Noncommuting path memory survives behavioral quotienting.** For a two-operator ADD/BRIDGE fixture on a declared relational state, the phase clock produces the two permutations \(AB\) and \(BA\) with equal mass \(1/2\), and the two words remain in distinct behavioral classes because their structural outcomes differ. VERIFIED REFERENCE RESULT.
+
+**T38 — Behavioral compression is domain-dependent.** The ratio
+\[
+\frac{\#\text{behavior classes}}{\#\text{distinct phase-selected words}}
+\]
+is computed only relative to the supplied validation states. A finite-domain collapse does not prove global operator equivalence, while finite-domain separation is sufficient to witness path-sensitive behavior on that domain.
+
+### Quotient boundary
+
+Behavioral equivalence is an observational equivalence on the declared validation domain. It must not be promoted to equality of operators, algebraic identities on unrestricted states, or biological/physical equivalence without a separate proof.
