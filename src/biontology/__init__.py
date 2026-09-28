@@ -126,11 +126,13 @@ from .braid import (
     BraidValidationReport,
     InverseRelationResult,
     OperatorRelationResult,
+    PhaseBraidWordReport,
     check_braid_relation,
     check_commutation_relation,
     check_inverse_pair,
     validate_braid_relations,
     validate_braid_representation,
+    validate_phase_braid_word_graph,
 )
 
 __all__ += [
@@ -138,11 +140,13 @@ __all__ += [
     "BraidValidationReport",
     "InverseRelationResult",
     "OperatorRelationResult",
+    "PhaseBraidWordReport",
     "check_braid_relation",
     "check_commutation_relation",
     "check_inverse_pair",
     "validate_braid_relations",
     "validate_braid_representation",
+    "validate_phase_braid_word_graph",
 ]
 
 
