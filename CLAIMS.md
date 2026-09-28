@@ -401,281 +401,408 @@ PROVED BY MODULAR CONGRUENCE / EXECUTABLE.
 
 These claims concern phase-origin translation of the declared modular controller. They do not assert that arbitrary changes of \(h\), arbitrary domain parameters, or arbitrary controller policies are conjugate.
 
-
 ## Fractal-orbital cymatics v0.2
 
-**D20 — Finite joint phase/operator state space.** For a declared finite invariant state domain (X) and phase clock (mathbb Z/Lmathbb Z), the matched controller induces the deterministic transition
-[
-F(x,t)=left(W_t(x),t+1mod Light).
-]
+**D20 — Finite joint phase/operator state space.** For a declared finite invariant state domain \(X\) and phase clock \(\mathbb Z/L\mathbb Z\), the matched controller induces
+
+\[
+F(x,t)
+=
+\left(
+W_t(x),
+t+1\bmod L
+\right).
+\]
+
 EXECUTABLE.
 
-**T69 — Exact separability residual.** Let (T_{m joint}) be the one-hot transition matrix induced by (F), let (T_{m orb}) be the transition matrix of a declared fixed reference word, and let (S_L) be the one-step cyclic phase shift. Then
-[
-K_{m op-phase}
-=
-T_{m joint}
--
-T_{m orb}otimes S_L.
-]
-If structural state evolution is phase-independent relative to the reference word, (K_{m op-phase}=0). VERIFIED BY EXACT NEGATIVE CONTROL.
+**T69 — Exact separability residual.** Let \(T_{\rm joint}\) be the one-hot transition induced by \(F\), \(T_{\rm orb}\) the transition of a declared fixed reference word, and \(S_L\) the one-step cyclic phase shift. Then
 
-**T70 — Exact coupled-transition fraction.** Because both transition matrices are deterministic one-hot row maps, every mismatched row contributes exactly (2) to (|K_{m op-phase}|_F^2). Therefore
-[
-f_{m coupled}
+\[
+K_{\rm op-phase}
 =
-rac{|K_{m op-phase}|_F^2}
+T_{\rm joint}
+-
+T_{\rm orb}\otimes S_L.
+\]
+
+If structural state evolution is phase-independent relative to the reference word, \(K_{\rm op-phase}=0\). VERIFIED BY EXACT NEGATIVE CONTROL.
+
+**T70 — Exact coupled-transition fraction.** Because both transitions are deterministic one-hot row maps, each mismatched row contributes exactly \(2\) to \(\|K_{\rm op-phase}\|_F^2\). Therefore
+
+\[
+f_{\rm coupled}
+=
+\frac{\|K_{\rm op-phase}\|_F^2}
 {2|X|L}
-]
+\]
+
 is exactly the fraction of joint state/tick rows whose transition differs from the separable reference. EXECUTABLE / EXACT.
 
-**T71 — Transport Laplacian is PSD.** For every real finite transition matrix (T),
-[
-Delta_T=(I-T)^T(I-T)
-]
+**T71 — Transport Laplacian is PSD.** For every real finite transition matrix \(T\),
+
+\[
+\Delta_T
+=
+(I-T)^T(I-T)
+\]
+
 is symmetric positive semidefinite because
-[
-v^TDelta_Tv=|(I-T)v|^2ge0.
-]
+
+\[
+v^T\Delta_Tv
+=
+\|(I-T)v\|^2
+\ge0.
+\]
+
 EXECUTABLE / ALGEBRAIC.
 
-**T72 — Exact refinement retraction.** For (L_cmid L_f), the canonical residue pullback (U) and fiber-average projection (P) satisfy
-[
+**T72 — Exact refinement retraction.** For \(L_c\mid L_f\), the canonical residue pullback \(U\) and fiber-average projection \(P\) satisfy
+
+\[
 PU=I.
-]
+\]
+
 For exact rational inputs this identity is evaluated exactly. EXECUTABLE / EXACT.
 
 **T73 — Refinement detail is a projector.** With
-[
+
+\[
 D=I-UP,
-]
+\]
+
 T72 implies
-[
+
+\[
 D^2=D,
-qquad
+\qquad
 DU=0.
-]
+\]
+
 The scale Laplacian
-[
-Delta_{m scale}=D^TD
-]
-is therefore symmetric positive semidefinite. EXECUTABLE / EXACT.
+
+\[
+\Delta_{\rm scale}=D^TD
+\]
+
+is symmetric positive semidefinite. EXECUTABLE / EXACT.
 
 **T74 — Normalized phase coherence is bounded.** The implemented weighted phase coherence
-[
-chi
+
+\[
+\chi
 =
-rac{
-left|
-sum_a w_a
-e^{2pi i(phi_a-ho_a)}
-ight|^2
+\frac{
+\left|
+\sum_a
+w_a e^{2\pi i(\phi_a-\rho_a)}
+\right|^2
 }{
-left(sum_a|w_a|ight)^2
+\left(\sum_a|w_a|\right)^2
 }
-]
+\]
+
 satisfies
-[
-0lechile1
-]
+
+\[
+0\le\chi\le1
+\]
+
 by the triangle inequality. A zero total absolute weight fails closed. EXECUTABLE.
 
 **T75 — Hermitian cymatic response tensor.** For explicit directional derivative vectors and finite non-negative component weights,
-[
+
+\[
 Q_{ij}
 =
-sum_a
+\sum_a
 w_a
-(D_iPsi_a)^*
-(D_jPsi_a)
-]
+(D_i\Psi_a)^*
+(D_j\Psi_a)
+\]
+
 is Hermitian. Hence
-[
-C_{ij}=Re Q_{ij}
-]
-is symmetric and positive semidefinite, while
-[
-Omega_{ij}=Im Q_{ij}
-]
+
+\[
+C_{ij}=\Re Q_{ij}
+\]
+
+is symmetric positive semidefinite, while
+
+\[
+\Omega_{ij}=\Im Q_{ij}
+\]
+
 is antisymmetric. EXECUTABLE / ALGEBRAIC.
 
-**T76 — Composite finite cymatic operator is PSD under admitted coefficients.** The current implementation constructs the finite operator from lifted orbital, phase, scale and coupling Gram/Laplacian components using only finite non-negative coefficients. Therefore the assembled matrix is symmetric positive semidefinite on the declared finite representation. EXECUTABLE / ALGEBRAIC.
+**T76 — Composite finite cymatic operator is PSD under admitted coefficients.** The implementation constructs the finite operator from lifted orbital, phase, scale, and coupling Gram/Laplacian components using non-negative coefficients. Therefore the assembled matrix is symmetric positive semidefinite on the declared finite representation. EXECUTABLE / ALGEBRAIC.
 
-**T77 — Noncommuting finite control produces non-zero phase/order coupling on the reference S3 fixture.** Two transposition operators on the declared three-state invariant domain, when phase ordering alternates their order over the six-tick clock, give a non-zero exact coupling residual against the frozen-word separable reference. In the current isolated harness the coupled-transition fraction is (1/2). VERIFIED FINITE FIXTURE.
+**T77 — Noncommuting finite control produces nonzero phase/order coupling on the reference \(S_3\) fixture.** Two transposition operators on a declared three-state invariant domain, when phase ordering alternates their order over a six-tick clock, give a nonzero exact coupling residual against the frozen-word separable reference. The coupled-transition fraction is \(1/2\). VERIFIED FINITE FIXTURE.
 
-**T78 — Phase-independent control produces zero coupling residual.** Identity operator occurrences under the same phase-order machinery give exactly
-[
-K_{m op-phase}=0,
-qquad
-f_{m coupled}=0.
-]
+**T78 — Phase-independent control produces zero coupling residual.** Identity operator occurrences under the same phase-order machinery give
+
+\[
+K_{\rm op-phase}=0,
+\qquad
+f_{\rm coupled}=0.
+\]
+
 VERIFIED NEGATIVE CONTROL.
 
 ### Cymatics boundary
 
-T69--T78 establish finite mathematical operators and diagnostics only. They do not establish physical cymatics, Berry curvature, physical braiding, biological mechanism, a physical Hamiltonian, or a new law of nature. A non-trivial multiscale eigenmode theorem remains OPEN.
-
+T69–T78 establish finite mathematical operators and diagnostics only. They do not establish physical cymatics, Berry curvature, physical braiding, biological mechanism, a physical Hamiltonian, or a new law of nature.
 
 ## ARPL-30 finite spectral/refinement closure
 
-**T79 — Phase-Laplacian refinement intertwining.** For the canonical residue pullback (U_{c	o f}) between cyclic clocks with (L_cmid L_f), the finite cyclic transport Laplacian satisfies
-[
-Delta_f U_{c	o f}=U_{c	o f}Delta_c.
-]
-This was verified exactly for the ARPL refinement chain (2	o6	o30). EXECUTABLE / EXACT.
+**T79 — Phase-Laplacian refinement intertwining.** For the canonical residue pullback \(U_{c\to f}\) between cyclic clocks with \(L_c\mid L_f\),
+
+\[
+\Delta_fU_{c\to f}
+=
+U_{c\to f}\Delta_c.
+\]
+
+This was verified exactly for the ARPL refinement chain \(2\to6\to30\). EXECUTABLE / EXACT.
 
 **T80 — Coarse cyclic eigenmodes lift without phase-eigenvalue drift.** If
-[
-Delta_cpsi=lambdapsi,
-]
+
+\[
+\Delta_c\psi
+=
+\lambda\psi,
+\]
+
 then T79 implies
-[
-Delta_f(Upsi)=lambda(Upsi).
-]
+
+\[
+\Delta_f(U\psi)
+=
+\lambda(U\psi).
+\]
+
 For the declared canonical refinement map, lifted coarse modes also lie in the kernel of the corresponding refinement-detail operator. DERIVED / EXECUTABLE.
 
-**T81 — ARPL parity mode survives (2	o6	o30).** The nonconstant mode
-[
-psi_2=(1,-1)
-]
-has eigenvalue (4) at (L=2), and its canonical pullbacks to (L=6) and (L=30) retain eigenvalue (4) exactly while carrying zero refinement-detail penalty. VERIFIED EXACTLY.
+**T81 — ARPL parity mode survives \(2\to6\to30\).** The nonconstant mode
 
-**T82 — ARPL-30 identity-action control has zero structural coupling.** Binding identity actions to the canonical (2,3,5) ARPL channels leaves syntactically nontrivial phase-selected word order but gives
-[
-K_{m op-phase}=0,
-qquad
-|K|_F^2=0,
-qquad
-f_{m coupled}=0.
-]
+\[
+\psi_2=(1,-1)
+\]
+
+has eigenvalue \(4\) at \(L=2\), and its canonical pullbacks to \(L=6\) and \(L=30\) retain eigenvalue \(4\) exactly while carrying zero refinement-detail penalty. VERIFIED EXACTLY.
+
+**T82 — ARPL-30 identity-action control has zero structural coupling.** Binding identity actions to the canonical \(2,3,5\) ARPL channels leaves syntactically nontrivial phase-selected word order but gives
+
+\[
+K_{\rm op-phase}=0,
+\qquad
+\|K\|_F^2=0,
+\qquad
+f_{\rm coupled}=0.
+\]
+
 VERIFIED NEGATIVE CONTROL.
 
-**T83 — Synthetic S3 carrier on the ARPL-30 clock gives exact half coupling.** On the declared three-state control domain with (A=(01)), (B=(12)), and (I), bound to periods (2,3,5), the controller places (B) before (A) exactly on the 15 even source ticks. Relative to the frozen ((A,B,I)) reference,
-[
-|K|_F^2=90,
-qquad
-f_{m coupled}=rac12.
-]
+**T83 — Synthetic \(S_3\) carrier on the ARPL-30 clock gives exact half coupling.** On the declared three-state control domain with \(A=(01)\), \(B=(12)\), and \(I\), bound to periods \(2,3,5\), the controller places \(B\) before \(A\) exactly on the 15 even source ticks. Relative to the frozen \((A,B,I)\) reference,
+
+\[
+\|K\|_F^2=90,
+\qquad
+f_{\rm coupled}=\frac12.
+\]
+
 VERIFIED FINITE FIXTURE.
 
-**T84 — Exact coupling-energy tensor factorization on the synthetic ARPL-30 fixture.** For T83,
-[
-K^TK=(3I_3-J_3)otimesPi_{m odd},
-]
-where (Pi_{m odd}) projects onto the 15 odd target-phase coordinates. Therefore
-[
-operatorname{rank}(K^TK)=30,
-qquad
-dimker(K^TK)=60,
-]
-and every nonzero eigenvalue of (K^TK) equals (3). VERIFIED EXACTLY.
+**T84 — Exact coupling-energy tensor factorization.** For T83,
+
+\[
+K^TK
+=
+(3I_3-J_3)\otimes\Pi_{\rm odd},
+\]
+
+where \(\Pi_{\rm odd}\) projects onto the 15 odd target-phase coordinates. Therefore
+
+\[
+\operatorname{rank}(K^TK)=30,
+\qquad
+\dim\ker(K^TK)=60,
+\]
+
+and every nonzero eigenvalue of \(K^TK\) equals \(3\). VERIFIED EXACTLY.
 
 **T85 — Protected state-symmetric sector.** Since
-[
-(3I_3-J_3)mathbf1_3=0
-]
-and permutation-orbital transport also annihilates the state-symmetric vector, the subspace
-[
-operatorname{span}{mathbf1_3}otimesmathbb R^{30}
-]
-is invariant under the full declared synthetic composite operator and reduces exactly to the one-state ARPL phase/refinement baseline. DERIVED / EXECUTABLE.
+
+\[
+(3I_3-J_3)\mathbf1_3=0
+\]
+
+and permutation-orbital transport also annihilates the state-symmetric vector,
+
+\[
+\operatorname{span}\{\mathbf1_3\}
+\otimes
+\mathbb R^{30}
+\]
+
+is invariant under the declared synthetic composite operator and reduces exactly to the one-state ARPL phase/refinement baseline. DERIVED / EXECUTABLE.
 
 ### ARPL-30 spectral boundary
 
-T79--T85 close an exact finite multiscale spectral sector and an exact synthetic noncommuting coupling control. They do not establish a physical carrier, a universal operator-coupling theorem, or a new law of nature. The refinement-stable cyclic modes are compatible with standard Fourier/cyclic-refinement mathematics and must not be presented as independent novelty without a stronger invariant or prediction.
+T79–T85 establish an exact finite multiscale spectral sector and an exact synthetic noncommuting coupling control. They do not establish a physical carrier, a universal operator-coupling theorem, or a new law of nature. The refinement-stable cyclic modes remain compatible with standard Fourier/cyclic-refinement mathematics.
 
+## \(S_3\) × Fourier × refinement block decomposition
 
-## S3 × Fourier × refinement block decomposition
+**T86 — Exact \(S_3\) state-irrep decomposition.** For the declared three-state permutation carrier with frozen word \((A,B,I)\),
 
-**T86 — Exact S3 state-irrep decomposition.** For the declared three-state permutation carrier with frozen word (ABI), the orbital transport Laplacian is
-[
-L_X=3I_3-J_3.
-]
-Hence the three-dimensional permutation representation splits as one trivial state direction with eigenvalue (0) and a two-dimensional standard sector with eigenvalue (3). VERIFIED EXACTLY.
+\[
+L_X
+=
+3I_3-J_3.
+\]
+
+Hence the natural three-dimensional permutation representation splits into one trivial state direction with eigenvalue \(0\) and a two-dimensional standard sector with eigenvalue \(3\). The sign irrep is absent. VERIFIED EXACTLY.
 
 **T87 — Odd-projector Fourier selection rule.** On the 30-clock Fourier characters
-[
-phi_k(t)=e^{2pi i kt/30},
-]
-the odd-tick projector satisfies
-[
-Pi_{m odd}phi_k
-=
-rac12(phi_k-phi_{k+15}).
-]
-Therefore coupling can mix only the character pair (kleftrightarrow k+15pmod{30}). DERIVED / EXECUTABLE.
 
-**T88 — Refinement sector is preserved by the coupling projector.** For the (6	o30) refinement map, a Fourier character is coarse-compatible exactly when (5mid k). Since (15equiv0pmod5), (k) and (k+15) always have the same refinement label, and
-[
-[Pi_{m odd},D_{6	o30}]=0.
-]
+\[
+\phi_k(t)
+=
+e^{2\pi i kt/30},
+\]
+
+the odd-tick projector satisfies
+
+\[
+\Pi_{\rm odd}\phi_k
+=
+\frac12
+\left(
+\phi_k-\phi_{k+15}
+\right).
+\]
+
+Therefore coupling can mix only
+
+\[
+k\longleftrightarrow k+15
+\pmod{30}.
+\]
+
+DERIVED / EXECUTABLE.
+
+**T88 — Refinement sector is preserved by the coupling projector.** For the \(6\to30\) refinement map, a Fourier character is coarse-compatible exactly when \(5\mid k\). Since \(15\equiv0\pmod5\), \(k\) and \(k+15\) have the same refinement label, and
+
+\[
+[\Pi_{\rm odd},D_{6\to30}]=0.
+\]
+
 VERIFIED ENTRY-BY-ENTRY.
 
 **T89 — Protected trivial-state spectrum.** On the state-trivial sector,
-[
-E_k^{m triv}
+
+\[
+E_k^{\rm triv}
 =
-etalambda_k+gamma d_k,
-]
+\beta\lambda_k+\gamma d_k,
+\]
+
 with
-[
-lambda_k=4sin^2(pi k/30),
-qquad
-d_kin{0,1}.
-]
+
+\[
+\lambda_k
+=
+4\sin^2\left(\frac{\pi k}{30}\right),
+\qquad
+d_k\in\{0,1\}.
+\]
+
 Orbital and coupling terms vanish identically. DERIVED / EXECUTABLE.
 
-**T90 — Standard-sector (2	imes2) block theorem.** Each state-standard direction and Fourier pair ({phi_k,phi_{k+15}}) carries the exact block
-[
-B_k=
-egin{pmatrix}
-3alpha+etalambda_k+gamma d_k+rac{3eta}{2}
+**T90 — Standard-sector \(2\times2\) block theorem.** Each state-standard direction and Fourier pair \(\{\phi_k,\phi_{k+15}\}\) carries
+
+\[
+B_k
+=
+\begin{pmatrix}
+3\alpha+\beta\lambda_k+\gamma d_k+\frac{3\eta}{2}
 &
--rac{3eta}{2}
-\
--rac{3eta}{2}
+-\frac{3\eta}{2}
+\\
+-\frac{3\eta}{2}
 &
-3alpha+eta(4-lambda_k)+gamma d_k+rac{3eta}{2}
-end{pmatrix}.
-]
+3\alpha+\beta(4-\lambda_k)+\gamma d_k+\frac{3\eta}{2}
+\end{pmatrix}.
+\]
+
 Every block occurs twice because the standard state irrep is two-dimensional. DERIVED / EXECUTABLE.
 
 **T91 — Closed-form standard-sector spectrum.** The two eigenvalues of T90 are
-[
-E_{k,pm}
+
+\[
+E_{k,\pm}
 =
-3alpha+gamma d_k+2eta+rac{3eta}{2}
-pm
-sqrt{
-4eta^2cos^2(pi k/15)+rac{9eta^2}{4}
+3\alpha
++
+\gamma d_k
++
+2\beta
++
+\frac{3\eta}{2}
+\pm
+\sqrt{
+4\beta^2
+\cos^2\left(\frac{\pi k}{15}\right)
++
+\frac{9\eta^2}{4}
 }.
-]
-For unit coefficients, the (k=0) block has eigenvalues (4) and (9), while the coarse-compatible (k=5,10) blocks have eigenvalues
-[
-rac{13pmsqrt{13}}{2}.
-]
+\]
+
+For unit coefficients, the \(k=0\) block has eigenvalues \(4\) and \(9\), while the coarse-compatible \(k=5,10\) blocks have
+
+\[
+\frac{13\pm\sqrt{13}}{2}.
+\]
+
 DERIVED / NUMERICALLY CROSS-CHECKED.
 
-**T92 — Exact dimension decomposition.** The 90-dimensional synthetic joint space decomposes as
-[
+**T92 — Exact dimension and refinement-origin decomposition.** The 90-dimensional synthetic joint space decomposes as
+
+\[
 90
 =
-30_{m trivial}
+30_{\rm trivial}
 +
-60_{m standard}
+60_{\rm standard}
 =
-18_{m coarse-compatible}
+18_{\rm coarse-compatible}
 +
-72_{m refinement-detail}.
-]
-The coupling respects both the state-irrep and refinement-sector splits. DERIVED / EXECUTABLE.
+72_{\rm refinement-detail}.
+\]
 
-**T93 — Full-matrix spectral cross-check.** A direct eigensolve of the full (90	imes90) unit-coefficient composite operator and the spectrum assembled from T89--T91 agree to maximum absolute discrepancy approximately
-[
-8.9	imes10^{-15}.
-]
+The 15 standard Fourier-pair blocks split by nested refinement origin as
+
+\[
+15
+=
+1_{L=2}
++
+2_{L=6\setminus L=2}
++
+12_{L=30\setminus L=6}.
+\]
+
+The coupling respects both the state-irrep and refinement-origin splits. DERIVED / EXECUTABLE.
+
+**T93 — Full-matrix spectral cross-check.** A direct eigensolve of the full \(90\times90\) unit-coefficient composite operator and the spectrum assembled from T89–T91 agree to maximum absolute discrepancy approximately
+
+\[
+8.9\times10^{-15}.
+\]
+
 NUMERICAL CROSS-CHECK AT FLOATING-POINT ROUNDOFF.
 
 ### Block-decomposition boundary
 
-T86--T93 concern one declared finite synthetic (S_3) carrier on the canonical ARPL-30 clock. They do not establish a physical carrier, a universal (S_3) interpretation of ARPL, or novelty beyond standard finite-group/Fourier representation theory without an additional non-reducible invariant or prediction.
+T86–T93 concern one declared finite synthetic \(S_3\) carrier on the canonical ARPL-30 clock. They do not establish a physical carrier, a universal \(S_3\) interpretation of ARPL, or novelty beyond standard finite-group/Fourier representation theory without an additional non-reducible invariant or prediction.
