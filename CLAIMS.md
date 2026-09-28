@@ -1896,3 +1896,176 @@ cases passed. This finite sweep is corroborative; T145–T146 provide the genera
 ### Residual-phase-kernel boundary
 
 The scalar kernel preserves the harmonic support of the residual sequence but does not preserve its full matrix orientation or state-space geometry. It is invariant under a much larger common left/right orthogonal frame action than the complete matrix-valued relational Gram. It is therefore a compact spectral/period invariant, not a lossless reconstruction of (R_t).
+
+
+## Reference-free residual phase geometry
+
+**T150 — Residual phase distance is reference-word independent.** Let the structural transition at phase tick \(t\) be \(A_t\), and let a fixed reference transition be \(B\). The residual is
+\[
+R_t=A_t-B.
+\]
+For any second fixed reference \(B'\),
+\[
+R'_t=A_t-B'.
+\]
+Therefore
+\[
+R_t-R_s=A_t-A_s=R'_t-R'_s,
+\]
+and hence
+\[
+\boxed{
+\|R_t-R_s\|_F^2
+=
+\|R'_t-R'_s\|_F^2.
+}
+\]
+The branch test compares the default frozen reference, the identity reference, and a reversed fixed word and obtains identical distance geometry. DERIVED / EXECUTABLE.
+
+**T151 — Zero residual distance reconstructs the finite behavior quotient.** On a declared closed state domain,
+\[
+\|R_t-R_s\|_F^2=0
+\iff
+R_t=R_s
+\iff
+A_t=A_s.
+\]
+Thus the zero-distance equivalence classes are exactly the structural behavior classes. The minimal cyclic shift preserving every class equals
+\[
+\boxed{
+P_{\rm distance}=P_R=P_{\rm behavior}.
+}
+\]
+DERIVED / EXECUTABLE.
+
+**T152 — Mean lag distance is determined by the residual phase kernel.** Define
+\[
+d_\ell^2
+=
+\frac1L
+\sum_t
+\|R_t-R_{t+\ell}\|_F^2
+\]
+and
+\[
+a_\ell
+=
+\frac1L
+\sum_t
+\langle R_t,R_{t+\ell}\rangle_F.
+\]
+Then
+\[
+\boxed{
+d_\ell^2
+=
+2(a_0-a_\ell).
+}
+\]
+Consequently
+\[
+\boxed{
+P_d=P_a=P_R.
+}
+\]
+The implementation checks this identity exactly. DERIVED / EXECUTABLE.
+
+**T153 — Centering removes exactly the reference/DC harmonic.** Let
+\[
+\bar R
+=
+\frac1L\sum_tR_t,
+\qquad
+\widetilde R_t=R_t-\bar R.
+\]
+A change of fixed reference adds one constant matrix to every \(R_t\), so \(\widetilde R_t\) is reference independent. In Fourier space,
+\[
+\widehat{\widetilde R}_0=0,
+\qquad
+\widehat{\widetilde R}_k=\widehat R_k
+\quad(k\ne0).
+\]
+Therefore
+\[
+\boxed{
+S_{\widetilde R}
+=
+S_R\setminus\{0\}.
+}
+\]
+For every nonconstant residual orbit the centered field retains the full directed period \(P_R\). DERIVED / EXECUTABLE.
+
+**T154 — Reference-free lag-distance support retains all dynamic harmonics.** For \(k\ne0\), T145 and T152 give
+\[
+\widehat{d^2}_k
+=
+-2\widehat a_k
+=
+-\frac{2}{L}
+\|\widehat R_k\|_F^2.
+\]
+Hence
+\[
+k\ne0:
+\qquad
+\widehat{d^2}_k\ne0
+\iff
+\widehat R_k\ne0.
+\]
+For a nonconstant orbit the DC component of \(d_\ell^2\) is strictly positive, so
+\[
+\boxed{
+S_{d^2}
+=
+\{0\}
+\cup
+\left(S_R\setminus\{0\}\right).
+}
+\]
+For a constant orbit, \(d_\ell^2\equiv0\). DERIVED / EXECUTABLE.
+
+**T155 — Double-centering gives the exact reference-free residual Gram.** Let
+\[
+D^2_{ts}
+=
+\|R_t-R_s\|_F^2
+\]
+and
+\[
+H
+=
+I-\frac1L\mathbf1\mathbf1^T.
+\]
+Then
+\[
+\boxed{
+B
+=
+-\frac12HD^2H
+}
+\]
+is the Gram matrix of the centered vectorized residuals
+\[
+\operatorname{vec}(R_t-\bar R).
+\]
+Thus \(B\) reconstructs the complete labelled residual point geometry modulo one common translation and one orthogonal transform in the vectorized residual space. DERIVED / EXECUTABLE.
+
+**T156 — Affine residual rank can be strictly smaller than raw residual rank.** In the declared two-class orientation-loss control, the complete raw residual relational Gram has rank
+\[
+2,
+\]
+while the centered reference-free Gram has
+\[
+\boxed{
+\operatorname{rank}B=1.
+}
+\]
+Every phase point lies at squared radius
+\[
+\frac32
+\]
+from the residual centroid. This distinguishes raw reference-dependent span dimension from reference-free affine behavior dimension. VERIFIED EXACTLY.
+
+### Reference-free geometry boundary
+
+The centered residual geometry is complete only modulo Euclidean isometries of the vectorized residual point cloud: a common translation plus an orthogonal transformation. That orthogonal group is generally larger than the physically or operator-theoretically meaningful left/right matrix-frame group. The result is therefore a finite relational geometry invariant, not a physical spacetime metric or gauge law.
