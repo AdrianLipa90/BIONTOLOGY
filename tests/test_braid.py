@@ -203,6 +203,9 @@ def test_phase_word_graph_passes_braid_gate_with_validated_generators():
     assert report.generator_binding_failures == ()
     assert report.word_graph.common_modulus == 30
     assert report.word_graph.distinct_word_count == 4
+    assert report.behavior_quotient.class_count == 4
+    assert report.behavior_quotient.behavioral_compression_ratio == 1
+    assert report.behavior_quotient.path_memory_witness is True
     assert report.passed is True
 
 
