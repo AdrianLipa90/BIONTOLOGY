@@ -742,7 +742,7 @@ PASS at their respective snapshots.
 The current branch test file now contains
 
 \[
-\boxed{39\text{ cymatics tests}}.
+\boxed{51\text{ cymatics tests}}.
 \]
 
 The newer tests include period hierarchy, generic periodic masks, directed-residual/Gram separation, phase-origin conjugacy, and spectral-gap/multiplicity contracts.
@@ -763,7 +763,7 @@ Because the current execution container still cannot obtain an exact full GitHub
 
 \[
 \boxed{
-\text{EXACT CURRENT-BLOB 39/39 PYTEST = OPEN}_{\rm INFRA}
+\text{EXACT CURRENT-BLOB 51/51 PYTEST = OPEN}_{\rm INFRA}
 }
 \]
 
@@ -828,3 +828,125 @@ Receipt:
 The feature branch remains ahead of \`main\` and is not merge-ready until the exact current test blob and the complete BIONTOLOGY regression suite execute successfully.
 
 No merge to \`main\` is implied.
+
+
+### 14.12 Exact harmonic support and sector direct sum
+
+The coupling layer now computes exact rational Fourier support through cyclotomic divisibility, without floating zero thresholds.
+
+For a matrix-valued field with true minimal period (q),
+
+[
+oxed{
+langle Sangle
+=
+mathbb Z/qmathbb Z
+}
+]
+
+for its exact nonzero support (S). Thus missing individual harmonics can reduce edge density but do not reduce the global Fourier-component size below the true minimal period.
+
+Further compression is state-sector dependent.
+
+For a complete family of exact invariant orthogonal state projectors ({P_a}),
+
+[
+oxed{
+S_{m global}
+=
+igcup_a S_a,
+}
+]
+
+and
+
+[
+oxed{
+q_{m global}
+=
+operatorname{lcm}_a(q_a).
+}
+]
+
+For the declared ARPL-30 synthetic carrier:
+
+[
+q_{m triv}=1,
+qquad
+q_{m std}=2,
+qquad
+q_{m global}=2,
+]
+
+with
+
+[
+S_{m triv}=arnothing,
+qquad
+S_{m std}=S_{m global}={0,15}.
+]
+
+This identifies the exact source of the protected singleton trivial-sector blocks and the surviving standard-sector (kleftrightarrow k+15) coupling.
+
+Receipt:
+
+`docs/VALIDATION_EXACT_HARMONIC_SUPPORT_20260928.md`.
+
+### 14.13 Gram harmonic transfer
+
+The directed residual and its Gram energy now have separate exact dual-support diagnostics.
+
+With
+
+[
+C_t=R_t^TR_t,
+]
+
+the exact support satisfies
+
+[
+oxed{
+S_E
+subseteq
+S_R+S_R
+pmod L.
+}
+]
+
+Gram formation may both erase directed harmonics and generate quadratic harmonics.
+
+Validated controls include:
+
+[
+S_R={0,3},
+qquad
+S_E={0}
+]
+
+for directed-harmonic loss, and
+
+[
+S_R={1,3},
+qquad
+S_E={0,2}
+]
+
+for quadratic harmonic generation.
+
+The matched ARPL-30 control retains
+
+[
+S_R=S_E={0,15}.
+]
+
+Receipt:
+
+`docs/VALIDATION_GRAM_HARMONIC_TRANSFER_20260928.md`.
+
+The current cymatics test file contains
+
+[
+oxed{51	ext{ cymatics tests}}.
+]
+
+The exact full-checkout regression remains infrastructure-open; GitHub Actions are not used.
