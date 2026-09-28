@@ -1,0 +1,597 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from fractions import Fraction
+from math import cos, isfinite, pi, sin
+from typing import Sequence
+
+from .control import MatchedPhaseWordController
+from .core import Operator, RelationalState, apply_word, structural_signature
+from .phase import PhaseObservation, RelationalPhaseLaw
+
+Scalar = int | float | complex | Fraction
+Matrix = tuple[tuple[Scalar, ...], ...]
+
+
+def _require_square(matrix: Sequence[Sequence[Scalar]], *, name: str = "matrix") -> int:
+    n = len(matrix)
+    if any(len(row) != n for row in matrix):
+        raise ValueError(f"{name} must be square")
+    return n
+
+
+def identity_matrix(size: int) -> Matrix:
+    if size < 0:
+        raise ValueError("matrix size must be non-negative")
+    return tuple(
+        tuple(1 if i == j else 0 for j in range(size))
+        for i in range(size)
+    )
+
+
+def transpose(matrix: Sequence[Sequence[Scalar]]) -> Matrix:
+    if not matrix:
+        return ()
+    width = len(matrix[0])
+    if any(len(row) != width for row in matrix):
+        raise ValueError("matrix rows must have equal length")
+    return tuple(
+        tuple(matrix[i][j] for i in range(len(matrix)))
+        for j in range(width)
+    )
+
+
+def matrix_multiply(
+    left: Sequence[Sequence[Scalar]],
+    right: Sequence[Sequence[Scalar]],
+) -> Matrix:
+    if not left or not right:
+        if left or right:
+            raise ValueError("empty and non-empty matrices cannot be multiplied")
+        return ()
+    left_width = len(left[0])
+    if any(len(row) != left_width for row in left):
+        raise ValueError("left matrix rows must have equal length")
+    right_width = len(right[0])
+    if any(len(row) != right_width for row in right):
+        raise ValueError("right matrix rows must have equal length")
+    if left_width != len(right):
+        raise ValueError("matrix dimensions do not align")
+    return tuple(
+        tuple(
+            sum(left[i][k] * right[k][j] for k in range(left_width))
+            for j in range(right_width)
+        )
+        for i in range(len(left))
+    )
+
+
+def matrix_subtract(
+    left: Sequence[Sequence[Scalar]],
+    right: Sequence[Sequence[Scalar]],
+) -> Matrix:
+    if len(left) != len(right) or any(
+        len(a) != len(b) for a, b in zip(left, right)
+    ):
+        raise ValueError("matrix shapes must match")
+    return tuple(
+        tuple(a - b for a, b in zip(lrow, rrow))
+        for lrow, rrow in zip(left, right)
+    )
+
+
+def kronecker_product(
+    left: Sequence[Sequence[Scalar]],
+    right: Sequence[Sequence[Scalar]],
+) -> Matrix:
+    if not left or not right:
+        return ()
+    left_width = len(left[0])
+    right_width = len(right[0])
+    if any(len(row) != left_width for row in left):
+        raise ValueError("left matrix rows must have equal length")
+    if any(len(row) != right_width for row in right):
+        raise ValueError("right matrix rows must have equal length")
+    rows: list[tuple[Scalar, ...]] = []
+    for left_row in left:
+        for right_row in right:
+            rows.append(
+                tuple(
+                    left_value * right_value
+                    for left_value in left_row
+                    for right_value in right_row
+                )
+            )
+    return tuple(rows)
+
+
+def phase_shift_matrix(modulus: int) -> Matrix:
+    if modulus <= 0:
+        raise ValueError("phase modulus must be positive")
+    return tuple(
+        tuple(
+            1 if j == (i + 1) % modulus else 0
+            for j in range(modulus)
+        )
+        for i in range(modulus)
+    )
+
+
+def _state_index(
+    states: Sequence[RelationalState],
+) -> tuple[tuple[RelationalState, ...], dict[object, int]]:
+    frozen = tuple(states)
+    if not frozen:
+        raise ValueError("at least one validation state is required")
+    index: dict[object, int] = {}
+    for i, state in enumerate(frozen):
+        key = structural_signature(state)
+        if key in index:
+            raise ValueError(
+                "validation states must have unique structural signatures"
+            )
+        index[key] = i
+    return frozen, index
+
+
+def fixed_word_transition_matrix(
+    states: Sequence[RelationalState],
+    word: Sequence[Operator],
+) -> Matrix:
+    frozen, index = _state_index(states)
+    frozen_word = tuple(word)
+    matrix = [[0 for _ in frozen] for _ in frozen]
+
+    for state_index, state in enumerate(frozen):
+        target = structural_signature(apply_word(state, frozen_word))
+        if target not in index:
+            raise ValueError(
+                "operator word leaves declared validation domain"
+            )
+        matrix[state_index][index[target]] = 1
+
+    return tuple(tuple(row) for row in matrix)
+
+
+def joint_phase_operator_transition_matrix(
+    controller: MatchedPhaseWordController,
+    states: Sequence[RelationalState],
+) -> Matrix:
+    frozen, index = _state_index(states)
+    clock = controller.law.common_modulus
+    size = len(frozen) * clock
+    matrix = [[0 for _ in range(size)] for _ in range(size)]
+
+    for state_index, state in enumerate(frozen):
+        for tick in range(clock):
+            observation = controller.law.observe(tick)
+            word = controller.ordered_word(observation)
+            target = structural_signature(apply_word(state, word))
+            if target not in index:
+                raise ValueError(
+                    "phase-controlled word leaves declared validation domain"
+                )
+            source_index = state_index * clock + tick
+            target_index = (
+                index[target] * clock + ((tick + 1) % clock)
+            )
+            matrix[source_index][target_index] = 1
+
+    return tuple(tuple(row) for row in matrix)
+
+
+def transport_laplacian(
+    transition: Sequence[Sequence[Scalar]],
+) -> Matrix:
+    size = _require_square(transition, name="transition")
+    identity = identity_matrix(size)
+    defect = matrix_subtract(identity, transition)
+    return matrix_multiply(transpose(defect), defect)
+
+
+def quadratic_form(
+    matrix: Sequence[Sequence[Scalar]],
+    vector: Sequence[Scalar],
+) -> Scalar:
+    size = _require_square(matrix)
+    if len(vector) != size:
+        raise ValueError("vector length must match matrix size")
+    return sum(
+        vector[i]
+        * sum(matrix[i][j] * vector[j] for j in range(size))
+        for i in range(size)
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class PhaseOperatorCouplingReport:
+    clock_modulus: int
+    state_count: int
+    joint_transition: Matrix
+    separable_transition: Matrix
+    residual: Matrix
+    frobenius_squared: int
+    coupled_transition_fraction: Fraction
+
+    @property
+    def separable(self) -> bool:
+        return self.frobenius_squared == 0
+
+
+def phase_operator_coupling_report(
+    controller: MatchedPhaseWordController,
+    states: Sequence[RelationalState],
+    *,
+    reference_word: Sequence[Operator] | None = None,
+) -> PhaseOperatorCouplingReport:
+    frozen = tuple(states)
+    joint = joint_phase_operator_transition_matrix(
+        controller,
+        frozen,
+    )
+    orbit = fixed_word_transition_matrix(
+        frozen,
+        controller.frozen_word
+        if reference_word is None
+        else tuple(reference_word),
+    )
+    phase = phase_shift_matrix(controller.law.common_modulus)
+    separable = kronecker_product(orbit, phase)
+    residual = matrix_subtract(joint, separable)
+
+    frobenius_squared = sum(
+        int(abs(value) ** 2)
+        for row in residual
+        for value in row
+    )
+    total = len(joint)
+    coupled_transition_fraction = (
+        Fraction(frobenius_squared, 2 * total)
+        if total
+        else Fraction(0, 1)
+    )
+
+    return PhaseOperatorCouplingReport(
+        clock_modulus=controller.law.common_modulus,
+        state_count=len(frozen),
+        joint_transition=joint,
+        separable_transition=separable,
+        residual=residual,
+        frobenius_squared=frobenius_squared,
+        coupled_transition_fraction=coupled_transition_fraction,
+    )
+
+
+def phase_coherence_scalar(
+    law: RelationalPhaseLaw,
+    observation: PhaseObservation,
+) -> float:
+    if len(law.channels) != len(observation.signature):
+        raise ValueError(
+            "observation signature does not match phase law"
+        )
+    denominator = sum(
+        abs(float(channel.weight))
+        for channel in law.channels
+    )
+    if denominator == 0.0:
+        raise ValueError(
+            "phase coherence requires at least one non-zero channel weight"
+        )
+
+    z = 0j
+    for channel, observed in zip(
+        law.channels,
+        observation.signature,
+    ):
+        delta = observed.fraction - channel.target_phase.fraction
+        theta = 2.0 * pi * float(delta)
+        z += (
+            float(channel.weight)
+            * complex(cos(theta), sin(theta))
+        )
+
+    value = abs(z) ** 2 / (denominator ** 2)
+    if not isfinite(value):
+        raise ValueError("phase coherence became non-finite")
+    return min(1.0, max(0.0, value))
+
+
+def _check_refinement(
+    coarse_modulus: int,
+    fine_modulus: int,
+) -> int:
+    if coarse_modulus <= 0 or fine_modulus <= 0:
+        raise ValueError("refinement moduli must be positive")
+    if fine_modulus % coarse_modulus != 0:
+        raise ValueError(
+            "fine modulus must be an integer refinement of coarse modulus"
+        )
+    return fine_modulus // coarse_modulus
+
+
+def refinement_pullback(
+    values: Sequence[Scalar],
+    *,
+    fine_modulus: int,
+) -> tuple[Scalar, ...]:
+    coarse_modulus = len(values)
+    _check_refinement(coarse_modulus, fine_modulus)
+    return tuple(
+        values[tick % coarse_modulus]
+        for tick in range(fine_modulus)
+    )
+
+
+def refinement_projection(
+    values: Sequence[Scalar],
+    *,
+    coarse_modulus: int,
+) -> tuple[Scalar, ...]:
+    fine_modulus = len(values)
+    branching = _check_refinement(
+        coarse_modulus,
+        fine_modulus,
+    )
+    return tuple(
+        sum(
+            values[residue + k * coarse_modulus]
+            for k in range(branching)
+        )
+        / branching
+        for residue in range(coarse_modulus)
+    )
+
+
+def refinement_detail(
+    values: Sequence[Scalar],
+    *,
+    coarse_modulus: int,
+) -> tuple[Scalar, ...]:
+    projected = refinement_projection(
+        values,
+        coarse_modulus=coarse_modulus,
+    )
+    lifted = refinement_pullback(
+        projected,
+        fine_modulus=len(values),
+    )
+    return tuple(
+        value - base
+        for value, base in zip(values, lifted)
+    )
+
+
+def squared_norm(values: Sequence[Scalar]) -> float:
+    return float(
+        sum(abs(value) ** 2 for value in values)
+    )
+
+
+def normalized_residual(
+    left: Sequence[Scalar],
+    right: Sequence[Scalar],
+    *,
+    reference: Sequence[Scalar] | None = None,
+) -> float:
+    if len(left) != len(right):
+        raise ValueError(
+            "residual vectors must have equal length"
+        )
+    ref = tuple(
+        left if reference is None else reference
+    )
+    if len(ref) != len(left):
+        raise ValueError(
+            "reference vector length must match residual vectors"
+        )
+    denominator = squared_norm(ref)
+    if denominator <= 0.0:
+        raise ValueError(
+            "residual reference must have non-zero norm"
+        )
+
+    return squared_norm(
+        tuple(
+            left_value - right_value
+            for left_value, right_value
+            in zip(left, right)
+        )
+    ) / denominator
+
+
+def refinement_defect(
+    values: Sequence[Scalar],
+    *,
+    coarse_modulus: int,
+) -> float:
+    detail = refinement_detail(
+        values,
+        coarse_modulus=coarse_modulus,
+    )
+    denominator = squared_norm(values)
+    if denominator <= 0.0:
+        raise ValueError(
+            "refinement defect requires a non-zero fine state"
+        )
+    return squared_norm(detail) / denominator
+
+
+def matrix_vector(
+    matrix: Sequence[Sequence[Scalar]],
+    vector: Sequence[Scalar],
+) -> tuple[Scalar, ...]:
+    if not matrix:
+        if vector:
+            raise ValueError(
+                "empty matrix cannot act on non-empty vector"
+            )
+        return ()
+
+    width = len(matrix[0])
+    if any(len(row) != width for row in matrix):
+        raise ValueError(
+            "matrix rows must have equal length"
+        )
+    if width != len(vector):
+        raise ValueError(
+            "matrix width must match vector length"
+        )
+
+    return tuple(
+        sum(
+            value * vector[j]
+            for j, value in enumerate(row)
+        )
+        for row in matrix
+    )
+
+
+def orbital_closure_residual(
+    orbit: Sequence[Sequence[Scalar]],
+    state: Sequence[Scalar],
+) -> float:
+    transported = matrix_vector(orbit, state)
+    return normalized_residual(
+        transported,
+        state,
+        reference=state,
+    )
+
+
+def commutator_residual(
+    left: Sequence[Sequence[Scalar]],
+    right: Sequence[Sequence[Scalar]],
+    state: Sequence[Scalar],
+) -> float:
+    left_right = matrix_vector(
+        left,
+        matrix_vector(right, state),
+    )
+    right_left = matrix_vector(
+        right,
+        matrix_vector(left, state),
+    )
+    return normalized_residual(
+        left_right,
+        right_left,
+        reference=state,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class CymaticResponseTensor:
+    hermitian: tuple[tuple[complex, ...], ...]
+    directional: tuple[tuple[float, ...], ...]
+    orientation: tuple[tuple[float, ...], ...]
+
+
+def cymatic_response_tensor(
+    directional_derivatives: Sequence[
+        Sequence[complex | float | int]
+    ],
+    *,
+    weights: Sequence[float | int | Fraction] | None = None,
+) -> CymaticResponseTensor:
+    directions = tuple(
+        tuple(complex(value) for value in row)
+        for row in directional_derivatives
+    )
+    if not directions:
+        raise ValueError(
+            "at least one directional derivative is required"
+        )
+
+    component_count = len(directions[0])
+    if component_count == 0 or any(
+        len(row) != component_count
+        for row in directions
+    ):
+        raise ValueError(
+            "directional derivatives must have one common "
+            "non-zero component count"
+        )
+
+    if weights is None:
+        resolved_weights = (1.0,) * component_count
+    else:
+        if len(weights) != component_count:
+            raise ValueError(
+                "weights must match derivative component count"
+            )
+        resolved_weights = tuple(
+            float(value)
+            for value in weights
+        )
+        if any(
+            (not isfinite(value)) or value < 0.0
+            for value in resolved_weights
+        ):
+            raise ValueError(
+                "response tensor weights must be finite "
+                "and non-negative"
+            )
+
+    hermitian = tuple(
+        tuple(
+            sum(
+                resolved_weights[component]
+                * directions[i][component].conjugate()
+                * directions[j][component]
+                for component in range(component_count)
+            )
+            for j in range(len(directions))
+        )
+        for i in range(len(directions))
+    )
+    directional = tuple(
+        tuple(float(value.real) for value in row)
+        for row in hermitian
+    )
+    orientation = tuple(
+        tuple(float(value.imag) for value in row)
+        for row in hermitian
+    )
+
+    return CymaticResponseTensor(
+        hermitian=hermitian,
+        directional=directional,
+        orientation=orientation,
+    )
+
+
+def operator_response_tensor(
+    operators: Sequence[Sequence[Sequence[Scalar]]],
+    state: Sequence[Scalar],
+) -> CymaticResponseTensor:
+    psi = tuple(state)
+    if not psi:
+        raise ValueError(
+            "operator-response state must be non-empty"
+        )
+
+    deltas: list[tuple[complex, ...]] = []
+    for operator in operators:
+        acted = matrix_vector(operator, psi)
+        if len(acted) != len(psi):
+            raise ValueError(
+                "operator must preserve state dimension"
+            )
+        deltas.append(
+            tuple(
+                complex(after - before)
+                for after, before in zip(acted, psi)
+            )
+        )
+
+    return cymatic_response_tensor(deltas)
+
+
+def refinement_strain_tensor(
+    fine_directional: Sequence[Sequence[Scalar]],
+    coarse_directional: Sequence[Sequence[Scalar]],
+) -> Matrix:
+    return matrix_subtract(
+        fine_directional,
+        coarse_directional,
+    )
