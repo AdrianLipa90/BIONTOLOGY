@@ -58,17 +58,21 @@ __all__ += [
 
 
 from .control import (
+    MatchedOrderComparison,
     MatchedPhaseWordController,
     PhaseControlledResult,
     PhaseOrderBinding,
     PhaseRank,
+    compare_matched_orders,
     same_operator_multiset,
 )
 
 __all__ += [
+    "MatchedOrderComparison",
     "MatchedPhaseWordController",
     "PhaseControlledResult",
     "PhaseOrderBinding",
     "PhaseRank",
+    "compare_matched_orders",
     "same_operator_multiset",
 ]
