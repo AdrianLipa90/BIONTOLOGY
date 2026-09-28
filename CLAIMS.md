@@ -268,3 +268,20 @@ Behavioral equivalence is an observational equivalence on the declared validatio
 ### Braid-word boundary
 
 This gate licenses the wording phase-selected braid words only relative to the declared finite-domain representation. It does not establish faithfulness, global representation on arbitrary states, physical braiding, quasiparticles, or a biological braid mechanism.
+
+
+## Phase-to-behavior addressing v0.2
+
+**D16 — Behavioral phase address.** On a declared finite validation domain, every phase tick in the common clock is assigned to the behavioral equivalence class of its phase-selected operator word.
+
+**T42 — Exact tick-to-behavior map.** The behavioral quotient now records the class identifier at every phase tick and computes the minimal period of this class sequence. The behavioral period divides the full common phase modulus. EXECUTABLE / FINITE EXACT.
+
+**T43 — Complete behavioral clock collapse.** In the canonical three-channel reference controller with structural identity operators, the phase clock has modulus \(30\), the syntactic word period is \(30\), but every tick belongs to one behavioral class and the behavioral period is \(1\). VERIFIED REFERENCE RESULT.
+
+**T44 — Partial behavioral clock compression under path memory.** In the two-channel ADD/BRIDGE reference fixture, the common phase clock has modulus \(6\), two word/behavior classes alternate, and the behavioral period is \(2\). Thus the finite-domain behavior clock compresses by \(2/6=1/3\) while still witnessing path-sensitive dynamics. VERIFIED REFERENCE RESULT.
+
+**T45 — No behavioral period compression in the reference phase-braid fixture.** For the validated \(\sigma_1,\sigma_2,\sigma_3\) adjacent-swap representation bound to the canonical \(2,3,5\) channels, the common phase modulus, syntactic word period, and finite-domain behavioral period are all \(30\). VERIFIED REFERENCE RESULT.
+
+### Addressing boundary
+
+A behavioral phase address is defined relative to a declared controller and validation state set. It is not a universal memory address, a physical phase register, or a biological code without a separate domain theorem.
