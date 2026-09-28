@@ -1907,3 +1907,135 @@ def gram_harmonic_transfer_report(
         )
 
     return report
+
+
+@dataclass(frozen=True, slots=True)
+class InvariantSectorHarmonicDecomposition:
+    """Exact direct-sum harmonic decomposition over invariant state sectors."""
+
+    clock_modulus: int
+    global_support: ExactHarmonicSupport
+    sector_supports: tuple[ExactHarmonicSupport, ...]
+    sector_period_lcm: int
+    support_union_indices: tuple[int, ...]
+
+
+def exact_invariant_sector_harmonic_decomposition(
+    phase_blocks: Sequence[Sequence[Sequence[Scalar]]],
+    projectors: Sequence[Sequence[Sequence[Scalar]]],
+) -> InvariantSectorHarmonicDecomposition:
+    """Decompose an exact matrix field across a complete orthogonal projector family.
+
+    The projectors must be non-zero, symmetric, idempotent, pairwise orthogonal,
+    sum exactly to identity, and commute with every phase block.
+    """
+
+    frozen = _validate_exact_square_matrix_field(phase_blocks)
+    dimension = len(frozen[0])
+    if not projectors:
+        raise ValueError("at least one invariant sector projector is required")
+
+    exact_projectors: list[Matrix] = []
+    sector_supports: list[ExactHarmonicSupport] = []
+
+    for projector in projectors:
+        if _require_square(projector, name="sector projector") != dimension:
+            raise ValueError("sector projector dimension must match phase blocks")
+
+        exact_projector: Matrix = tuple(
+            tuple(_exact_fraction(value) for value in row)
+            for row in projector
+        )
+
+        if not any(
+            value != 0
+            for row in exact_projector
+            for value in row
+        ):
+            raise ValueError("sector projector must be non-zero")
+        if transpose(exact_projector) != exact_projector:
+            raise ValueError("sector projector must be symmetric")
+        if matrix_multiply(
+            exact_projector,
+            exact_projector,
+        ) != exact_projector:
+            raise ValueError("sector projector must be idempotent")
+
+        for matrix in frozen:
+            if matrix_multiply(
+                exact_projector,
+                matrix,
+            ) != matrix_multiply(
+                matrix,
+                exact_projector,
+            ):
+                raise ValueError(
+                    "sector projector must commute with every phase block"
+                )
+
+        exact_projectors.append(exact_projector)
+        sector_supports.append(
+            exact_invariant_sector_harmonic_support(
+                frozen,
+                exact_projector,
+            )
+        )
+
+    zero: Matrix = tuple(
+        tuple(Fraction(0) for _ in range(dimension))
+        for _ in range(dimension)
+    )
+
+    for left_index, left in enumerate(exact_projectors):
+        for right_index in range(left_index + 1, len(exact_projectors)):
+            right = exact_projectors[right_index]
+            if matrix_multiply(left, right) != zero:
+                raise ValueError(
+                    "sector projectors must be pairwise orthogonal"
+                )
+
+    total = zero
+    for projector in exact_projectors:
+        total = matrix_add(total, projector)
+
+    if total != identity_matrix(dimension):
+        raise ValueError(
+            "sector projectors must form a complete resolution of identity"
+        )
+
+    global_support = exact_matrix_harmonic_support(frozen)
+
+    sector_period_lcm = 1
+    for support in sector_supports:
+        sector_period_lcm = lcm(
+            sector_period_lcm,
+            support.minimal_period,
+        )
+
+    support_union_indices = tuple(
+        sorted(
+            {
+                harmonic
+                for support in sector_supports
+                for harmonic in support.lifted_clock_indices
+            }
+        )
+    )
+
+    if sector_period_lcm != global_support.minimal_period:
+        raise RuntimeError(
+            "sector-period LCM does not reconstruct global minimal period"
+        )
+
+    if support_union_indices != global_support.lifted_clock_indices:
+        raise RuntimeError(
+            "sector harmonic-support union does not reconstruct global support"
+        )
+
+    return InvariantSectorHarmonicDecomposition(
+        clock_modulus=len(frozen),
+        global_support=global_support,
+        sector_supports=tuple(sector_supports),
+        sector_period_lcm=sector_period_lcm,
+        support_union_indices=support_union_indices,
+    )
