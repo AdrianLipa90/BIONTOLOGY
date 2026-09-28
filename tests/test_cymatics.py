@@ -25,6 +25,7 @@ from biontology.cymatics import (
     exact_matrix_harmonic_support,
     gram_harmonic_transfer_report,
     lagged_cross_response_profile,
+    left_transform_residual_profile,
     fixed_word_transition_matrix,
     identity_matrix,
     joint_phase_operator_transition_matrix,
@@ -55,6 +56,7 @@ from biontology.cymatics import (
     refinement_pullback,
     refinement_pullback_matrix,
     refinement_strain_tensor,
+    residual_relational_gram_profile,
     three_state_permutation_irrep_projectors,
     transport_laplacian,
     transpose,
@@ -2492,3 +2494,133 @@ def test_multi_lag_orientation_can_strictly_compress_directed_residual_period():
         assert not profile.has_directed_orientation
         assert profile.orientation_period == 1
         assert profile.mean_orientation_frobenius_squared == 0
+
+
+def test_residual_relational_gram_is_invariant_under_common_left_orthogonal_frame():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0), state(1), state(2)),
+        reference_word=(),
+    )
+    residual = coupling_residual_phase_profile(report)
+    original = residual_relational_gram_profile(residual)
+
+    orthogonal = (
+        (0, 1, 0),
+        (1, 0, 0),
+        (0, 0, -1),
+    )
+    transformed = left_transform_residual_profile(
+        residual,
+        orthogonal,
+    )
+    transformed_gram = residual_relational_gram_profile(
+        transformed,
+    )
+
+    assert original.block_gram == transformed_gram.block_gram
+    assert original.cross_blocks == transformed_gram.cross_blocks
+    assert original.instantaneous_grams == transformed_gram.instantaneous_grams
+    assert original.exact_rank == transformed_gram.exact_rank == 2
+
+
+def test_residual_relational_gram_detects_temporal_order_beyond_instantaneous_energy():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0), state(1), state(2)),
+        reference_word=(),
+    )
+    residual = coupling_residual_phase_profile(report)
+    original = residual_relational_gram_profile(residual)
+
+    first = residual.phase_blocks[0]
+    second = residual.phase_blocks[1]
+    reordered = CouplingResidualPhaseProfile(
+        clock_modulus=6,
+        state_count=3,
+        phase_blocks=(
+            first,
+            first,
+            first,
+            second,
+            second,
+            second,
+        ),
+        minimal_period=6,
+    )
+    reordered_gram = residual_relational_gram_profile(
+        reordered,
+    )
+
+    assert original.instantaneous_grams == reordered_gram.instantaneous_grams
+    assert original.block_gram != reordered_gram.block_gram
+    assert original.exact_rank == reordered_gram.exact_rank == 2
+
+
+def test_residual_relational_gram_contains_all_lagged_cross_responses_exactly():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0), state(1), state(2)),
+        reference_word=(),
+    )
+    residual = coupling_residual_phase_profile(report)
+    relational = residual_relational_gram_profile(
+        residual,
+    )
+
+    for lag in range(1, 6):
+        lagged = lagged_cross_response_profile(
+            residual,
+            lag=lag,
+        )
+        for phase in range(6):
+            assert lagged.cross_tensors[phase] == (
+                relational.cross_blocks[phase][
+                    (phase + lag) % 6
+                ]
+            )
