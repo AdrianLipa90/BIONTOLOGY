@@ -1609,3 +1609,101 @@ is possible. VERIFIED NEGATIVE CONTROL.
 ### Multi-lag orientation boundary
 
 The lag family provides exact orientation-sensitive diagnostics and can expose a directed periodic class when antisymmetric cross-response is present. It is not a universal period-reconstruction algorithm. A vanishing orientation spectrum may reflect commuting, collinear, scalar, or otherwise orientation-degenerate directed dynamics rather than absence of nontrivial behavior.
+
+
+## Complete residual relational Gram
+
+**T137 — Complete cross-time residual Gram contains every lagged cross-response.** Let
+[
+W
+=
+egin{bmatrix}
+R_0 & R_1 & cdots & R_{L-1}
+end{bmatrix}
+]
+be the horizontal concatenation of the directed residual matrices. Define
+[
+oxed{
+mathcal G_R
+=
+W^TW.
+}
+]
+Its ((t,s)) state block is exactly
+[
+(mathcal G_R)_{ts}
+=
+R_t^TR_s.
+]
+Therefore every instantaneous Gram block (R_t^TR_t) and every lagged cross-response (R_t^TR_{t+ell}) is a literal block of one complete symmetric PSD relational Gram object. EXECUTABLE / EXACT.
+
+**T138 — Complete residual relational Gram is invariant under one common left orthogonal frame change.** For any orthogonal state-space transform
+[
+Q^TQ=I
+]
+applied uniformly to every residual,
+[
+R_tmapsto QR_t,
+]
+the complete block Gram satisfies
+[
+oxed{
+mathcal G_{QR}
+=
+mathcal G_R.
+}
+]
+The branch control uses an exact signed-permutation orthogonal matrix and verifies every block entry exactly. DERIVED / EXECUTABLE.
+
+**T139 — Complete residual relational Gram determines the residual sequence up to a common left orthogonal transform.** Suppose two real residual families ({R_t}) and ({R'_t}), represented in the same state dimension, satisfy
+[
+W^TW=(W')^TW'.
+]
+Then the labelled columns of (W) and (W') have identical pairwise inner products. The correspondence between their column spans is therefore an isometry, which extends to some
+[
+Qin O(d)
+]
+such that
+[
+oxed{
+R'_t=QR_t
+quad
+	ext{for every }t.
+}
+]
+Thus the complete cross-time Gram is a lossless invariant of the finite residual sequence modulo one common left orthogonal frame. DERIVED FROM FINITE GRAM REPRESENTATION THEORY.
+
+**T140 — Instantaneous Gram energy does not determine temporal ordering.** On the declared orientation-loss control, the two residual classes have identical instantaneous energies
+[
+R_0^TR_0
+=
+R_1^TR_1.
+]
+An alternating sequence and a grouped sequence built from the same residual classes therefore have identical instantaneous Gram block at every tick, yet their complete cross-time Gram matrices differ:
+[
+oxed{
+mathcal G_R
+
+e
+mathcal G_{R'}.
+}
+]
+Hence the off-diagonal cross-time blocks contain genuine labelled temporal-relation information absent from the instantaneous energy sequence. VERIFIED EXACTLY.
+
+**T141 — Relational Gram rank is the residual configuration rank.** Since
+[
+mathcal G_R=W^TW,
+]
+[
+oxed{
+operatorname{rank}mathcal G_R
+=
+operatorname{rank}W
+le d.
+}
+]
+For the declared three-state orientation-loss control the exact rank is (2), even though (mathcal G_R) is an (18	imes18) block matrix. VERIFIED EXACTLY.
+
+### Relational-Gram boundary
+
+The common left orthogonal ambiguity is a representation-frame ambiguity of this finite real matrix model. It is not automatically a physical gauge symmetry. The complete relational Gram is lossless only modulo that common left orthogonal action; it does not recover an absolute left frame.
