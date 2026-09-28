@@ -1195,3 +1195,70 @@ def coupling_energy_phase_profile(
             minimal_period,
         ),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class PhaseOperatorPeriodHierarchy:
+    """Finite period hierarchy from phase syntax down to coupling energy."""
+
+    phase_period: int
+    word_period: int
+    behavior_period: int
+    coupling_period: int
+
+    def __post_init__(self) -> None:
+        periods = (
+            self.phase_period,
+            self.word_period,
+            self.behavior_period,
+            self.coupling_period,
+        )
+        if any(period <= 0 for period in periods):
+            raise ValueError("all hierarchy periods must be positive")
+        if self.phase_period % self.word_period:
+            raise ValueError("word period must divide phase period")
+        if self.word_period % self.behavior_period:
+            raise ValueError("behavior period must divide word period")
+        if self.behavior_period % self.coupling_period:
+            raise ValueError("coupling period must divide behavior period")
+
+    @property
+    def spectral_phase_block_size_bound(self) -> int:
+        return self.coupling_period
+
+
+def build_phase_operator_period_hierarchy(
+    controller: MatchedPhaseWordController,
+    validation_states: Sequence[RelationalState],
+    *,
+    reference_word: Sequence[Operator] | None = None,
+) -> PhaseOperatorPeriodHierarchy:
+    """Build P_coupling | P_behavior | P_word | P_phase on one finite domain."""
+
+    from .word_graph import (
+        build_phase_word_graph,
+        quotient_phase_word_graph_by_behavior,
+    )
+
+    frozen = tuple(validation_states)
+    if not frozen:
+        raise ValueError("at least one validation state is required")
+
+    word_graph = build_phase_word_graph(controller)
+    behavior_graph = quotient_phase_word_graph_by_behavior(
+        controller,
+        frozen,
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        frozen,
+        reference_word=reference_word,
+    )
+    coupling = coupling_energy_phase_profile(report)
+
+    return PhaseOperatorPeriodHierarchy(
+        phase_period=controller.law.common_modulus,
+        word_period=word_graph.minimal_period,
+        behavior_period=behavior_graph.behavioral_period,
+        coupling_period=coupling.minimal_period,
+    )
