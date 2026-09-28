@@ -85,3 +85,16 @@ __all__ += [
     "ARPL_RECORD_SCHEMA",
     "ARPLPhaseBridge",
 ]
+
+
+from .experiments import (
+    MatchedPermutationExperiment,
+    MatchedPermutationOutcome,
+    run_matched_permutation_experiment,
+)
+
+__all__ += [
+    "MatchedPermutationExperiment",
+    "MatchedPermutationOutcome",
+    "run_matched_permutation_experiment",
+]
