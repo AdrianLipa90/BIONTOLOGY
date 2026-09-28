@@ -314,3 +314,56 @@ It is not automatically:
 Any such promotion requires an independent mathematical/physical binding.
 
 The current validated role is narrower and useful: it is an exact finite witness for directed order information that may disappear from the instantaneous PSD Gram energy.
+
+
+## 9. Phase-origin equivariance
+
+Under a common target translation by (-s), the directed residual profile rotates cyclically:
+
+[
+R_t^{(s)}
+=
+R_{t+s}.
+]
+
+For fixed lag (ell),
+
+[
+X_t^{(ell,s)}
+=
+X_{t+s}^{(ell)},
+]
+
+[
+S_t^{(ell,s)}
+=
+S_{t+s}^{(ell)},
+]
+
+and
+
+[
+oxed{
+Omega_t^{(ell,s)}
+=
+Omega_{t+s}^{(ell)}.
+}
+]
+
+Therefore the following are invariant under phase-origin translation:
+
+- cross-response period;
+- symmetric-response period;
+- orientation period;
+- mean orientation Frobenius scalar;
+- exact harmonic support up to the corresponding cyclic relabelling.
+
+The branch test checks shifts
+
+[
+sin{1,2,5}
+]
+
+on the six-clock orientation-loss control.
+
+This is coordinate equivariance inside the declared finite modular representation only.
