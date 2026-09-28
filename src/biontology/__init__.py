@@ -55,3 +55,20 @@ __all__ += [
     "PhaseAdapter",
     "observe_domain_state",
 ]
+
+
+from .control import (
+    MatchedPhaseWordController,
+    PhaseControlledResult,
+    PhaseOrderBinding,
+    PhaseRank,
+    same_operator_multiset,
+)
+
+__all__ += [
+    "MatchedPhaseWordController",
+    "PhaseControlledResult",
+    "PhaseOrderBinding",
+    "PhaseRank",
+    "same_operator_multiset",
+]
