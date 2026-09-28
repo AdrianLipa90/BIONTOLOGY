@@ -1,587 +1,546 @@
-# Validation — S3 × Fourier × Refinement Block Decomposition
+# Validation — \(S_3\) × Fourier × Refinement Block Decomposition
 
 Date: 2026-09-28  
-Repository: `AdrianLipa90/BIONTOLOGY`  
-Branch: `feat/relational-phase-core-v0.2`
+Repository: \`AdrianLipa90/BIONTOLOGY\`  
+Branch: \`feat/relational-phase-core-v0.2\`
 
 ## Status
 
-The synthetic three-state carrier on the canonical ARPL-30 clock now admits an explicit block decomposition of the full finite cymatic operator.
+The synthetic three-state carrier on the canonical ARPL-30 clock admits an explicit block decomposition of the full finite cymatic operator.
 
 This is a finite mathematical representation theorem. It is not a physical-carrier or new-law claim.
 
 ## 1. State-space decomposition
 
-For the declared three-state permutation carrier,
+For the declared three-state permutation carrier
 
-[
-X={0,1,2},
-]
+\[
+X=\{0,1,2\},
+\]
 
 with
 
-[
-A=(01),qquad B=(12),qquad I=mathrm{id},
-]
+\[
+A=(01),
+\qquad
+B=(12),
+\qquad
+I=\mathrm{id},
+\]
 
-the frozen word (ABI) acts as a three-cycle.
+the frozen word \((A,B,I)\) acts as a three-cycle.
 
 Its transport Laplacian is exactly
 
-[
+\[
 L_X
 =
-egin{pmatrix}
-2&-1&-1\
--1&2&-1\
+\begin{pmatrix}
+2&-1&-1\\
+-1&2&-1\\
 -1&-1&2
-end{pmatrix}
+\end{pmatrix}
 =
 3I_3-J_3.
-]
+\]
 
-The three-dimensional permutation representation decomposes as
+The natural three-dimensional permutation representation decomposes as
 
-[
-mathbb R^3
+\[
+\mathbb R^3
 =
-V_{m triv}oplus V_{m std},
-]
+V_{\rm triv}\oplus V_{\rm std},
+\]
 
 with
 
-[
-V_{m triv}
+\[
+V_{\rm triv}
 =
-operatorname{span}{(1,1,1)},
-]
+\operatorname{span}\{(1,1,1)\},
+\]
 
-and the two-dimensional standard sector
+and
 
-[
-V_{m std}
+\[
+V_{\rm std}
 =
-{xinmathbb R^3: x_1+x_2+x_3=0}.
-]
+\{x\in\mathbb R^3:x_1+x_2+x_3=0\}.
+\]
 
 Exactly,
 
-[
-L_X|_{V_{m triv}}=0,
-qquad
-L_X|_{V_{m std}}=3I_2.
-]
+\[
+L_X|_{V_{\rm triv}}=0,
+\qquad
+L_X|_{V_{\rm std}}=3I_2.
+\]
 
-The sign representation is not present in this three-point permutation representation.
+The sign representation is absent from this three-point permutation representation.
 
-For the ARPL-30 synthetic fixture the coupling energy already derived in the previous receipt is
+For the synthetic ARPL-30 fixture,
 
-[
+\[
 K^TK
 =
-L_XotimesPi_{m odd}.
-]
+L_X\otimes\Pi_{\rm odd}.
+\]
 
-Therefore coupling annihilates the entire trivial state irrep and acts with state eigenvalue (3) on the standard irrep.
+Therefore coupling annihilates the entire trivial state irrep and acts with state eigenvalue \(3\) on the standard irrep.
 
 ## 2. Fourier characters of the phase clock
 
 Let
 
-[
-phi_k(t)
+\[
+\phi_k(t)
 =
-e^{2pi i kt/30},
-qquad
-kinmathbb Z/30mathbb Z.
-]
+e^{2\pi i kt/30},
+\qquad
+k\in\mathbb Z/30\mathbb Z.
+\]
 
-For the cyclic transport Laplacian
+For
 
-[
-Delta_{30}
+\[
+\Delta_{30}
 =
 (I-S)^T(I-S),
-]
+\]
 
 we have
 
-[
-Delta_{30}phi_k
+\[
+\Delta_{30}\phi_k
 =
-lambda_kphi_k,
-]
+\lambda_k\phi_k,
+\]
 
 where
 
-[
-oxed{
-lambda_k
+\[
+\boxed{
+\lambda_k
 =
-4sin^2left(rac{pi k}{30}ight)
+4\sin^2\left(\frac{\pi k}{30}\right)
 =
-2-2cosleft(rac{pi k}{15}ight).
+2-2\cos\left(\frac{\pi k}{15}\right).
 }
-]
+\]
 
 In particular,
 
-[
-lambda_{k+15}=4-lambda_k.
-]
+\[
+\lambda_{k+15}=4-\lambda_k.
+\]
 
 ## 3. Odd-tick projector selection rule
 
 The coupling phase projector is
 
-[
-Pi_{m odd}(t)
+\[
+\Pi_{\rm odd}(t)
 =
-rac{1-(-1)^t}{2}.
-]
+\frac{1-(-1)^t}{2}.
+\]
 
 Since
 
-[
-(-1)^tphi_k(t)
+\[
+(-1)^t\phi_k(t)
 =
-phi_{k+15}(t),
-]
+\phi_{k+15}(t),
+\]
 
 we obtain exactly
 
-[
-oxed{
-Pi_{m odd}phi_k
+\[
+\boxed{
+\Pi_{\rm odd}\phi_k
 =
-rac12
-left(
-phi_k-phi_{k+15}
-ight).
+\frac12
+\left(
+\phi_k-\phi_{k+15}
+\right).
 }
-]
+\]
 
-Thus the coupling does not mix arbitrary Fourier characters.
+Thus the only admitted off-diagonal phase-character transition is
 
-The only admitted off-diagonal character transition is
-
-[
-oxed{
-klongleftrightarrow k+15
-pmod{30}.
+\[
+\boxed{
+k\longleftrightarrow k+15
+\pmod{30}.
 }
-]
+\]
 
-The phase space therefore splits into 15 invariant two-character sectors
+The phase space splits into 15 invariant two-character sectors
 
-[
+\[
 W_k
 =
-operatorname{span}
-{
-phi_k,phi_{k+15}
-},
-qquad
-k=0,ldots,14.
-]
+\operatorname{span}
+\{
+\phi_k,\phi_{k+15}
+\},
+\qquad
+k=0,\ldots,14.
+\]
 
-In the ordered basis
-((phi_k,phi_{k+15})),
+In the ordered basis \((\phi_k,\phi_{k+15})\),
 
-[
-Pi_{m odd}|_{W_k}
+\[
+\Pi_{\rm odd}|_{W_k}
 =
-rac12
-egin{pmatrix}
-1&-1\
+\frac12
+\begin{pmatrix}
+1&-1\\
 -1&1
-end{pmatrix}.
-]
+\end{pmatrix}.
+\]
 
-## 4. Refinement sector
+## 4. Refinement sectors
 
-For the (6	o30) refinement map, the pullback image consists precisely of Fourier characters satisfying
+For the \(6\to30\) refinement map, the pullback image consists precisely of Fourier characters satisfying
 
-[
-kequiv0pmod5.
-]
+\[
+k\equiv0\pmod5.
+\]
 
 Therefore the refinement-detail Laplacian has eigenvalue
 
-[
+\[
 d_k
 =
-egin{cases}
-0,&5mid k,\
-1,&5
-mid k.
-end{cases}
-]
+\begin{cases}
+0,&5\mid k,\\
+1,&5\nmid k.
+\end{cases}
+\]
 
 Because
 
-[
-15equiv0pmod5,
-]
+\[
+15\equiv0\pmod5,
+\]
 
-the selected partner (k+15) has the same refinement label:
+the selected partner \(k+15\) has the same refinement label:
 
-[
+\[
 d_{k+15}=d_k.
-]
+\]
 
 Equivalently,
 
-[
-oxed{
-[Pi_{m odd},D_{6	o30}]=0.
+\[
+\boxed{
+[\Pi_{\rm odd},D_{6\to30}]=0.
 }
-]
+\]
 
-This was also checked entry-by-entry using the exact finite matrices.
+The nested \(2\to6\to30\) origin classification is:
 
-Hence coupling cannot move a mode between the coarse-compatible and refinement-detail sectors.
+\[
+\{0,15\}
+\quad\text{from }L=2,
+\]
 
-The 15 Fourier pairs split as:
+\[
+\{5,10,20,25\}
+\quad\text{new at }L=6,
+\]
 
-- coarse-compatible pairs: (k=0,5,10);
-- detail pairs: the remaining 12 values of (kin{0,ldots,14}).
+and the remaining 24 Fourier characters are new at \(L=30\).
+
+Adding \(15\) preserves all three origin classes. Hence the 15 Fourier pairs split as
+
+\[
+1_{\text{inherited from }L=2}
++
+2_{\text{new at }L=6}
++
+12_{\text{new at }L=30}.
+\]
 
 ## 5. Full composite operator
 
 For coefficients
 
-[
-alpha,eta,gamma,etage0,
-]
+\[
+\alpha,\beta,\gamma,\eta\ge0,
+\]
 
 the declared synthetic composite operator is
 
-[
-mathcal C
+\[
+\mathcal C
 =
-alpha L_Xotimes I
+\alpha L_X\otimes I
 +
-eta I_3otimesDelta_{30}
+\beta I_3\otimes\Delta_{30}
 +
-gamma I_3otimes D
+\gamma I_3\otimes D
 +
-eta L_XotimesPi_{m odd}.
-]
+\eta L_X\otimes\Pi_{\rm odd}.
+\]
 
 ### Trivial state sector
 
-On
+On \(V_{\rm triv}\otimes\phi_k\), the orbital and coupling terms vanish exactly. Therefore
 
-[
-V_{m triv}otimesphi_k,
-]
-
-both the orbital and coupling terms vanish exactly.
-
-Therefore
-
-[
-oxed{
-E_k^{m triv}
+\[
+\boxed{
+E_k^{\rm triv}
 =
-etalambda_k+gamma d_k.
+\beta\lambda_k+\gamma d_k.
 }
-]
+\]
 
-This is the exact protected 30-dimensional baseline sector.
+This is the protected 30-dimensional baseline sector.
 
 ### Standard state sector
 
-On either basis vector of (V_{m std}), (L_X) acts as multiplication by (3).
+On either basis vector of \(V_{\rm std}\), \(L_X\) acts as multiplication by \(3\). Each Fourier pair \(W_k\) therefore carries the exact \(2\times2\) block
 
-Each Fourier pair (W_k) therefore carries the (2	imes2) block
-
-[
-oxed{
+\[
+\boxed{
 B_k
 =
-egin{pmatrix}
-3alpha+etalambda_k+gamma d_k+rac{3eta}{2}
+\begin{pmatrix}
+3\alpha+\beta\lambda_k+\gamma d_k+\frac{3\eta}{2}
 &
--rac{3eta}{2}
-\[4pt]
--rac{3eta}{2}
+-\frac{3\eta}{2}
+\\[4pt]
+-\frac{3\eta}{2}
 &
-3alpha+eta(4-lambda_k)+gamma d_k+rac{3eta}{2}
-end{pmatrix}.
+3\alpha+\beta(4-\lambda_k)+\gamma d_k+\frac{3\eta}{2}
+\end{pmatrix}.
 }
-]
+\]
 
 Every such block occurs twice because
 
-[
-dim V_{m std}=2.
-]
+\[
+\dim V_{\rm std}=2.
+\]
 
-Thus the original (90	imes90) problem reduces to:
+Thus the original \(90\times90\) problem reduces to:
 
 - 30 scalar protected modes;
-- 15 symmetric (2	imes2) blocks;
-- each (2	imes2) block repeated twice.
+- 15 symmetric \(2\times2\) blocks;
+- each \(2\times2\) block repeated twice.
 
-No dense (90	imes90) eigensolve is required for the declared fixture.
+No dense \(90\times90\) eigensolve is required for the declared fixture.
 
 ## 6. Closed-form standard-sector spectrum
 
-The two eigenvalues of (B_k) are
+The two eigenvalues of \(B_k\) are
 
-[
-oxed{
-E_{k,pm}
+\[
+\boxed{
+E_{k,\pm}
 =
-3alpha
+3\alpha
 +
-gamma d_k
+\gamma d_k
 +
-2eta
+2\beta
 +
-rac{3eta}{2}
-pm
-sqrt{
-4eta^2
-cos^2left(rac{pi k}{15}ight)
+\frac{3\eta}{2}
+\pm
+\sqrt{
+4\beta^2
+\cos^2\left(\frac{\pi k}{15}\right)
 +
-rac{9eta^2}{4}
+\frac{9\eta^2}{4}
 }.
 }
-]
+\]
 
-Each (E_{k,pm}) has at least multiplicity two from the standard state irrep.
-
-Additional equality follows from
-
-[
-cos^2left(rac{pi k}{15}ight)
-=
-cos^2left(rac{pi(15-k)}{15}ight)
-]
-
-and the matching refinement label.
+Each \(E_{k,\pm}\) has multiplicity at least two from the standard state irrep.
 
 For unit coefficients,
 
-[
-alpha=eta=gamma=eta=1,
-]
+\[
+\alpha=\beta=\gamma=\eta=1,
+\]
 
-the formula reduces to
-
-[
-E_{k,pm}
+\[
+E_{k,\pm}
 =
 6.5+d_k
-pm
-sqrt{
-4cos^2left(rac{pi k}{15}ight)+2.25
+\pm
+\sqrt{
+4\cos^2\left(\frac{\pi k}{15}\right)+2.25
 }.
-]
+\]
 
-For the coarse-compatible block (k=0),
+For \(k=0\),
 
-[
-oxed{
+\[
+\boxed{
 E_{0,-}=4,
-qquad
+\qquad
 E_{0,+}=9.
 }
-]
+\]
 
-For (k=5) and (k=10),
+For \(k=5\) and \(k=10\),
 
-[
-oxed{
-E_{pm}
+\[
+\boxed{
+E_{\pm}
 =
-rac{13pmsqrt{13}}{2}.
+\frac{13\pm\sqrt{13}}{2}.
 }
-]
+\]
 
-## 7. Why the blocks are genuinely coupled
+## 7. Selection rules
 
-The phase Laplacian is diagonal in the Fourier-character basis, while the odd projector mixes (k) with (k+15).
+The exact selection rules are:
 
-For integer (k=0,ldots,14),
+1. no trivial-state \(\leftrightarrow\) standard-state mixing;
+2. coupling annihilates the entire trivial state sector;
+3. in the standard sector, phase coupling is only
+   \[
+   k\leftrightarrow k+15;
+   \]
+4. the coupling preserves the \(2\to6\to30\) refinement-origin class;
+5. the sign irrep is absent from the natural three-state carrier;
+6. each standard Fourier-pair block has state multiplicity two.
 
-[
-lambda_k
-elambda_{k+15},
-]
+The correct coupled phase quantum number for this fixture is the unordered pair
 
-because equality would require
-
-[
-lambda_k=2
-]
-
-and therefore (k=7.5), which is not an integer character of (mathbb Z/30mathbb Z).
-
-Hence when
-
-[
-etaeta
-e0,
-]
-
-the standard-sector (2	imes2) blocks do not further split into individual Fourier characters.
-
-The correct coupled quantum number is the unordered pair
-
-[
-oxed{
-{k,k+15}.
+\[
+\boxed{
+\{k,k+15\}.
 }
-]
+\]
 
 ## 8. Dimension accounting
 
-The exact decomposition is
+Exactly,
 
-[
+\[
 90
 =
-30_{m trivial}
+30_{\rm trivial}
 +
-60_{m standard}.
-]
+60_{\rm standard}.
+\]
 
 The standard part is
 
-[
+\[
 60
 =
 15
-	imes
-2_{m Fourier pair}
-	imes
-2_{m standard multiplicity}.
-]
+\times
+2_{\rm Fourier\ pair}
+\times
+2_{\rm standard\ multiplicity}.
+\]
 
-By refinement sector:
+By \(6\to30\) refinement sector,
 
-[
-30_{m trivial}
+\[
+30_{\rm trivial}
 =
-6_{m coarse}
+6_{\rm coarse}
 +
-24_{m detail},
-]
+24_{\rm detail},
+\]
 
-and
-
-[
-60_{m standard}
+\[
+60_{\rm standard}
 =
-12_{m coarse}
+12_{\rm coarse}
 +
-48_{m detail}.
-]
+48_{\rm detail},
+\]
 
-Total:
+so
 
-[
-oxed{
+\[
+\boxed{
 90
 =
-18_{m coarse-compatible}
+18_{\rm coarse-compatible}
 +
-72_{m refinement-detail}.
+72_{\rm refinement-detail}.
 }
-]
+\]
 
-The coupling respects this split exactly.
+By nested refinement origin, the 15 standard Fourier pairs split as
 
-## 9. Direct matrix validation
-
-The spectrum generated from the closed-form block decomposition was compared against a direct numerical eigensolve of the full (90	imes90) composite matrix.
-
-Maximum absolute spectral discrepancy:
-
-[
-oxed{
-8.9	imes10^{-15}
+\[
+\boxed{
+15
+=
+1_{L=2}
++
+2_{L=6\setminus L=2}
++
+12_{L=30\setminus L=6}.
 }
-]
+\]
 
-which is at floating-point roundoff scale.
+## 9. Numerical spectral cross-check
 
-The full direct matrix had:
+The spectrum assembled from the closed-form block decomposition was compared with a direct numerical eigensolve of the full \(90\times90\) composite matrix.
 
-- nullity: (1);
-- trace: (522);
-- maximum eigenvalue: approximately (9.9651756358).
+Maximum absolute discrepancy:
 
-The block formula reproduces the same spectrum.
+\[
+\boxed{
+8.9\times10^{-15},
+}
+\]
 
-## 10. Executable tests
+which is floating-point roundoff scale.
 
-Seven block-decomposition tests are now present.
+For unit coefficients, the full matrix has:
 
-Four directly validate the full-matrix decomposition:
+- nullity \(1\);
+- trace \(522\);
+- maximum eigenvalue approximately \(9.9651756358\).
 
-1. exact S3 trivial/standard state decomposition;
-2. exact commutation of the odd projector with the 6→30 refinement-detail projector;
-3. Fourier selection rule k↔k+15 against the full composite matrix;
-4. closed-form 2×2 standard-sector eigenvectors/eigenvalues against the full composite matrix.
+The state-standard contribution to the trace is exactly \(438\), while the protected trivial-sector contribution is \(84\).
 
-Three additional helper-level tests validate:
+## 10. Executable implementation
 
-5. exact trivial/standard projectors for the natural three-state permutation representation;
-6. refinement-origin preservation under parity Fourier pairing;
-7. analytic block metadata, off-diagonal coupling, and block-trace accounting.
+The branch now exposes generic Fourier-sector helpers in \`src/biontology/cymatics.py\`:
 
-A local compatible reconstruction of the current cymatics suite gives
+- \`cyclic_laplacian_eigenvalue\`;
+- \`refinement_character_is_inherited\`;
+- \`refinement_character_origin\`;
+- \`parity_fourier_pair\`;
+- \`parity_projector_fourier_block\`;
+- \`three_state_permutation_irrep_projectors\`;
+- \`build_parity_coupled_fourier_block\`;
+- \`ParityCoupledFourierBlock\`.
 
-[
-oxed{25/25	ext{ PASS}}
-]
+The current branch contains 25 cymatics tests, including exact projector, refinement-origin, selection-rule, and analytic-block contracts.
 
-in approximately 0.95 s.
+The last separately recorded compatible reconstruction before these helper additions was \(22/22\) PASS. The helper algebra was independently rechecked after the additions, but an exact current-blob \(25/25\) execution is not claimed because the container cannot currently fetch the complete branch checkout through GitHub transport.
 
-The four direct full-matrix block tests separately give
+## 11. GREMLIN provenance
 
-[
-oxed{4/4	ext{ PASS}}.
-]
-
-The three helper-level block tests also pass.
-
-The entire BIONTOLOGY branch-wide regression remains a separate gate.
-
-## 11. GREMLIN audit provenance
-
-The repaired live runtime reported:
+At the time of the decomposition audit:
 
 - tether: ACTIVE;
-- supervisor: ACTIVE;
-- prompt admission: ready;
+- supervisor: ACTIVE / NO_REPAIR;
 - GREMLIN: ACTIVE;
-- imagination: ACTIVE;
+- H200 E2E auxiliary pipeline: ACTIVE;
+- imagination consumer: ACTIVE;
 - QHTRI validation consumer: ACTIVE;
-- Telekom control plane: ACTIVE, with external delivery correctly blocked because no transport driver is installed.
+- Telekom control plane: ACTIVE with external delivery correctly blocked because no transport driver is installed.
 
-GREMLIN accepted the internal audit event
+A fresh GREMLIN admission consumed the phase state and produced fused trace
 
-`gremlin:whisper:sha256:899f8645419bbee9383e42f5898df0b79d97616b8e06d7b2173f8bfedd648bf8`
+\`96cc2414aa2479bb06fd0050aa9fbbeefa8361a6271357050fa2c4ba36e6a8a5\`.
 
-and Terminal36D returned fused trace
-
-`7f79f6deeedd46016d8b3c509dc81dded56bd8342bc247561706114455cd58b0`.
-
-The selected audit attention was:
-
-`character / projector / odd-tick / operator`
-
-with route species:
-
-`OWL / HOUND / MANTIS`.
-
-This is routing/audit provenance, not proof. The proof is the explicit finite decomposition above.
+This is runtime routing provenance only, not mathematical proof.
 
 ## 12. Boundary
 
@@ -589,11 +548,11 @@ This result establishes an exact block structure for one declared finite synthet
 
 It does not establish:
 
-- a universal (S_3) carrier for ARPL;
+- a universal \(S_3\) carrier for ARPL;
 - a physical meaning for the synthetic three-state carrier;
-- a quantum-mechanical particle representation;
+- a quantum-particle representation;
 - a new physical interaction;
 - a universal Fourier selection rule for arbitrary phase controllers;
 - novelty beyond established finite-group/Fourier representation theory without an additional non-reducible invariant or prediction.
 
-The useful new project-level result is architectural: the cymatic operator can now expose and test state-irrep, phase-character, and refinement selection rules explicitly instead of relying on opaque full-matrix spectra.
+The project-level result is architectural: the cymatic operator now exposes state-irrep, phase-character, and refinement selection rules explicitly instead of relying on opaque full-matrix spectra.
