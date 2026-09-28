@@ -8,6 +8,7 @@ from biontology.control import (
 )
 from biontology.core import Operator, RelationalState
 from biontology.cymatics import (
+    CouplingResidualPhaseProfile,
     PhaseOperatorPeriodHierarchy,
     build_fractal_orbital_cymatic_operator,
     build_parity_coupled_fourier_block,
@@ -2362,6 +2363,9 @@ def test_multi_lag_orientation_spectrum_resolves_parity_classes_exactly():
         Fraction(27, 2),
     )
     assert spectrum.mean_orientation_period == 2
+    assert spectrum.orientation_family_period == 2
+    assert spectrum.mean_lag_harmonic_support.minimal_period == 2
+    assert spectrum.mean_lag_harmonic_support.lifted_clock_indices == (0, 3)
 
     for lag in spectrum.active_lags:
         assert spectrum.profile_for_lag(lag).orientation_period == 2
@@ -2454,4 +2458,37 @@ def test_multi_lag_orientation_identity_control_is_fully_inactive():
     assert spectrum.inactive_lags == tuple(range(1, 30))
     assert spectrum.activity_period == 1
     assert spectrum.mean_orientation_period == 1
+    assert spectrum.orientation_family_period == 1
     assert spectrum.mean_orientation_by_lag == (Fraction(0),) * 30
+    assert spectrum.mean_lag_harmonic_support.zero_field
+    assert spectrum.mean_lag_harmonic_support.minimal_period == 1
+
+
+def test_multi_lag_orientation_can_strictly_compress_directed_residual_period():
+    residual = CouplingResidualPhaseProfile(
+        clock_modulus=3,
+        state_count=1,
+        phase_blocks=(
+            ((0,),),
+            ((1,),),
+            ((2,),),
+        ),
+        minimal_period=3,
+    )
+
+    spectrum = multi_lag_orientation_spectrum(
+        residual,
+    )
+
+    assert spectrum.active_lags == ()
+    assert spectrum.inactive_lags == (1, 2)
+    assert spectrum.activity_period == 1
+    assert spectrum.mean_orientation_period == 1
+    assert spectrum.orientation_family_period == 1
+    assert residual.minimal_period == 3
+    assert residual.minimal_period % spectrum.orientation_family_period == 0
+
+    for profile in spectrum.profiles:
+        assert not profile.has_directed_orientation
+        assert profile.orientation_period == 1
+        assert profile.mean_orientation_frobenius_squared == 0
