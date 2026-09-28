@@ -161,3 +161,64 @@ Matching only the phase encoding does not imply matching operator algebra or mat
 Likewise, matching selected words does not imply matching structural action.
 
 This layered criterion is now the preferred route for future DNA, chemistry, memory, and physical-network tests.
+
+
+## 9. First validated finite-domain operator isomorphism
+
+The reference chromosome encoder now provides the first executable PASS above the ENCODING rung.
+
+Declared source domain:
+
+\[
+24
+\]
+
+permutations of four distinct reference segments.
+
+Declared target domain:
+
+their RelationalState chain encodings.
+
+Forward map:
+
+\[
+F=\operatorname{encode\_chromosome}.
+\]
+
+Inverse map:
+
+\[
+F^{-1}=\operatorname{decode\_chromosome}.
+\]
+
+Declared operator family:
+
+three adjacent transpositions
+
+\[
+\sigma_1,\sigma_2,\sigma_3.
+\]
+
+Exhaustive validation gives:
+
+- 24/24 state round trips PASS;
+- 72/72 operator commuting diagrams PASS;
+- injectivity PASS;
+- surjectivity PASS;
+- explicit inverse PASS.
+
+Therefore the correct evidence label is:
+
+\[
+\boxed{
+\text{FINITE-DOMAIN OPERATOR ISOMORPHISM VERIFIED}
+}
+\]
+
+for this reference representation.
+
+A wrong-lift negative control preserves the state bijection but breaks all 24 tested \(\sigma_1\) commuting diagrams.
+
+This establishes that the validator is testing dynamics, not merely state relabelling.
+
+The result is an isomorphism between two executable representations of the same abstract chromosome permutation system. It is not yet a cross-domain biological isomorphism.
