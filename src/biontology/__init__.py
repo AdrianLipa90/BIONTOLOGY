@@ -78,12 +78,14 @@ __all__ += [
 ]
 
 
-from .integrations.arpl import ARPLChannelRecord, ARPLPhaseBridge, ARPL_RECORD_SCHEMA
+from .integrations.arpl import ARPLCaseValidationReport, ARPLChannelRecord, ARPLPhaseBridge, ARPL_RECORD_SCHEMA, validate_exported_arpl_case
 
 __all__ += [
+    "ARPLCaseValidationReport",
     "ARPLChannelRecord",
     "ARPL_RECORD_SCHEMA",
     "ARPLPhaseBridge",
+    "validate_exported_arpl_case",
 ]
 
 
