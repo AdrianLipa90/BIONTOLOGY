@@ -234,3 +234,40 @@ def test_phase_braid_gate_rejects_unvalidated_bound_operator():
     assert report.representation_report.passed is True
     assert report.generator_binding_failures == (1,)
     assert report.passed is False
+
+
+
+def test_phase_braid_gate_accepts_single_pass_state_iterable():
+    states = (
+        state
+        for state in (
+            chromosome_state(("a", "b", "c", "d")),
+            chromosome_state(("w", "x", "y", "z")),
+        )
+    )
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(SIGMA1, 0),
+            PhaseOrderBinding(SIGMA2, 1),
+            PhaseOrderBinding(SIGMA3, 2),
+        ),
+    )
+
+    report = validate_phase_braid_word_graph(
+        controller,
+        states,
+        (SIGMA1, SIGMA2, SIGMA3),
+        (SIGMA1, SIGMA2, SIGMA3),
+    )
+
+    assert report.passed is True
+    assert report.representation_report.relation_report.state_count == 2
+    assert report.behavior_quotient.validation_state_count == 2
