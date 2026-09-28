@@ -903,3 +903,82 @@ Thus the measured coupling energy yields the 15 Fourier pairs \((k,k+15)\). For 
 ### Periodic-coupling boundary
 
 T96–T100 are finite Fourier/refinement results. They do not establish a universal physical coupling period or physical selection rule.
+
+
+## Coupling-period Fourier selection theorem
+
+**T94 — Coupling-energy phase blocks are exact.** For the finite joint/reference construction in which both transitions advance the same phase tick, the coupling energy (K^T K) is block-diagonal in the phase coordinate before Fourier transformation:
+[
+K^TK=igoplus_{tinmathbb Z/Lmathbb Z} C_t.
+]
+The implementation extracts these state-space blocks exactly and computes their minimal cyclic period (P_{m coupling}). EXECUTABLE / EXACT.
+
+**T95 — Exact period-divisibility hierarchy.** On one declared finite validation domain with a fixed reference word,
+[
+oxed{
+P_{m coupling}
+mid
+P_{m behavior}
+mid
+P_{m word}
+mid
+P_{m phase}.
+}
+]
+Behavior is a deterministic quotient of selected-word syntax, while coupling energy is a deterministic function of the resulting structural transition relative to the fixed reference. `PhaseOperatorPeriodHierarchy` fails closed if this divisibility chain is violated. DERIVED / EXECUTABLE.
+
+**T96 — Coupling period bounds Fourier block size.** If
+[
+q=P_{m coupling}mid L,
+]
+then the Fourier support of the phase-indexed coupling-energy coefficient field is contained in
+[
+left{
+mL/q:m=0,ldots,q-1
+ight}.
+]
+Therefore phase characters can mix only inside the corresponding cosets, giving
+[
+oxed{
+	ext{phase-character block size}le q=P_{m coupling}.
+}
+]
+Actual blocks may split further when harmonics vanish or additional state symmetries are present. DERIVED / EXECUTABLE.
+
+**T97 — Multiple periodic coefficient fields combine by LCM.** Periodic coefficient fields with periods (q_1,ldots,q_m), all dividing the fine clock (L), generate Fourier blocks controlled by
+[
+oxed{
+q_{m joint}=operatorname{lcm}(q_1,ldots,q_m).
+}
+]
+The corresponding Fourier cosets are executable through `combined_periodic_fourier_cosets`. DERIVED / EXECUTABLE.
+
+**T98 — Minimal-period refinement compatibility criterion.** Let a matrix-valued fine-clock coefficient field have minimal period (q), and let (E_c=UP) be the canonical projector onto a coarse clock (cmid L). Then
+[
+[M,E_c]=0
+quadLongleftrightarrowquad
+qmid c.
+]
+This was checked with exact finite commutators for generic periodic masks across multiple clocks and all divisor coarse periods in the declared test corpus. DERIVED / EXECUTABLE.
+
+**T99 — ARPL-30 period compression is strict.** For the canonical ARPL-30 controller:
+- distinct identity actions give
+  [
+  (P_{m phase},P_{m word},P_{m behavior},P_{m coupling})
+  =(30,30,1,1);
+  ]
+- the declared noncommuting three-state control gives
+  [
+  (30,30,2,2).
+  ]
+Thus a full 30-tick selected-word period can reduce to singleton or two-character spectral coupling blocks. VERIFIED FINITE FIXTURES.
+
+**T100 — Parity selection is the (P_{m coupling}=2) specialization.** The earlier (kleftrightarrow k+15) ARPL-30 selection rule is exactly the period-two case of T96. Its compatibility with the (6	o30) refinement split follows from
+[
+2mid6.
+]
+DERIVED FROM T96/T98.
+
+### Coupling-period boundary
+
+T94--T100 are finite harmonic-analysis and representation results. They do not establish a physical coupling field, quantum dynamics, physical cymatics, or a new interaction. Their project-level consequence is an exact spectral-compression rule for finite phase-controlled operator systems.
