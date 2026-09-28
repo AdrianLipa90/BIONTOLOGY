@@ -122,17 +122,25 @@ __all__ += [
 
 
 from .braid import (
+    BraidRepresentationReport,
     BraidValidationReport,
+    InverseRelationResult,
     OperatorRelationResult,
     check_braid_relation,
     check_commutation_relation,
+    check_inverse_pair,
     validate_braid_relations,
+    validate_braid_representation,
 )
 
 __all__ += [
+    "BraidRepresentationReport",
     "BraidValidationReport",
+    "InverseRelationResult",
     "OperatorRelationResult",
     "check_braid_relation",
     "check_commutation_relation",
+    "check_inverse_pair",
     "validate_braid_relations",
+    "validate_braid_representation",
 ]
