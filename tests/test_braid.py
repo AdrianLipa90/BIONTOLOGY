@@ -1,7 +1,9 @@
 from biontology.braid import (
     check_braid_relation,
     check_commutation_relation,
+    check_inverse_pair,
     validate_braid_relations,
+    validate_braid_representation,
 )
 from biontology.chromosome import Chromosome, Segment, decode_chromosome, encode_chromosome
 from biontology.core import Operator
@@ -108,3 +110,58 @@ def test_empty_validation_domain_fails_closed():
         assert "at least one validation state" in str(exc)
     else:
         raise AssertionError("empty braid validation domain must fail closed")
+
+
+
+def test_adjacent_swap_is_self_inverse_on_declared_state():
+    result = check_inverse_pair(
+        chromosome_state(),
+        SIGMA1,
+        SIGMA1,
+    )
+
+    assert result.passed is True
+    assert result.forward_then_inverse_equal is True
+    assert result.inverse_then_forward_equal is True
+
+
+def test_finite_domain_braid_representation_gate_passes_for_adjacent_swaps():
+    states = (
+        chromosome_state(("a", "b", "c", "d")),
+        chromosome_state(("w", "x", "y", "z")),
+    )
+
+    report = validate_braid_representation(
+        states,
+        (SIGMA1, SIGMA2, SIGMA3),
+        (SIGMA1, SIGMA2, SIGMA3),
+    )
+
+    assert report.relation_report.passed is True
+    assert report.inverse_failures == ()
+    assert report.passed is True
+
+
+def test_wrong_inverse_fails_representation_gate():
+    report = validate_braid_representation(
+        (chromosome_state(),),
+        (SIGMA1,),
+        (BAD,),
+    )
+
+    assert report.relation_report.passed is True
+    assert report.inverse_failures == ((0, 0),)
+    assert report.passed is False
+
+
+def test_representation_gate_rejects_inverse_arity_mismatch():
+    try:
+        validate_braid_representation(
+            (chromosome_state(),),
+            (SIGMA1, SIGMA2),
+            (SIGMA1,),
+        )
+    except ValueError as exc:
+        assert "one supplied inverse" in str(exc)
+    else:
+        raise AssertionError("inverse arity mismatch must fail closed")
