@@ -42,3 +42,18 @@ Negative controls deliberately corrupt a refinement modulus, a probe hit and a p
 This receipt validates the declared finite corpus. It does not establish a universal all-h or all-active-channel commuting theorem.
 
 GitHub Actions remains startup-blocked before workflow-step execution in the observed runs, so no GitHub CI PASS is claimed from those runs.
+
+## Cross-repository counterpart
+
+On-Primes receipt:
+receipts/ARPL_BIONTOLOGY_MULTIH_BRIDGE_V0_2.md
+
+That receipt independently reports the same shared corpus blob and 0 discrepancies across all 26 records, cumulative LCM towers, branching values and probe vectors.
+
+## Final finite-corpus status
+
+MULTI_H_ARTIFACT_IDENTITY = PASS
+FINITE_5_CASE_26_CHANNEL_COMMUTING_AUDIT = PASS
+NEGATIVE_CONTROL_VALIDATOR = PASS
+GITHUB_ACTIONS_TEST_EXECUTION = STARTUP_BLOCKED
+UNIVERSAL_ALL_H_ALL_CHANNEL_THEOREM = OPEN
