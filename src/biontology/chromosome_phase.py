@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Sequence
+from typing import Callable, Sequence
 
 from .chromosome import (
     Chromosome,
@@ -17,6 +17,7 @@ from .control import (
     compare_matched_orders,
 )
 from .phase import PhaseObservation, RelationalPhaseLaw
+from .experiments import MatchedPermutationExperiment, run_matched_permutation_experiment
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,4 +93,28 @@ def compare_chromosome_phase_to_control(
         operator_comparison=comparison,
         phase_chromosome=decode_chromosome(comparison.phase_state),
         control_chromosome=decode_chromosome(comparison.control_state),
+    )
+
+
+
+def run_chromosome_matched_permutation_experiment(
+    chromosome: Chromosome,
+    controller: MatchedPhaseWordController,
+    observation: PhaseObservation,
+    *,
+    metric_name: str,
+    score: Callable[[Chromosome], float],
+    higher_is_better: bool,
+    max_permutations: int = 40_320,
+) -> MatchedPermutationExperiment:
+    """Evaluate phase order against every matched chromosome-operator permutation."""
+
+    return run_matched_permutation_experiment(
+        encode_chromosome(chromosome),
+        controller,
+        observation,
+        metric_name=metric_name,
+        score=lambda state: float(score(decode_chromosome(state))),
+        higher_is_better=higher_is_better,
+        max_permutations=max_permutations,
     )
