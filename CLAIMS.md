@@ -196,3 +196,22 @@ at the structural-signature level on every supplied state. EXECUTABLE / FINITE-D
 ### Promotion terminology
 
 When T22--T27 pass on a declared finite invariant test domain, the correct wording is: **validated braid representation on the declared finite domain**. Global or faithful braid-group representation remains a stronger claim requiring proof beyond finite regression.
+
+
+## Multi-h cross-repository ARPL corpus v0.2
+
+**T28 — Multi-h artifact identity.** The canonical bridge corpus arpl_multih_corpus_v1.json is byte-identical in On-Primes and BIONTOLOGY, with Git blob SHA 7093262e1a8f737e583e890f9f48c3ff3a4ae068. The corpus contains 5 base separations and 26 active channel records. VALIDATED / CROSS-REPO ARTIFACT IDENTITY.
+
+**T29 — Multi-h finite commuting validation.** For
+\[
+h\in\{6,12,18,30,42\},
+\]
+the declared active-channel records were independently recomputed from the ARPL definitions. All 26 tuples
+\[
+(p,e_p,\rho_p,w_p)
+\]
+match the corpus exactly, as do every declared cumulative LCM modulus, branching factor, and probe hit vector. VALIDATED ON THE DECLARED 5-CASE / 26-CHANNEL CORPUS.
+
+**T30 — Self-checking case validation.** BIONTOLOGY now reconstructs each imported case from its channel records and verifies declared prime labels, refinement moduli, branching factors, and boolean probe hit vectors. Corrupted clock and probe negative controls return explicit validation failures. EXECUTABLE / FAIL-CLOSED.
+
+**H6 status update.** The cross-repository bridge is now validated on a multi-h, multi-channel finite corpus rather than a single fixture. A universal all-h, all-active-channel commuting theorem remains OPEN.
