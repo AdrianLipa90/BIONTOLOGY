@@ -806,3 +806,30 @@ NUMERICAL CROSS-CHECK AT FLOATING-POINT ROUNDOFF.
 ### Block-decomposition boundary
 
 T86–T93 concern one declared finite synthetic \(S_3\) carrier on the canonical ARPL-30 clock. They do not establish a physical carrier, a universal \(S_3\) interpretation of ARPL, or novelty beyond standard finite-group/Fourier representation theory without an additional non-reducible invariant or prediction.
+
+
+## Parity / refinement compatibility gate
+
+**T94 — Parity/refinement compatibility iff coarse clock is even.** Let (L) be an even fine clock and (cmid L) a canonical coarse clock. With (D=I-UP) the canonical refinement-detail projector and (Pi_{m odd}) the odd-site projector,
+[
+[D,Pi_{m odd}]=0
+iff
+2mid c.
+]
+PROVED BY FIBER PARITY / FOURIER SUBGROUP CRITERION / EXECUTABLE.
+
+**T95 — Exact parity/refinement commutator energy.** Under the hypotheses of T94,
+[
+|[D,Pi_{m odd}]|_F^2
+=
+egin{cases}
+0,&2mid c,\[4pt]
+c/2,&2
+mid c.
+end{cases}
+]
+The odd-(c) value follows from an exact (1/2) contribution per refinement fiber. VERIFIED WITH RATIONAL ARITHMETIC for every divisor of (Lin{6,10,12,18,30}).
+
+### Parity/refinement boundary
+
+T94--T95 are finite algebraic compatibility results for canonical refinement and parity-selective multiplication. They do not establish a physical parity law or require natural systems to use even refinement clocks.
