@@ -59,3 +59,22 @@ The phase-core implementation does **not** establish that all relations are peri
 **D6 — Typed one-way phase adapter.** A domain adapter is a typed map from a declared domain state to a BIONTOLOGY PhaseObservation. The foundation constrains the output contract only; it does not import domain semantics into the core or imply cross-domain isomorphism.
 
 **T6 — Adapter observation integrity.** The executable adapter boundary rejects outputs that are not PhaseObservation instances. EXECUTABLE / BY CONSTRUCTION.
+
+
+## Phase-ordered operator control v0.2
+
+**D7 — Matched phase-word controller.** A phase controller receives a frozen multiset of concrete operator occurrences and may only permute their execution order according to a declared phase observation. It may not add, delete, duplicate, or reparameterize operator occurrences.
+
+**D8 — Exact phase-alignment rank.** The reference controller ranks each bound operator occurrence by exact shortest circular distance in \(\mathbb Q/\mathbb Z\) between the observed channel phase and its declared target phase, followed by deterministic channel/index tie-breaking.
+
+**T7 — Matched-multiset preservation.** The executable controller output is a permutation of the exact same operator objects supplied in its bindings, including duplicate occurrences. EXECUTABLE / BY CONSTRUCTION.
+
+**T8 — Phase-order provenance.** Applying a phase-ordered word preserves the selected execution order in append-only RelationalState history. EXECUTABLE.
+
+**T9 — Matched A/B fail-closed rule.** The executable order-comparison API accepts phase and control words only when they contain the exact same operator-object multiset. An unmatched control raises an error before execution. EXECUTABLE / IMPLEMENTS NG-006.
+
+**H5 — Phase-order utility.** For a declared domain and matched operator multiset, phase-derived ordering can improve a preregistered domain metric relative to matched order controls. OPEN / EXPERIMENTAL.
+
+### Braid terminology firewall
+
+Noncommuting ordered operator words are not automatically braid representations. Promotion to a braid-group or Yang--Baxter structure requires explicit generators, relations, and verified braid identities such as \(\sigma_i\sigma_{i+1}\sigma_i=\sigma_{i+1}\sigma_i\sigma_{i+1}\) on a declared domain.
