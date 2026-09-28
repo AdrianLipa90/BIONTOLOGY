@@ -2192,3 +2192,38 @@ H\kappa H
 -\frac12HD^2H
 \]
 all agree, while the period and rank bounds remain mutually consistent. VERIFIED BY EXECUTABLE CROSS-CONTRACTS.
+
+
+## Reference-free behavior quotient
+
+**T162 — Reference-free distance quotient reconstructs the finite behavior partition.** Let
+\[
+D^2_{ts}
+=
+\|R_t-R_s\|_F^2.
+\]
+Because
+\[
+D^2_{ts}=0
+\iff
+A_t=A_s
+\]
+on the declared closed validation domain, the equivalence classes induced by zero distance are exactly the structural behavior classes used by \`BehaviorQuotientGraph\`. The branch test verifies equality of the two partitions up to class relabelling. DERIVED / EXECUTABLE.
+
+**T163 — Cyclic tick order reconstructs behavior-edge counts and masses.** Once the distance classes \(c_t\) are known, the quotient transition multigraph is determined by
+\[
+c_t\longrightarrow c_{t+1}
+\]
+over the finite phase clock. Therefore class counts, masses, edge counts and edge masses are reconstructible from
+\[
+(D^2,\ t\mapsto t+1)
+\]
+without operator-word labels. The reconstructed edge statistics agree exactly with \`BehaviorQuotientGraph\` after the unique tick-induced relabelling of classes. VERIFIED EXACTLY.
+
+**T164 — Reference-free behavior quotient is invariant under fixed reference-word replacement.** Replacing the fixed transition \(B\) by any other fixed transition \(B'\) translates every residual by one common matrix but leaves all pairwise distances unchanged. Hence the complete distance-derived behavior quotient — classes, masses, tick assignments, behavioral period and edge counts — is unchanged. VERIFIED WITH THREE DISTINCT FIXED REFERENCES.
+
+**T165 — Reference-free behavior quotient is richer than lag autocorrelation but poorer than the word graph.** The homometric six-clock pair from T158 has identical lag autocorrelation, period and harmonic support, but different distance-derived tick-class sequences and edge sets. Thus the distance quotient retains labelled behavior geometry lost by lag averaging. Conversely it does not recover the concrete operator permutations or word labels stored by \`PhaseWordGraph\`. VERIFIED FINITE NO-GO / REPRESENTATION BOUNDARY.
+
+### Reference-free quotient boundary
+
+The distance quotient is a quotient of finite structural action on a declared validation domain. It is not global operator equality and does not identify which syntactic operator words generated a behavior class. Its gain is reference independence; its deliberate loss is operator-word identity.
