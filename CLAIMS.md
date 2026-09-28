@@ -1707,3 +1707,43 @@ For the declared three-state orientation-loss control the exact rank is (2), eve
 ### Relational-Gram boundary
 
 The common left orthogonal ambiguity is a representation-frame ambiguity of this finite real matrix model. It is not automatically a physical gauge symmetry. The complete relational Gram is lossless only modulo that common left orthogonal action; it does not recover an absolute left frame.
+
+
+**T142 — Instantaneous, symmetric-lag and orientation tensors are projections of one relational Gram.** Writing
+[
+G_{ts}
+=
+R_t^TR_s
+]
+for the state block of (mathcal G_R),
+[
+oxed{
+C_t=G_{tt},
+}
+]
+[
+oxed{
+S_t^{(ell)}
+=
+rac12
+left(
+G_{t,t+ell}
++
+G_{t+ell,t}
+ight),
+}
+]
+and
+[
+oxed{
+Omega_t^{(ell)}
+=
+rac12
+left(
+G_{t,t+ell}
+-
+G_{t+ell,t}
+ight).
+}
+]
+Thus instantaneous coupling energy, lagged symmetric response and lagged orientation are not independent primitives; they are diagonal, block-symmetric and block-antisymmetric projections of the complete residual relational Gram. DERIVED / EXECUTABLE.
