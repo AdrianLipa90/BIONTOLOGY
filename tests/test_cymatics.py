@@ -57,6 +57,7 @@ from biontology.cymatics import (
     refinement_pullback_matrix,
     refinement_strain_tensor,
     residual_relational_gram_profile,
+    residual_phase_kernel_profile,
     three_state_permutation_irrep_projectors,
     transport_laplacian,
     transpose,
@@ -2690,3 +2691,128 @@ def test_residual_relational_gram_is_phase_origin_equivariant():
 
         assert shifted.block_gram == expected
         assert shifted.exact_rank == original.exact_rank
+
+
+def test_residual_phase_kernel_recovers_period_two_scalar_relation():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0), state(1), state(2)),
+        reference_word=(),
+    )
+    residual = coupling_residual_phase_profile(report)
+    kernel = residual_phase_kernel_profile(residual)
+
+    assert kernel.exact_rank == 2
+    assert kernel.lag_autocorrelation == (
+        Fraction(6),
+        Fraction(3),
+        Fraction(6),
+        Fraction(3),
+        Fraction(6),
+        Fraction(3),
+    )
+    assert kernel.lag_autocorrelation_period == 2
+    assert kernel.lag_harmonic_support.minimal_period == 2
+    assert kernel.lag_harmonic_support.lifted_clock_indices == (0, 3)
+
+
+def test_residual_phase_kernel_can_recover_period_when_orientation_is_zero():
+    residual = CouplingResidualPhaseProfile(
+        clock_modulus=3,
+        state_count=1,
+        phase_blocks=(
+            ((0,),),
+            ((1,),),
+            ((2,),),
+        ),
+        minimal_period=3,
+    )
+
+    orientation = multi_lag_orientation_spectrum(residual)
+    kernel = residual_phase_kernel_profile(residual)
+
+    assert orientation.orientation_family_period == 1
+    assert orientation.active_lags == ()
+
+    assert kernel.lag_autocorrelation == (
+        Fraction(5, 3),
+        Fraction(2, 3),
+        Fraction(2, 3),
+    )
+    assert kernel.lag_autocorrelation_period == 3
+    assert kernel.lag_harmonic_support.minimal_period == 3
+    assert kernel.lag_harmonic_support.mixing_component_size == 3
+
+
+def test_residual_phase_kernel_is_two_sided_orthogonal_invariant():
+    residual = CouplingResidualPhaseProfile(
+        clock_modulus=3,
+        state_count=2,
+        phase_blocks=(
+            (
+                (1, 2),
+                (0, 1),
+            ),
+            (
+                (0, 1),
+                (1, -1),
+            ),
+            (
+                (2, 0),
+                (1, 1),
+            ),
+        ),
+        minimal_period=3,
+    )
+    original = residual_phase_kernel_profile(residual)
+
+    left_frame = (
+        (0, 1),
+        (-1, 0),
+    )
+    right_frame = (
+        (0, -1),
+        (1, 0),
+    )
+
+    transformed_blocks = tuple(
+        matrix_multiply(
+            matrix_multiply(
+                left_frame,
+                block,
+            ),
+            right_frame,
+        )
+        for block in residual.phase_blocks
+    )
+    transformed = CouplingResidualPhaseProfile(
+        clock_modulus=3,
+        state_count=2,
+        phase_blocks=transformed_blocks,
+        minimal_period=3,
+    )
+    transformed_kernel = residual_phase_kernel_profile(
+        transformed,
+    )
+
+    assert transformed_kernel.kernel == original.kernel
+    assert (
+        transformed_kernel.lag_autocorrelation
+        == original.lag_autocorrelation
+    )
+    assert transformed_kernel.exact_rank == original.exact_rank
