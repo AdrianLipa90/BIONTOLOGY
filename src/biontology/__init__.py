@@ -7,6 +7,20 @@ from .core import (
     has_path_memory,
     preserves_relations,
 )
+from .chromosome import Chromosome, Segment, encode_chromosome, decode_chromosome
+from .phase import (
+    Congruence,
+    ModularPhase,
+    OrbitTrace,
+    PhaseChannel,
+    PhaseObservation,
+    PhaseRefinementTower,
+    RelationalPhaseLaw,
+    joint_hit_density,
+    merge_congruences,
+    merge_many_congruences,
+    trace_finite_orbit,
+)
 
 __all__ = [
     "Relation",
@@ -16,8 +30,28 @@ __all__ = [
     "commute_on",
     "has_path_memory",
     "preserves_relations",
+    "Chromosome",
+    "Segment",
+    "encode_chromosome",
+    "decode_chromosome",
+    "Congruence",
+    "ModularPhase",
+    "OrbitTrace",
+    "PhaseChannel",
+    "PhaseObservation",
+    "PhaseRefinementTower",
+    "RelationalPhaseLaw",
+    "joint_hit_density",
+    "merge_congruences",
+    "merge_many_congruences",
+    "trace_finite_orbit",
 ]
 
-from .chromosome import Chromosome, Segment, encode_chromosome, decode_chromosome
 
-__all__ += ["Chromosome", "Segment", "encode_chromosome", "decode_chromosome"]
+from .adapters import FunctionalPhaseAdapter, PhaseAdapter, observe_domain_state
+
+__all__ += [
+    "FunctionalPhaseAdapter",
+    "PhaseAdapter",
+    "observe_domain_state",
+]
