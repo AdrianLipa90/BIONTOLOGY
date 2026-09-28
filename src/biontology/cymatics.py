@@ -2547,3 +2547,58 @@ class ResidualPhaseKernelProfile:
     lag_autocorrelation: tuple[Fraction, ...]
     lag_autocorrelation_period: int
     lag_harmonic_support: ExactHarmonicSupport
+
+
+def residual_phase_kernel_profile(
+    residual_profile: CouplingResidualPhaseProfile,
+) -> ResidualPhaseKernelProfile:
+    """Build the exact scalar Frobenius Gram kernel across phase ticks."""
+
+    clock = int(residual_profile.clock_modulus)
+    state_count = int(residual_profile.state_count)
+    blocks = _validate_exact_square_matrix_field(
+        residual_profile.phase_blocks,
+    )
+    if len(blocks) != clock:
+        raise ValueError("residual block count must match clock modulus")
+    if len(blocks[0]) != state_count:
+        raise ValueError("residual state count must match block dimension")
+
+    kernel: Matrix = tuple(
+        tuple(
+            sum(
+                blocks[left_phase][row][column]
+                * blocks[right_phase][row][column]
+                for row in range(state_count)
+                for column in range(state_count)
+            )
+            for right_phase in range(clock)
+        )
+        for left_phase in range(clock)
+    )
+
+    if transpose(kernel) != kernel:
+        raise RuntimeError("phase kernel lost exact symmetry")
+
+    lag_autocorrelation = tuple(
+        sum(
+            kernel[phase][(phase + lag) % clock]
+            for phase in range(clock)
+        )
+        / clock
+        for lag in range(clock)
+    )
+
+    return ResidualPhaseKernelProfile(
+        clock_modulus=clock,
+        state_count=state_count,
+        kernel=kernel,
+        exact_rank=_exact_matrix_rank(kernel),
+        lag_autocorrelation=lag_autocorrelation,
+        lag_autocorrelation_period=_minimal_period_sequence(
+            lag_autocorrelation,
+        ),
+        lag_harmonic_support=exact_matrix_harmonic_support(
+            tuple(((value,),) for value in lag_autocorrelation)
+        ),
+    )
