@@ -2252,3 +2252,62 @@ def test_lagged_orientation_harmonic_matches_gram_lost_harmonic_on_control():
         orientation_support.lifted_clock_indices
         == transfer.residual_only_indices
     )
+
+
+def test_lagged_orientation_profile_is_phase_origin_equivariant():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    bindings = (
+        PhaseOrderBinding(left, 0),
+        PhaseOrderBinding(right, 1),
+    )
+    states = (state(0), state(1), state(2))
+
+    controller = MatchedPhaseWordController(
+        law,
+        bindings,
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        states,
+        reference_word=(),
+    )
+    original = lagged_cross_response_profile(
+        coupling_residual_phase_profile(report),
+        lag=1,
+    )
+
+    for shift in (1, 2, 5):
+        shifted_controller = MatchedPhaseWordController(
+            law.shift_targets(-shift),
+            bindings,
+        )
+        shifted_report = phase_operator_coupling_report(
+            shifted_controller,
+            states,
+            reference_word=(),
+        )
+        shifted = lagged_cross_response_profile(
+            coupling_residual_phase_profile(shifted_report),
+            lag=1,
+        )
+
+        assert shifted.cross_period == original.cross_period
+        assert shifted.symmetric_period == original.symmetric_period
+        assert shifted.orientation_period == original.orientation_period
+        assert (
+            shifted.mean_orientation_frobenius_squared
+            == original.mean_orientation_frobenius_squared
+        )
+        assert shifted.orientation_tensors == tuple(
+            original.orientation_tensors[
+                (phase + shift) % law.common_modulus
+            ]
+            for phase in range(law.common_modulus)
+        )
