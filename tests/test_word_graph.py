@@ -36,6 +36,9 @@ def test_arpl_fixture_word_graph_is_exact_over_common_clock():
     assert graph.minimal_period == 30
     assert graph.compression_ratio == 1
     assert graph.distinct_word_count == 4
+    assert graph.word_support_ratio == Fraction(2, 15)
+    assert graph.node_collision_probability == Fraction(13, 50)
+    assert graph.effective_word_count == Fraction(50, 13)
 
     counts = {node.permutation: node.count for node in graph.nodes}
     assert counts == {
@@ -114,6 +117,9 @@ def test_behavior_quotient_collapses_syntactically_distinct_identity_words():
     assert quotient.word_graph.distinct_word_count == 4
     assert quotient.class_count == 1
     assert quotient.behavioral_compression_ratio == Fraction(1, 4)
+    assert quotient.class_collision_probability == 1
+    assert quotient.effective_behavior_count == 1
+    assert quotient.path_memory_witness is False
     assert quotient.classes[0].mass == 1
     assert sum(edge.mass for edge in quotient.edges) == 1
 
@@ -159,6 +165,9 @@ def test_behavior_quotient_preserves_noncommuting_path_memory():
     assert quotient.word_graph.distinct_word_count == 2
     assert quotient.class_count == 2
     assert quotient.behavioral_compression_ratio == 1
+    assert quotient.class_collision_probability == Fraction(1, 2)
+    assert quotient.effective_behavior_count == 2
+    assert quotient.path_memory_witness is True
     assert tuple(sorted(cls.mass for cls in quotient.classes)) == (
         Fraction(1, 2),
         Fraction(1, 2),
