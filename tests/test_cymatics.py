@@ -17,9 +17,11 @@ from biontology.cymatics import (
     commutator_residual,
     coupling_energy_phase_profile,
     coupling_residual_phase_profile,
+    cyclic_support_sumset,
     cymatic_response_tensor,
     exact_invariant_sector_harmonic_support,
     exact_matrix_harmonic_support,
+    gram_harmonic_transfer_report,
     fixed_word_transition_matrix,
     identity_matrix,
     joint_phase_operator_transition_matrix,
@@ -1778,3 +1780,126 @@ def test_exact_harmonic_support_generates_its_minimal_period_on_small_scalar_fie
             assert len(support.mixing_components) == (
                 support.clock_modulus // support.minimal_period
             )
+
+
+def test_gram_harmonic_transfer_can_erase_directed_harmonic():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    states = (state(0), state(1), state(2))
+
+    report = phase_operator_coupling_report(
+        controller,
+        states,
+        reference_word=(),
+    )
+    residual = coupling_residual_phase_profile(report)
+    energy = coupling_energy_phase_profile(report)
+    transfer = gram_harmonic_transfer_report(
+        residual,
+        energy,
+    )
+
+    assert transfer.residual_support.minimal_period == 2
+    assert transfer.energy_support.minimal_period == 1
+    assert transfer.residual_support.lifted_clock_indices == (0, 3)
+    assert transfer.energy_support.lifted_clock_indices == (0,)
+    assert transfer.quadratic_closure == (0, 3)
+    assert transfer.retained_indices == (0,)
+    assert transfer.residual_only_indices == (3,)
+    assert transfer.energy_only_indices == ()
+    assert transfer.quadratic_support_gate_passes
+
+
+def test_gram_harmonic_transfer_can_generate_quadratic_harmonics():
+    residual_field = (
+        ((1,),),
+        ((0,),),
+        ((-1,),),
+        ((0,),),
+    )
+    energy_field = tuple(
+        ((matrix[0][0] * matrix[0][0],),)
+        for matrix in residual_field
+    )
+
+    residual_support = exact_matrix_harmonic_support(
+        residual_field,
+    )
+    energy_support = exact_matrix_harmonic_support(
+        energy_field,
+    )
+
+    assert residual_support.active_period_indices == (1, 3)
+    assert energy_support.active_period_indices == (0, 2)
+    assert cyclic_support_sumset(
+        residual_support.lifted_clock_indices,
+        4,
+    ) == (0, 2)
+
+    assert set(
+        energy_support.lifted_clock_indices
+    ).issubset(
+        set(
+            cyclic_support_sumset(
+                residual_support.lifted_clock_indices,
+                4,
+            )
+        )
+    )
+    assert set(energy_support.lifted_clock_indices) - set(
+        residual_support.lifted_clock_indices
+    ) == {0, 2}
+
+
+def test_matched_arpl30_gram_harmonic_transfer_retains_full_period_two_support():
+    identity = Operator("I", lambda current: current)
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+            PhaseOrderBinding(identity, 2),
+        ),
+    )
+    states = (state(0), state(1), state(2))
+
+    report = phase_operator_coupling_report(
+        controller,
+        states,
+    )
+    residual = coupling_residual_phase_profile(report)
+    energy = coupling_energy_phase_profile(report)
+    transfer = gram_harmonic_transfer_report(
+        residual,
+        energy,
+    )
+
+    assert transfer.residual_support.lifted_clock_indices == (0, 15)
+    assert transfer.energy_support.lifted_clock_indices == (0, 15)
+    assert transfer.quadratic_closure == (0, 15)
+    assert transfer.retained_indices == (0, 15)
+    assert transfer.residual_only_indices == ()
+    assert transfer.energy_only_indices == ()
+    assert transfer.quadratic_support_gate_passes
