@@ -78,3 +78,16 @@ The phase-core implementation does **not** establish that all relations are peri
 ### Braid terminology firewall
 
 Noncommuting ordered operator words are not automatically braid representations. Promotion to a braid-group or Yang--Baxter structure requires explicit generators, relations, and verified braid identities such as \(\sigma_i\sigma_{i+1}\sigma_i=\sigma_{i+1}\sigma_i\sigma_{i+1}\) on a declared domain.
+
+
+## ARPL integration bridge v0.2
+
+**D9 — ARPL record bridge.** BIONTOLOGY may consume externally verified arithmetic phase records containing a channel label, period, target phase, exact positive correction ratio, and provenance. The bridge does not recompute prime arithmetic.
+
+**T10 — One-way dependency.** The executable ARPL bridge depends only on BIONTOLOGY phase primitives and plain verified records. It does not import the On-Primes package. EXECUTABLE / ARCHITECTURAL.
+
+**T11 — Exact arithmetic preservation.** ARPL correction ratios may be carried through PhaseChannel weights as exact Fraction values rather than coerced to float. EXECUTABLE.
+
+**T12 — Clock preservation.** For an imported record family, the BIONTOLOGY refinement tower is exactly the LCM tower of the imported ARPL periods. EXECUTABLE / BY CONSTRUCTION.
+
+**H6 — Cross-repository commuting bridge.** A future On-Primes exporter and BIONTOLOGY importer can be validated by commuting-diagram tests showing that On-Primes period/phase outputs and BIONTOLOGY PhaseObservation results agree on the same declared arithmetic inputs. OPEN UNTIL CROSS-REPO TESTED.
