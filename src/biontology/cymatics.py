@@ -2748,3 +2748,98 @@ def residual_phase_distance_profile(
         lag_mean_squared_distance=lag_mean_squared_distance,
         lag_distance_period=lag_distance_period,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class ResidualCenteredGeometryProfile:
+    """Exact reference-free Euclidean geometry of the residual phase orbit."""
+
+    clock_modulus: int
+    centered_gram: Matrix
+    exact_affine_rank: int
+    squared_radii: tuple[Fraction, ...]
+    mean_squared_radius: Fraction
+
+
+def residual_centered_geometry_profile(
+    residual_profile: CouplingResidualPhaseProfile,
+) -> ResidualCenteredGeometryProfile:
+    """Double-center exact squared residual distances.
+
+    For r_t = vec(R_t), this returns the Gram matrix of
+    r_t - mean_s r_s.  It is invariant under adding one common matrix to every
+    residual, hence under replacement of the fixed reference transition.
+    """
+
+    distance = residual_phase_distance_profile(
+        residual_profile,
+    )
+    squared = distance.squared_distances
+    clock = int(distance.clock_modulus)
+
+    row_means = tuple(
+        sum(
+            _exact_fraction(value)
+            for value in row
+        )
+        / clock
+        for row in squared
+    )
+    grand_mean = (
+        sum(row_means, Fraction(0, 1))
+        / clock
+    )
+
+    half = Fraction(1, 2)
+    centered_gram: Matrix = tuple(
+        tuple(
+            -half
+            * (
+                _exact_fraction(squared[left][right])
+                - row_means[left]
+                - row_means[right]
+                + grand_mean
+            )
+            for right in range(clock)
+        )
+        for left in range(clock)
+    )
+
+    if transpose(centered_gram) != centered_gram:
+        raise RuntimeError(
+            "centered residual Gram lost exact symmetry"
+        )
+
+    row_sums = tuple(
+        sum(
+            _exact_fraction(value)
+            for value in row
+        )
+        for row in centered_gram
+    )
+    if any(value != 0 for value in row_sums):
+        raise RuntimeError(
+            "centered residual Gram must annihilate the constant vector"
+        )
+
+    squared_radii = tuple(
+        _exact_fraction(centered_gram[index][index])
+        for index in range(clock)
+    )
+    if any(value < 0 for value in squared_radii):
+        raise RuntimeError(
+            "centered residual squared radius became negative"
+        )
+
+    return ResidualCenteredGeometryProfile(
+        clock_modulus=clock,
+        centered_gram=centered_gram,
+        exact_affine_rank=_exact_matrix_rank(
+            centered_gram,
+        ),
+        squared_radii=squared_radii,
+        mean_squared_radius=(
+            sum(squared_radii, Fraction(0, 1))
+            / clock
+        ),
+    )
