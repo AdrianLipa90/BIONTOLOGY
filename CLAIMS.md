@@ -367,3 +367,36 @@ at structural-signature level. VERIFIED EXHAUSTIVELY.
 ### Encoding-isomorphism boundary
 
 T60--T63 validate the executable reference encoding of one abstract chromosome permutation domain. They do not establish a biological chromosome isomorphism, genomic mechanism, fitness claim or cross-domain biological equivalence.
+
+
+## Phase-origin translation equivariance v0.2
+
+**D19 — Common target translation.** For an integer \(k\), shift_targets(k) replaces every channel target \(a_i\) by \(a_i+k\bmod q_i\) while preserving channel names, moduli and weights.
+
+**T64 — Target translations form an integer action.** For every finite phase law,
+\[
+\operatorname{shift}_{a}\circ\operatorname{shift}_{b}
+=
+\operatorname{shift}_{a+b},
+\qquad
+\operatorname{shift}_{0}=\mathrm{id}.
+\]
+The common LCM clock and refinement tower are unchanged. EXECUTABLE / EXACT.
+
+**T65 — Hit-vector time-translation equivariance.** For every integer \(k\), phase tick \(r\), and finite phase law \(L\),
+\[
+\operatorname{hits}_{L.\operatorname{shift\_targets}(-k)}(r)
+=
+\operatorname{hits}_{L}(r+k).
+\]
+PROVED BY MODULAR CONGRUENCE / EXECUTABLE.
+
+**T66 — Reference phase-order equivariance.** For the matched controller whose ranking uses exact shortest circular phase-to-target distance, shifting all targets by \(-k\) produces exactly the same operator-occurrence order at tick \(r\) as the original controller at tick \(r+k\). This was exhaustively checked over the full 30-tick canonical clock. PROVED FROM \(\mathbb Q/\mathbb Z\) TRANSLATION INVARIANCE / EXECUTABLE.
+
+**T67 — Phase-origin shift preserves word-graph statistics.** Under the same frozen operator bindings, a common target translation changes only the phase origin of the selected-word sequence. Common modulus, minimal word period, distinct-word counts, cyclic node masses and cyclic edge masses are invariant up to cyclic relabelling of ticks. DERIVED FROM T66.
+
+**T68 — ARPL \(h=6\to12\) one-tick bridge.** In the shared multi-h corpus, the common active channels \(p=5,7,11,13,19\) have identical periods and weights at \(h=6\) and \(h=12\), while every target phase shifts by \(-1\) modulo its local period. Therefore the imported \(h=12\) BIONTOLOGY phase law equals shift_targets(-1) applied to the imported \(h=6\) law. VERIFIED FROM THE SHARED CORPUS.
+
+### Equivariance boundary
+
+These claims concern phase-origin translation of the declared modular controller. They do not assert that arbitrary changes of \(h\), arbitrary domain parameters, or arbitrary controller policies are conjugate.
