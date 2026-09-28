@@ -241,7 +241,10 @@ def validate_phase_braid_word_graph(
 ) -> PhaseBraidWordReport:
     """Gate phase-selected words into braid terminology on a declared finite domain."""
 
+    states = tuple(states)
     generators = tuple(generators)
+    inverses = tuple(inverses)
+
     generator_binding_failures = tuple(
         index
         for index, binding in enumerate(controller.bindings)
@@ -256,7 +259,7 @@ def validate_phase_braid_word_graph(
     word_graph = build_phase_word_graph(controller)
     behavior_quotient = quotient_phase_word_graph_by_behavior(
         controller,
-        tuple(states),
+        states,
     )
 
     return PhaseBraidWordReport(
