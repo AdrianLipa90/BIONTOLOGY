@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
-from math import cos, isfinite, pi, sin
+from math import cos, isfinite, pi, sin, sqrt
 from typing import Sequence
 
 from .control import MatchedPhaseWordController
@@ -829,4 +829,171 @@ def build_fractal_orbital_cymatic_operator(
         eta=eta,
         coarse_modulus=coarse_modulus,
         fine_modulus=fine_modulus,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class ParityCoupledFourierBlock:
+    """Analytic 2x2 Fourier block for an even cyclic phase clock.
+
+    The block applies when the state-sector contribution is scalar and the
+    phase coupling is proportional to the odd-site projector.  In Fourier
+    coordinates, that projector mixes only the pair k <-> k + L/2.
+    """
+
+    phase_index: int
+    paired_phase_index: int
+    refinement_origin: int
+    scale_eigenvalue: int
+    matrix: tuple[tuple[float, float], tuple[float, float]]
+    eigenvalues: tuple[float, float]
+
+
+def cyclic_laplacian_eigenvalue(modulus: int, phase_index: int) -> float:
+    """Eigenvalue of (I-S)^T(I-S) on the cyclic Fourier character k."""
+
+    if modulus <= 0:
+        raise ValueError("modulus must be positive")
+    k = int(phase_index) % modulus
+    return 2.0 - 2.0 * cos(2.0 * pi * k / modulus)
+
+
+def refinement_character_is_inherited(
+    coarse_modulus: int,
+    fine_modulus: int,
+    phase_index: int,
+) -> bool:
+    """Whether a fine Fourier character is pulled back from the coarse clock."""
+
+    branching = _check_refinement(coarse_modulus, fine_modulus)
+    return int(phase_index) % fine_modulus % branching == 0
+
+
+def refinement_character_origin(
+    levels: Sequence[int],
+    phase_index: int,
+) -> int:
+    """Earliest declared nested clock from which a final Fourier character lifts."""
+
+    nested = tuple(int(level) for level in levels)
+    if not nested:
+        raise ValueError("at least one refinement level is required")
+    if any(level <= 0 for level in nested):
+        raise ValueError("refinement levels must be positive")
+    if any(right % left != 0 for left, right in zip(nested, nested[1:])):
+        raise ValueError("refinement levels must form a divisibility chain")
+
+    fine = nested[-1]
+    k = int(phase_index) % fine
+    for level in nested:
+        branching = fine // level
+        if k % branching == 0:
+            return level
+    return fine
+
+
+def parity_fourier_pair(
+    modulus: int,
+    phase_index: int,
+) -> tuple[int, int]:
+    """Fourier labels mixed by multiplication with the time-domain parity sign."""
+
+    if modulus <= 0 or modulus % 2:
+        raise ValueError("parity Fourier pairing requires a positive even modulus")
+    half = modulus // 2
+    k = int(phase_index) % half
+    return k, k + half
+
+
+def parity_projector_fourier_block() -> tuple[tuple[Fraction, Fraction], ...]:
+    """Exact Fourier-pair matrix of the projector onto odd clock sites."""
+
+    half = Fraction(1, 2)
+    return (
+        (half, -half),
+        (-half, half),
+    )
+
+
+def three_state_permutation_irrep_projectors() -> tuple[Matrix, Matrix]:
+    """Projectors for the natural three-state permutation representation of S3.
+
+    Returns (P_trivial, P_standard).  The sign irrep is absent from the
+    natural three-dimensional permutation representation.
+    """
+
+    third = Fraction(1, 3)
+    trivial = tuple(
+        tuple(third for _ in range(3))
+        for _ in range(3)
+    )
+    standard = matrix_subtract(identity_matrix(3), trivial)
+    return trivial, standard
+
+
+def build_parity_coupled_fourier_block(
+    *,
+    modulus: int,
+    phase_index: int,
+    refinement_levels: Sequence[int],
+    alpha: float,
+    beta: float,
+    gamma: float,
+    eta: float,
+    orbital_sector_eigenvalue: float,
+    coupling_sector_eigenvalue: float,
+) -> ParityCoupledFourierBlock:
+    """Build the analytic 2x2 Fourier block for parity-selective coupling.
+
+    This is representation-level mathematics.  It does not infer that an
+    arbitrary PhaseNav coupling has parity form; callers must establish that
+    structure independently.
+    """
+
+    coefficients = (
+        float(alpha),
+        float(beta),
+        float(gamma),
+        float(eta),
+        float(orbital_sector_eigenvalue),
+        float(coupling_sector_eigenvalue),
+    )
+    if any(not isfinite(value) for value in coefficients):
+        raise ValueError("Fourier block coefficients must be finite")
+    if any(value < 0.0 for value in coefficients[:4]):
+        raise ValueError("cymatic operator coefficients must be non-negative")
+    if orbital_sector_eigenvalue < 0.0 or coupling_sector_eigenvalue < 0.0:
+        raise ValueError("sector eigenvalues must be non-negative")
+
+    k, paired = parity_fourier_pair(modulus, phase_index)
+    if not refinement_levels or int(refinement_levels[-1]) != int(modulus):
+        raise ValueError("refinement_levels must terminate at modulus")
+
+    origin = refinement_character_origin(refinement_levels, k)
+    coarse = int(refinement_levels[-2]) if len(refinement_levels) > 1 else modulus
+    scale = 0 if refinement_character_is_inherited(coarse, modulus, k) else 1
+
+    left_phase = cyclic_laplacian_eigenvalue(modulus, k)
+    right_phase = cyclic_laplacian_eigenvalue(modulus, paired)
+
+    coupling_half = 0.5 * float(eta) * float(coupling_sector_eigenvalue)
+    common = (
+        float(alpha) * float(orbital_sector_eigenvalue)
+        + float(gamma) * scale
+        + coupling_half
+    )
+    left = common + float(beta) * left_phase
+    right = common + float(beta) * right_phase
+    off = -coupling_half
+
+    center = 0.5 * (left + right)
+    radius = sqrt((0.5 * (left - right)) ** 2 + off ** 2)
+
+    return ParityCoupledFourierBlock(
+        phase_index=k,
+        paired_phase_index=paired,
+        refinement_origin=origin,
+        scale_eigenvalue=scale,
+        matrix=((left, off), (off, right)),
+        eigenvalues=(center - radius, center + radius),
     )
