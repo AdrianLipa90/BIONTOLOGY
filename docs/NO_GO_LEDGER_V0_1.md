@@ -35,3 +35,8 @@ This survivor is not yet promoted to a universal law.
 ## NG-007 — Post-hoc metric or direction selection is invalid for phase-order utility
 
 A phase-selected word may look favourable under one metric direction and unfavourable under another while the underlying outcomes are unchanged. Therefore the evaluation metric and whether higher or lower is better must be declared before inspecting matched-permutation results. Choosing or reversing the metric after observing outcomes cannot support H5.
+
+
+## NG-008 — Executable chromosome toy structure is not biological evidence
+
+The D/I/T/R reference chromosome is an abstract ordered-segment test domain. Demonstrating phase-dependent operator ordering, structural diversity, or a favourable matched-null score in this executable model does not establish a genomic mechanism, fitness effect, evolutionary advantage, or biological phase law. Biological promotion requires real biological data and domain-valid metrics.
