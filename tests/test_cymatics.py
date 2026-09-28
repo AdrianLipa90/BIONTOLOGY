@@ -1,0 +1,295 @@
+from fractions import Fraction
+
+from biontology.control import (
+    MatchedPhaseWordController,
+    PhaseOrderBinding,
+)
+from biontology.core import Operator, RelationalState
+from biontology.cymatics import (
+    commutator_residual,
+    cymatic_response_tensor,
+    operator_response_tensor,
+    orbital_closure_residual,
+    phase_coherence_scalar,
+    phase_operator_coupling_report,
+    phase_shift_matrix,
+    quadratic_form,
+    refinement_defect,
+    refinement_detail,
+    refinement_projection,
+    refinement_pullback,
+    refinement_strain_tensor,
+    transport_laplacian,
+    transpose,
+)
+from biontology.phase import PhaseChannel, RelationalPhaseLaw
+
+
+def state(index: int) -> RelationalState:
+    return RelationalState(
+        frozenset({index}),
+        frozenset(),
+    )
+
+
+def permutation_operator(
+    name: str,
+    mapping: dict[int, int],
+) -> Operator:
+    def transform(current: RelationalState) -> RelationalState:
+        index = next(iter(current.nodes))
+        return state(mapping[index])
+
+    return Operator(name, transform)
+
+
+def test_refinement_pullback_projection_roundtrip_is_exact():
+    coarse = (
+        Fraction(1, 3),
+        Fraction(2, 5),
+    )
+
+    fine = refinement_pullback(
+        coarse,
+        fine_modulus=6,
+    )
+
+    assert fine == coarse * 3
+    assert refinement_projection(
+        fine,
+        coarse_modulus=2,
+    ) == coarse
+    assert refinement_detail(
+        fine,
+        coarse_modulus=2,
+    ) == (Fraction(0),) * 6
+    assert refinement_defect(
+        fine,
+        coarse_modulus=2,
+    ) == 0.0
+
+
+def test_phase_coherence_is_one_at_joint_target():
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("a", 4, target=1, weight=2),
+            PhaseChannel("b", 6, target=3, weight=3),
+        )
+    )
+
+    observation = law.observe(9)
+
+    assert abs(
+        phase_coherence_scalar(law, observation)
+        - 1.0
+    ) < 1.0e-15
+
+
+def test_phase_operator_coupling_is_zero_for_phase_independent_effect():
+    identity = Operator("I", lambda current: current)
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=1),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(identity, 0),
+            PhaseOrderBinding(identity, 1),
+        ),
+    )
+
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0),),
+    )
+
+    assert report.separable
+    assert report.coupled_transition_fraction == 0
+    assert report.frobenius_squared == 0
+
+
+def test_phase_operator_coupling_detects_noncommuting_order_effect():
+    left = permutation_operator(
+        "A",
+        {0: 1, 1: 0, 2: 2},
+    )
+    right = permutation_operator(
+        "B",
+        {0: 0, 1: 2, 2: 1},
+    )
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0), state(1), state(2)),
+    )
+
+    assert not report.separable
+    assert report.frobenius_squared > 0
+    assert report.coupled_transition_fraction > 0
+    assert report.coupled_transition_fraction <= 1
+
+
+def test_transport_laplacian_is_symmetric_and_psd_on_probes():
+    laplacian = transport_laplacian(
+        phase_shift_matrix(5)
+    )
+
+    assert laplacian == transpose(laplacian)
+
+    for probe in (
+        (1, 0, 0, 0, 0),
+        (1, -1, 2, 0, 3),
+        (1, 1, 1, 1, 1),
+    ):
+        assert quadratic_form(
+            laplacian,
+            probe,
+        ) >= 0
+
+
+def test_cymatic_response_tensor_has_hermitian_split():
+    tensor = cymatic_response_tensor(
+        (
+            (1, 1j),
+            (1j, 1),
+        ),
+        weights=(1, 2),
+    )
+
+    dimension = len(tensor.hermitian)
+    for i in range(dimension):
+        for j in range(dimension):
+            assert abs(
+                tensor.hermitian[i][j]
+                - tensor.hermitian[j][i].conjugate()
+            ) < 1.0e-15
+            assert abs(
+                tensor.directional[i][j]
+                - tensor.directional[j][i]
+            ) < 1.0e-15
+            assert abs(
+                tensor.orientation[i][j]
+                + tensor.orientation[j][i]
+            ) < 1.0e-15
+
+    assert all(
+        abs(tensor.orientation[i][i]) < 1.0e-15
+        for i in range(dimension)
+    )
+
+
+def test_negative_response_weight_fails_closed():
+    try:
+        cymatic_response_tensor(
+            (
+                (1, 2),
+                (3, 4),
+            ),
+            weights=(1, -1),
+        )
+    except ValueError as exc:
+        assert "non-negative" in str(exc)
+    else:
+        raise AssertionError(
+            "negative response weights must fail closed"
+        )
+
+
+def test_orbital_and_commutator_residuals_separate_controls():
+    identity = (
+        (1, 0),
+        (0, 1),
+    )
+    sigma_x = (
+        (0, 1),
+        (1, 0),
+    )
+    sigma_z = (
+        (1, 0),
+        (0, -1),
+    )
+    psi = (1, 0)
+
+    assert orbital_closure_residual(
+        identity,
+        psi,
+    ) == 0.0
+    assert orbital_closure_residual(
+        sigma_x,
+        psi,
+    ) > 0.0
+    assert commutator_residual(
+        sigma_x,
+        identity,
+        psi,
+    ) == 0.0
+    assert commutator_residual(
+        sigma_x,
+        sigma_z,
+        psi,
+    ) > 0.0
+
+
+def test_operator_response_tensor_and_refinement_strain():
+    identity = (
+        (1, 0),
+        (0, 1),
+    )
+    sigma_x = (
+        (0, 1),
+        (1, 0),
+    )
+
+    tensor = operator_response_tensor(
+        (identity, sigma_x),
+        (1, 0),
+    )
+
+    assert tensor.directional[0][0] == 0.0
+    assert tensor.directional[1][1] > 0.0
+
+    strain = refinement_strain_tensor(
+        (
+            (2, 1),
+            (1, 3),
+        ),
+        (
+            (1, 1),
+            (1, 1),
+        ),
+    )
+
+    assert strain == (
+        (1, 0),
+        (0, 2),
+    )
+
+
+def test_non_divisible_refinement_fails_closed():
+    try:
+        refinement_pullback(
+            (1, 2),
+            fine_modulus=5,
+        )
+    except ValueError as exc:
+        assert "integer refinement" in str(exc)
+    else:
+        raise AssertionError(
+            "non-divisible refinement must fail closed"
+        )
