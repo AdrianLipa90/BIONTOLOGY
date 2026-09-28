@@ -269,11 +269,21 @@ Validated infrastructure:
 - injectivity/surjectivity;
 - explicit two-sided inverse round trips.
 
+Combined relation+operator preservation is now executable through the finite relational-system morphism gate.
+
+The first concrete finite-domain operator isomorphism has also been validated for the reference Chromosome encoder:
+
+[
+24	ext{ states},
+qquad
+72/72	ext{ adjacent-swap commuting diagrams PASS}.
+]
+
 Current remaining gate:
 
 [
 oxed{
-	ext{combine operator commuting with explicit relation preservation}.
+	ext{apply the same evidence ladder to genuinely different domain semantics}.
 }
 ]
 
