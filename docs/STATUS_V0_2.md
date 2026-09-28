@@ -358,32 +358,63 @@ No merge to main is implied by this status file.
 
 ## 14. Fractal-orbital cymatics
 
-Implemented in:
+The finite mathematical cymatics layer is implemented in:
 
 - \`src/biontology/cymatics.py\`;
 - \`tests/test_cymatics.py\`;
 - \`docs/FRACTAL_ORBITAL_CYMATICS_V0_2.md\`.
 
-Core executable objects include:
+This layer is representation mathematics only. It is not a physical-cymatics, Berry-curvature, biological, Hamiltonian, or new-law claim.
 
-- \(T_{\rm joint}\);
-- \(T_{\rm sep}=T_{\rm orb}\otimes S_L\);
-- \(K_{\rm op-phase}=T_{\rm joint}-T_{\rm sep}\);
-- exact coupled-transition fraction;
-- PSD transport Laplacian \((I-T)^T(I-T)\);
-- exact refinement maps with \(PU=I\);
-- detail projector \(D=I-UP\);
-- phase coherence and residual scalars;
-- Hermitian response tensor \(Q=C+i\Omega\);
-- operator-response and refinement-strain tensors;
-- composite PSD cymatic operator;
-- Fourier/refinement block-decomposition helpers.
+### 14.1 Core operator
 
-Terminology remains mathematical/representation-level only. No physical cymatics, Berry curvature, physical braiding, biological mechanism, or new-law claim follows automatically.
+The finite joint coupling residual is
 
-### ARPL-30 spectral/refinement closure
+\[
+K
+=
+T_{\rm joint}
+-
+T_{\rm orb}\otimes S_L.
+\]
 
-On the canonical \(2\to6\to30\) clock:
+The composite PSD operator is
+
+\[
+\mathcal C
+=
+\alpha(\Delta_{\rm orb}\otimes I)
++
+\beta(I\otimes\Delta_{\rm phase})
++
+\gamma(I\otimes\Delta_{\rm scale})
++
+\eta K^TK,
+\]
+
+with non-negative coefficients.
+
+Canonical refinement provides
+
+\[
+PU=I,
+\qquad
+D=I-UP,
+\qquad
+D^2=D,
+\qquad
+DU=0.
+\]
+
+### 14.2 ARPL-30 exact finite closure
+
+For the canonical refinement chain
+
+\[
+2\to6\to30,
+\]
+
+the phase Laplacian intertwines the canonical pullback:
 
 \[
 \Delta_6U_{2\to6}
@@ -397,15 +428,15 @@ U_{2\to6}\Delta_2,
 U_{6\to30}\Delta_6.
 \]
 
-The nonconstant parity mode lifts through the entire tower with eigenvalue \(4\) unchanged and zero refinement-detail penalty.
+The parity mode inherited from \(L=2\) retains eigenvalue \(4\) through \(L=6\) and \(L=30\) with zero refinement-detail penalty.
 
 Identity-action control gives
 
 \[
-K_{\rm op-phase}=0.
+K=0.
 \]
 
-A declared synthetic three-state noncommuting carrier on the same ARPL clock gives
+The declared synthetic noncommuting three-state carrier gives
 
 \[
 \|K\|_F^2=90,
@@ -413,7 +444,7 @@ A declared synthetic three-state noncommuting carrier on the same ARPL clock giv
 f_{\rm coupled}=\frac12,
 \]
 
-with exact factorization
+and
 
 \[
 K^TK
@@ -421,23 +452,11 @@ K^TK
 (3I_3-J_3)\otimes\Pi_{\rm odd}.
 \]
 
-Therefore coupling-energy rank is \(30\), nullity is \(60\), and every nonzero coupling-energy eigenvalue equals \(3\).
+Therefore the coupling-energy rank is \(30\), nullity \(60\), and every nonzero coupling-energy eigenvalue is \(3\).
 
-The 30-dimensional state-symmetric sector is protected.
+### 14.3 \(S_3\) × Fourier × refinement decomposition
 
-Recorded compatible cymatics reconstruction at this stage:
-
-\[
-\boxed{18/18\text{ PASS}}.
-\]
-
-Receipt:
-
-\`docs/VALIDATION_CYMATICS_ARPL30_SPECTRUM_20260928.md\`.
-
-### \(S_3\) × Fourier × refinement block decomposition
-
-The 90-dimensional synthetic carrier decomposes exactly as
+The state representation splits as
 
 \[
 \mathbb R^3
@@ -445,114 +464,49 @@ The 90-dimensional synthetic carrier decomposes exactly as
 V_{\rm triv}\oplus V_{\rm std},
 \]
 
-with
+with orbital factor
 
 \[
-L_X
-=
-3I_3-J_3,
+L_X=3I_3-J_3.
 \]
 
-and
+The 30-clock Fourier characters split into the invariant pairs
 
 \[
-\mathbb C^{30}
-=
-\bigoplus_{k=0}^{14}
-\operatorname{span}\{\phi_k,\phi_{k+15}\}.
+\operatorname{span}\{\phi_k,\phi_{k+15}\},
+\qquad
+k=0,\ldots,14.
 \]
 
-The odd-tick coupling projector obeys
+The odd-site coupling obeys
 
 \[
 \Pi_{\rm odd}\phi_k
 =
-\frac12
-\left(
-\phi_k-\phi_{k+15}
-\right),
+\frac12(\phi_k-\phi_{k+15}),
 \]
 
-so the only off-diagonal Fourier selection rule is
+so the only off-diagonal Fourier selection is
 
 \[
 k\longleftrightarrow k+15.
 \]
 
-The \(6\to30\) refinement label is preserved exactly. The 15 Fourier pairs split by nested refinement origin as
+The full \(90\times90\) problem reduces to:
 
-\[
-15
-=
-1_{L=2}
-+
-2_{L=6\setminus L=2}
-+
-12_{L=30\setminus L=6}.
-\]
+- 30 protected scalar trivial-sector modes;
+- 15 standard-sector \(2\times2\) blocks;
+- every \(2\times2\) block repeated twice by the standard state-irrep multiplicity.
 
-On the trivial state sector,
-
-\[
-E_k^{\rm triv}
-=
-\beta\lambda_k+\gamma d_k.
-\]
-
-On the standard state sector, each Fourier pair carries a \(2\times2\) block repeated twice, with eigenvalues
-
-\[
-E_{k,\pm}
-=
-3\alpha
-+
-\gamma d_k
-+
-2\beta
-+
-\frac{3\eta}{2}
-\pm
-\sqrt{
-4\beta^2
-\cos^2\left(\frac{\pi k}{15}\right)
-+
-\frac{9\eta^2}{4}
-}.
-\]
-
-The closed-form block spectrum and the direct \(90\times90\) eigensolve agree to approximately
+The closed-form block spectrum agrees with the direct \(90\times90\) numerical spectrum to approximately
 
 \[
 8.9\times10^{-15}.
 \]
 
-The branch currently contains 25 cymatics tests. The last recorded compatible complete cymatics reconstruction before the newest helper additions was
+### 14.4 Refinement compatibility
 
-\[
-\boxed{22/22\text{ PASS}}.
-\]
-
-The newly added helper algebra has been independently checked, but an exact current-blob \(26/26\) run is not claimed because repository checkout/download remains infrastructure-blocked in the current container.
-
-Receipt:
-
-\`docs/VALIDATION_CYMATICS_S3_FOURIER_BLOCKS_20260928.md\`.
-
-### Current cymatics merge boundary
-
-The mathematical decomposition is closed for the declared finite synthetic fixture.
-
-Still open before branch merge-readiness is claimed:
-
-1. exact execution of the current 25-test cymatics blob;
-2. full BIONTOLOGY branch-wide local regression;
-3. confirmation that ARPL, braid, morphism, chromosome, word-graph, and phase-origin suites remain green.
-
-No merge to \`main\` is implied.
-
-### Parity / refinement compatibility gate
-
-For an even fine clock \(L\) and a canonical coarse divisor \(c\mid L\),
+For an even fine clock \(L\), canonical coarse divisor \(c\mid L\), and the odd-site projector,
 
 \[
 [D,\Pi_{\rm odd}]=0
@@ -568,196 +522,261 @@ For odd \(c\),
 \frac c2.
 \]
 
-The theorem was verified with exact finite matrices and rational arithmetic across every divisor of
+More generally, a coefficient field with minimal period \(q\mid L\) preserves the canonical coarse/detail split iff
 
 \[
-L\in\{6,10,12,18,30\}.
+q\mid c.
 \]
 
-The ARPL tower
+### 14.5 Directed residual versus Gram energy
+
+The layer distinguishes the phase-aligned directed residual blocks \(R_t\) from their Gram energies
 
 \[
-2\to6\to30
-\]
-
-satisfies the compatibility condition at both refinement boundaries.
-
-Receipt:
-
-\`docs/VALIDATION_CYMATICS_PARITY_REFINEMENT_GATE_20260928.md\`.
-
-A compatible local cymatics reconstruction including this gate recorded
-
-\[
-\boxed{26/26\text{ PASS}}.
-\]
-
-The full BIONTOLOGY branch-wide regression remains open as a separate infrastructure gate.
-
-
-### Coupling-period spectral compression
-
-The finite phase/control stack now tracks a fourth period:
-
-[
-oxed{
-P_{m coupling}
-}
-]
-
-defined as the minimal period of the exact state-space phase blocks of (K^TK).
-
-On one declared finite validation domain with a fixed reference word:
-
-[
-oxed{
-P_{m coupling}
-mid
-P_{m behavior}
-mid
-P_{m word}
-mid
-P_{m phase}.
-}
-]
-
-This matters spectrally because a coupling-energy field with period
-
-[
-q=P_{m coupling}
-]
-
-can mix Fourier characters only inside cosets generated by shifts of (L/q). Therefore
-
-[
-oxed{
-	ext{phase-character block size}
-le
-P_{m coupling}.
-}
-]
-
-For the canonical ARPL-30 controls:
-
-[
-(30,30,1,1)
-]
-
-for three distinct identity actions, and
-
-[
-(30,30,2,2)
-]
-
-for the declared noncommuting three-state carrier.
-
-Thus the full selected-word period can remain (30) while the coupling spectrum reduces to singleton or two-character Fourier blocks.
-
-The generic refinement criterion is now:
-
-[
-oxed{
-P_{m coupling}mid L_{m coarse}
-iff
-	ext{coupling energy preserves the canonical coarse/detail split}.
-}
-]
-
-The earlier ARPL-30 parity rule is the specialization
-
-[
-P_{m coupling}=2.
-]
-
-Current `tests/test_cymatics.py` contains
-
-[
-oxed{32	ext{ tests}}.
-]
-
-Current theorem receipt:
-
-`docs/VALIDATION_COUPLING_PERIOD_FOURIER_SELECTION_20260928.md`.
-
-Exact full-branch pytest remains infrastructure-open because the current execution container cannot establish GitHub network transport. GitHub Actions are not used.
-
-
-### Directed residual versus coupling energy
-
-The coupling layer now distinguishes the phase-aligned directed residual
-
-[
-R_t=A_t-A_{m ref}
-]
-
-from its PSD Gram energy
-
-[
 C_t=R_t^TR_t.
-]
+\]
 
-On the declared closed validation domain:
+On the declared closed validation domain,
 
-[
-oxed{
-P_R=P_{m behavior}.
+\[
+\boxed{
+P_R=P_{\rm behavior}.
 }
-]
+\]
 
-Because the Gram map is many-to-one,
+Gram compression can shorten the period:
 
-[
-oxed{
-P_Emid P_R
+\[
+\boxed{
+P_E\mid P_R.
 }
-]
+\]
 
-with strict compression possible.
+The exact hierarchy is
 
-The refined hierarchy is
-
-[
-oxed{
+\[
+\boxed{
 P_E
-mid
+\mid
 P_R
 =
-P_{m behavior}
-mid
-P_{m word}
-mid
-P_{m phase}.
+P_{\rm behavior}
+\mid
+P_{\rm word}
+\mid
+P_{\rm phase}.
 }
-]
+\]
 
-The current `coupling_period` field denotes (P_E), because (P_E) controls the Fourier block size of the PSD coupling-energy term.
+The current \`coupling_period\` field denotes \(P_E\), because \(P_E\) controls the Fourier block-size bound of the PSD coupling-energy term.
 
-A finite orientation-loss control gives
+For the synthetic ARPL-30 carrier,
 
-[
+\[
+(P_{\rm phase},P_{\rm word},P_R,P_E)
+=
+(30,30,2,2).
+\]
+
+For distinct identity actions,
+
+\[
+(30,30,1,1).
+\]
+
+A separate orientation-loss control demonstrates strict Gram compression:
+
+\[
 P_R=2,
-qquad
-P_E=1,
-]
-
-while retaining distinct directed residual blocks. Therefore equal (K^TK) does not imply equal directed phase/operator dynamics.
-
-Current cymatics test-file size:
-
-\[
-\boxed{36\text{ tests}}
-\]
-
-The phase-origin conjugacy layer is also executable:
-
-\[
-T_{\rm joint}^{(s)}=G_sT_{\rm joint}G_s^T,
 \qquad
-\mathcal C^{(s)}=G_s\mathcal CG_s^T.
+P_E=1.
 \]
 
-For the ARPL-30 synthetic carrier, shifts \(s\in\{1,2,7,13\}\) are checked entry-by-entry. Directed-residual and coupling-energy phase profiles rotate cyclically by the same shift, while \(P_R\), \(P_E\), and the full period hierarchy remain invariant.
+Therefore equality of \(K^TK\) must not be promoted to equality of directed dynamics.
+
+### 14.6 Fourier spectral compression
+
+If
+
+\[
+q=P_E\mid L,
+\]
+
+the coupling-energy Fourier support lies at multiples of \(L/q\), and phase characters can mix only within cosets
+
+\[
+C_r
+=
+\left\{
+r+m\frac Lq
+\pmod L
+:
+m=0,\ldots,q-1
+\right\}.
+\]
+
+Thus
+
+\[
+\boxed{
+\text{phase-character block size}
+\le
+P_E.
+}
+\]
+
+For the synthetic ARPL-30 carrier \(P_E=2\), recovering the 15 pairs \((k,k+15)\). For identity actions \(P_E=1\), all Fourier blocks are singletons.
+
+Canonical receipt:
+
+\`docs/VALIDATION_COUPLING_PERIOD_FOURIER_SELECTION_20260928.md\`.
+
+### 14.7 Phase-origin conjugacy
+
+For a common target translation \(L_s=L.\operatorname{shift\_targets}(-s)\), let \(G_s\) translate the phase coordinate. Then
+
+\[
+T_{\rm joint}^{(s)}
+=
+G_sT_{\rm joint}G_s^T,
+\]
+
+\[
+K^{(s)}
+=
+G_sKG_s^T,
+\]
+
+and
+
+\[
+\boxed{
+\mathcal C^{(s)}
+=
+G_s\mathcal C G_s^T.
+}
+\]
+
+Therefore the full finite spectrum, multiplicities, characteristic polynomial, \(P_R\), \(P_E\), and Fourier-coset structure are invariant under common phase-origin translation.
+
+The branch test covers shifts
+
+\[
+s\in\{1,2,7,13\}.
+\]
 
 Receipt:
 
-`docs/VALIDATION_COUPLING_PERIOD_FOURIER_SELECTION_20260928.md`.
+\`docs/VALIDATION_CYMATICS_PHASE_ORIGIN_CONJUGACY_20260928.md\`.
+
+### 14.8 Characteristic factorization and gap
+
+The characteristic polynomial factorizes exactly as
+
+\[
+\chi_{\mathcal C}(z)
+=
+\chi_{\rm triv}(z)\chi_{\rm std}(z),
+\]
+
+with
+
+\[
+\chi_{\rm triv}(z)
+=
+(z-E_0^{\rm triv})
+(z-E_{15}^{\rm triv})
+\prod_{k=1}^{14}
+(z-E_k^{\rm triv})^2,
+\]
+
+and
+
+\[
+\chi_{\rm std}(z)
+=
+q_0(z)^2
+\prod_{k=1}^{7}
+q_k(z)^4,
+\qquad
+q_k(z)=\det(zI_2-B_k).
+\]
+
+For unit coefficients,
+
+\[
+\boxed{
+\dim\ker\mathcal C=1
+}
+\]
+
+and
+
+\[
+\boxed{
+\operatorname{gap}(\mathcal C)=1
+}
+\]
+
+with gap multiplicity \(2\). The standard sector begins at \(4\).
+
+The eigenvalue \(4\) has total multiplicity \(3\): one trivial parity mode and two standard-state modes.
+
+Receipt:
+
+\`docs/VALIDATION_CYMATICS_CHARACTERISTIC_FACTORIZATION_20260928.md\`.
+
+### 14.9 Current validation state
+
+Historical compatible local cymatics slices recorded during this branch include:
+
+\[
+14/14,\qquad
+18/18,\qquad
+22/22,\qquad
+26/26
+\]
+
+PASS at their respective snapshots.
+
+The current branch test file now contains
+
+\[
+\boxed{37\text{ cymatics tests}}.
+\]
+
+The newer tests include period hierarchy, generic periodic masks, directed-residual/Gram separation, phase-origin conjugacy, and spectral-gap/multiplicity contracts.
+
+Because the current execution container still cannot obtain an exact full GitHub checkout through repository network transport, the current state is:
+
+\[
+\boxed{
+\text{THEOREM / ALGEBRAIC DERIVATIONS = PASS}
+}
+\]
+
+\[
+\boxed{
+\text{CURRENT CYMATICS STATIC CONTRACT = PASS}
+}
+\]
+
+\[
+\boxed{
+\text{EXACT CURRENT-BLOB 37/37 PYTEST = OPEN}_{\rm INFRA}
+}
+\]
+
+\[
+\boxed{
+\text{FULL BIONTOLOGY BRANCH REGRESSION = OPEN}_{\rm INFRA}.
+}
+\]
+
+GitHub Actions are not used or claimed.
+
+### 14.10 Merge boundary
+
+The feature branch remains ahead of \`main\` and is not merge-ready until the exact current test blob and the complete BIONTOLOGY regression suite execute successfully.
+
+No merge to \`main\` is implied.
