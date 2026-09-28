@@ -680,3 +680,74 @@ Current theorem receipt:
 `docs/VALIDATION_COUPLING_PERIOD_FOURIER_SELECTION_20260928.md`.
 
 Exact full-branch pytest remains infrastructure-open because the current execution container cannot establish GitHub network transport. GitHub Actions are not used.
+
+
+### Directed residual versus coupling energy
+
+The coupling layer now distinguishes the phase-aligned directed residual
+
+[
+R_t=A_t-A_{m ref}
+]
+
+from its PSD Gram energy
+
+[
+C_t=R_t^TR_t.
+]
+
+On the declared closed validation domain:
+
+[
+oxed{
+P_R=P_{m behavior}.
+}
+]
+
+Because the Gram map is many-to-one,
+
+[
+oxed{
+P_Emid P_R
+}
+]
+
+with strict compression possible.
+
+The refined hierarchy is
+
+[
+oxed{
+P_E
+mid
+P_R
+=
+P_{m behavior}
+mid
+P_{m word}
+mid
+P_{m phase}.
+}
+]
+
+The current `coupling_period` field denotes (P_E), because (P_E) controls the Fourier block size of the PSD coupling-energy term.
+
+A finite orientation-loss control gives
+
+[
+P_R=2,
+qquad
+P_E=1,
+]
+
+while retaining distinct directed residual blocks. Therefore equal (K^TK) does not imply equal directed phase/operator dynamics.
+
+Current cymatics test-file size:
+
+[
+oxed{34	ext{ tests}}.
+]
+
+Receipt:
+
+`docs/VALIDATION_COUPLING_PERIOD_FOURIER_SELECTION_20260928.md`.
