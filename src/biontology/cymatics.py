@@ -2536,3 +2536,14 @@ def left_transform_residual_profile(
             transformed,
         ),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class ResidualPhaseKernelProfile:
+    clock_modulus: int
+    state_count: int
+    kernel: Matrix
+    exact_rank: int
+    lag_autocorrelation: tuple[Fraction, ...]
+    lag_autocorrelation_period: int
+    lag_harmonic_support: ExactHarmonicSupport
