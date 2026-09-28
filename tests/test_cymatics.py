@@ -1,4 +1,5 @@
 from fractions import Fraction
+from itertools import product
 from math import cos, pi, sin
 
 from biontology.control import (
@@ -1759,3 +1760,21 @@ def test_sector_harmonic_support_rejects_noninvariant_projector():
         raise AssertionError(
             "non-invariant sector projector must fail closed"
         )
+
+
+def test_exact_harmonic_support_generates_its_minimal_period_on_small_scalar_fields():
+    alphabet = (-1, 0, 1)
+
+    for clock in range(1, 7):
+        for values in product(alphabet, repeat=clock):
+            field = tuple(
+                ((value,),)
+                for value in values
+            )
+            support = exact_matrix_harmonic_support(field)
+
+            assert support.support_generates_minimal_period
+            assert support.mixing_component_size == support.minimal_period
+            assert len(support.mixing_components) == (
+                support.clock_modulus // support.minimal_period
+            )
