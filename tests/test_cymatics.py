@@ -14,6 +14,7 @@ from biontology.cymatics import (
     combined_periodic_fourier_cosets,
     commutator_residual,
     coupling_energy_phase_profile,
+    coupling_residual_phase_profile,
     cymatic_response_tensor,
     fixed_word_transition_matrix,
     identity_matrix,
@@ -1349,3 +1350,81 @@ def test_phase_origin_translation_conjugates_full_cymatic_operator_exactly():
             ),
             transpose(joint_translation),
         )
+
+
+def test_directed_residual_period_can_exceed_energy_period():
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("q2", 2, target=0),
+            PhaseChannel("q3", 3, target=0),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+        ),
+    )
+    states = (state(0), state(1), state(2))
+
+    behavior = quotient_phase_word_graph_by_behavior(
+        controller,
+        states,
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        states,
+        reference_word=(),
+    )
+    residual_profile = coupling_residual_phase_profile(report)
+    energy_profile = coupling_energy_phase_profile(report)
+
+    assert behavior.behavioral_period == 2
+    assert residual_profile.minimal_period == 2
+    assert energy_profile.minimal_period == 1
+
+    assert residual_profile.phase_blocks[0] != residual_profile.phase_blocks[1]
+    assert all(
+        block == energy_profile.phase_blocks[0]
+        for block in energy_profile.phase_blocks
+    )
+
+
+def test_directed_residual_period_matches_behavior_period_on_matched_arpl30_fixture():
+    identity = Operator("I", lambda current: current)
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+            PhaseOrderBinding(identity, 2),
+        ),
+    )
+    states = (state(0), state(1), state(2))
+
+    behavior = quotient_phase_word_graph_by_behavior(
+        controller,
+        states,
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        states,
+    )
+    residual_profile = coupling_residual_phase_profile(report)
+    energy_profile = coupling_energy_phase_profile(report)
+
+    assert behavior.behavioral_period == 2
+    assert residual_profile.minimal_period == behavior.behavioral_period
+    assert energy_profile.minimal_period == 2
