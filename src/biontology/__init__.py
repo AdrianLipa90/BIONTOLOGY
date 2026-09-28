@@ -78,9 +78,69 @@ __all__ += [
 ]
 
 
-from .integrations.arpl import ARPLChannelRecord, ARPLPhaseBridge
+from .integrations.arpl import ARPLChannelRecord, ARPLPhaseBridge, ARPL_RECORD_SCHEMA
 
 __all__ += [
     "ARPLChannelRecord",
+    "ARPL_RECORD_SCHEMA",
     "ARPLPhaseBridge",
+]
+
+
+from .experiments import (
+    MatchedPermutationExperiment,
+    MatchedPermutationOutcome,
+    run_matched_permutation_experiment,
+)
+
+__all__ += [
+    "MatchedPermutationExperiment",
+    "MatchedPermutationOutcome",
+    "run_matched_permutation_experiment",
+]
+
+
+from .chromosome_phase import (
+    ChromosomeOrderComparison,
+    ChromosomePhaseBinding,
+    ChromosomePhaseRun,
+    build_chromosome_phase_controller,
+    compare_chromosome_phase_to_control,
+    run_chromosome_matched_permutation_experiment,
+    run_chromosome_phase,
+)
+
+__all__ += [
+    "ChromosomeOrderComparison",
+    "ChromosomePhaseBinding",
+    "ChromosomePhaseRun",
+    "build_chromosome_phase_controller",
+    "compare_chromosome_phase_to_control",
+    "run_chromosome_matched_permutation_experiment",
+    "run_chromosome_phase",
+]
+
+
+from .braid import (
+    BraidRepresentationReport,
+    BraidValidationReport,
+    InverseRelationResult,
+    OperatorRelationResult,
+    check_braid_relation,
+    check_commutation_relation,
+    check_inverse_pair,
+    validate_braid_relations,
+    validate_braid_representation,
+)
+
+__all__ += [
+    "BraidRepresentationReport",
+    "BraidValidationReport",
+    "InverseRelationResult",
+    "OperatorRelationResult",
+    "check_braid_relation",
+    "check_commutation_relation",
+    "check_inverse_pair",
+    "validate_braid_relations",
+    "validate_braid_representation",
 ]
