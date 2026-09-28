@@ -91,3 +91,36 @@ Noncommuting ordered operator words are not automatically braid representations.
 **T12 — Clock preservation.** For an imported record family, the BIONTOLOGY refinement tower is exactly the LCM tower of the imported ARPL periods. EXECUTABLE / BY CONSTRUCTION.
 
 **H6 — Cross-repository commuting bridge.** A future On-Primes exporter and BIONTOLOGY importer can be validated by commuting-diagram tests showing that On-Primes period/phase outputs and BIONTOLOGY PhaseObservation results agree on the same declared arithmetic inputs. OPEN UNTIL CROSS-REPO TESTED.
+
+
+## Cross-repository ARPL commuting fixture v0.2
+
+**T13 — Shared bridge artifact identity.** The ARPL channel-record JSON Schema and the canonical \(h=6,\ p\in\{5,7,11\}\) fixture are byte-identical in BIONTOLOGY and On-Primes. The matching Git blob SHA values are:
+- schema: b748befa82d4d4f9ee0ba363b766b4dea3dd7332;
+- fixture: c6d7e4ebf49aeac32d92bbb44d30d5a1dc6401d1.
+VALIDATED / CROSS-REPO ARTIFACT IDENTITY.
+
+**T14 — Canonical fixture commuting diagram.** For \(h=6\) and channels \(p=5,7,11\), independent arithmetic evaluation gives
+\[
+(e_p,\rho_p,w_p)
+=
+(2,1,2),\ (3,1,4/3),\ (5,2,8/7).
+\]
+The versioned On-Primes fixture carries exactly these values, and the BIONTOLOGY importer reconstructs the common-clock tower
+\[
+2\to6\to30
+\]
+with branching
+\[
+2,3,5,
+\]
+and hit vectors
+\[
+r=1:\ (1,1,0),\qquad
+r=2:\ (0,0,1).
+\]
+VALIDATED FOR THE DECLARED FIXTURE.
+
+**T15 — Canonical import fail-closed rule.** A cross-repository record with an unsupported schema version, missing required fields, non-positive correction denominator, or noncanonical target phase outside \([0,e_p)\) is rejected rather than normalized or silently repaired. EXECUTABLE / PROVENANCE-SAFE.
+
+**H6 remains OPEN globally.** T14 validates one canonical commuting fixture, not every active ARPL channel or every \(h\). Promotion of the general bridge requires broader generated cross-repository agreement tests.
