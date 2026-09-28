@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AdrianLipa90/BIONTOLOGY/schemas/arpl-channel-record-v1.schema.json",
+  "title": "BIONTOLOGY ARPL Channel Record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "prime",
+    "period",
+    "target_phase",
+    "correction_numerator",
+    "correction_denominator",
+    "provenance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "biontology.arpl-channel-record/v1"
+    },
+    "prime": {
+      "type": "integer",
+      "minimum": 5
+    },
+    "period": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "target_phase": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "correction_numerator": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "correction_denominator": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "provenance": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

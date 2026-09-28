@@ -91,3 +91,212 @@ Noncommuting ordered operator words are not automatically braid representations.
 **T12 — Clock preservation.** For an imported record family, the BIONTOLOGY refinement tower is exactly the LCM tower of the imported ARPL periods. EXECUTABLE / BY CONSTRUCTION.
 
 **H6 — Cross-repository commuting bridge.** A future On-Primes exporter and BIONTOLOGY importer can be validated by commuting-diagram tests showing that On-Primes period/phase outputs and BIONTOLOGY PhaseObservation results agree on the same declared arithmetic inputs. OPEN UNTIL CROSS-REPO TESTED.
+
+
+## Cross-repository ARPL commuting fixture v0.2
+
+**T13 — Shared bridge artifact identity.** The ARPL channel-record JSON Schema and the canonical \(h=6,\ p\in\{5,7,11\}\) fixture are byte-identical in BIONTOLOGY and On-Primes. The matching Git blob SHA values are:
+- schema: b748befa82d4d4f9ee0ba363b766b4dea3dd7332;
+- fixture: c6d7e4ebf49aeac32d92bbb44d30d5a1dc6401d1.
+VALIDATED / CROSS-REPO ARTIFACT IDENTITY.
+
+**T14 — Canonical fixture commuting diagram.** For \(h=6\) and channels \(p=5,7,11\), independent arithmetic evaluation gives
+\[
+(e_p,\rho_p,w_p)
+=
+(2,1,2),\ (3,1,4/3),\ (5,2,8/7).
+\]
+The versioned On-Primes fixture carries exactly these values, and the BIONTOLOGY importer reconstructs the common-clock tower
+\[
+2\to6\to30
+\]
+with branching
+\[
+2,3,5,
+\]
+and hit vectors
+\[
+r=1:\ (1,1,0),\qquad
+r=2:\ (0,0,1).
+\]
+VALIDATED FOR THE DECLARED FIXTURE.
+
+**T15 — Canonical import fail-closed rule.** A cross-repository record with an unsupported schema version, missing required fields, non-positive correction denominator, or noncanonical target phase outside \([0,e_p)\) is rejected rather than normalized or silently repaired. EXECUTABLE / PROVENANCE-SAFE.
+
+**H6 remains OPEN globally.** T14 validates one canonical commuting fixture, not every active ARPL channel or every \(h\). Promotion of the general bridge requires broader generated cross-repository agreement tests.
+
+
+## Matched permutation experiment harness v0.2
+
+**D10 — Exhaustive matched permutation null.** For a frozen set of \(n\) concrete operator occurrences, the experiment harness enumerates every occurrence-index permutation when \(n!\) is below the declared safety cap. Every candidate therefore preserves the exact operator multiset.
+
+**T16 — Null-space completeness under the cap.** When exhaustive enumeration is allowed, the control set contains all matched occurrence-order permutations except the phase-selected permutation itself. EXECUTABLE / BY CONSTRUCTION.
+
+**T17 — Metric-direction sensitivity is explicit, not hidden.** In the reference three-operator fixture, the phase-selected word has score \(1\) under relation count. If larger relation count is declared better, three matched controls beat phase and two tie it. If smaller relation count is declared better, no control beats phase but two still tie it. VERIFIED REFERENCE COUNTEREXAMPLE TO AUTOMATIC PHASE SUPERIORITY.
+
+**T18 — Factorial and nonfinite guards.** The harness rejects an exhaustive permutation space above its declared cap and rejects nonfinite metric outputs. EXECUTABLE / FAIL-CLOSED.
+
+**H5 remains OPEN.** The experiment harness operationalizes a fair test of phase-order utility; it does not establish utility. Any promotion requires a preregistered metric, direction, domain, and matched control policy before outcomes are inspected.
+
+
+## Chromosome D/I/T/R exhaustive matched null v0.2
+
+**T19 — Full D/I/T/R permutation coverage.** The reference chromosome phase harness evaluates all \(4!=24\) matched D/I/T/R occurrence-order permutations from the same source chromosome and the same concrete lifted operators. EXECUTABLE / EXHAUSTIVE UNDER THE DECLARED FIXTURE.
+
+**T20 — Structural diversity of the reference D/I/T/R null.** Independent exhaustive enumeration of the declared fixture yields 18 distinct chromosome structures across the 24 matched permutations. VERIFIED REFERENCE RESULT.
+
+**T21 — No unique phase optimum under segment-count metric.** For the current phase observation, the selected word is \(R,T,D,I\) and produces 6 segments. Under segment-count maximize, no control is better but 11 controls tie and 12 are worse. Under segment-count minimize, 12 controls are better and 11 tie. Therefore the phase word is not uniquely optimal under either direction. VERIFIED REFERENCE COUNTEREXAMPLE.
+
+**H5 remains OPEN.** The D/I/T/R toy domain demonstrates order sensitivity and matched-null evaluation, not biological advantage or universal phase utility.
+
+
+## Explicit braid validation gate v0.2
+
+**D11 — State-domain Artin relation check.** For declared operators \(A,B\) and a declared relational state \(x\), the executable gate compares the structural outcomes of
+\[
+ABA(x)
+\quad\text{and}\quad
+BAB(x).
+\]
+Equality is evaluated on structural signature, not transformation history.
+
+**T22 — Reference adjacent transpositions satisfy the Artin relation.** On the declared four-segment chromosome state, adjacent transposition operators \(\sigma_1,\sigma_2,\sigma_3\) satisfy
+\[
+\sigma_i\sigma_{i+1}\sigma_i
+=
+\sigma_{i+1}\sigma_i\sigma_{i+1}
+\]
+for adjacent pairs, and \(\sigma_1,\sigma_3\) commute. VERIFIED ON THE DECLARED TEST DOMAIN.
+
+**T23 — Bad-generator rejection.** A deliberately incompatible rotation generator fails the adjacent Artin relation against \(\sigma_1\), and the validation report records the failure. VERIFIED NEGATIVE CONTROL.
+
+**T24 — Finite-domain braid report.** The validator records all adjacent braid failures and distant commutation failures over the supplied finite state set and returns PASS only when both failure sets are empty. EXECUTABLE / FAIL-CLOSED.
+
+### Braid promotion boundary
+
+A finite-domain PASS verifies the Artin relations only on the supplied validation states. It does not by itself prove generator invertibility, faithfulness, or a global braid-group representation on an unrestricted state space.
+
+
+## Finite-domain braid representation gate v0.2
+
+**D12 — Supplied inverse pair.** A candidate braid generator is paired with a declared inverse operator and tested in both orders on every declared validation state.
+
+**T25 — Two-sided inverse gate.** The executable checker requires
+\[
+g^{-1}g(x)=x
+\quad\text{and}\quad
+gg^{-1}(x)=x
+\]
+at the structural-signature level on every supplied state. EXECUTABLE / FINITE-DOMAIN.
+
+**T26 — Reference adjacent-swap representation PASS.** On the declared four-segment chromosome states, \(\sigma_1,\sigma_2,\sigma_3\) satisfy the Artin relations, distant commutation, and two-sided invertibility with \(\sigma_i^{-1}=\sigma_i\). VERIFIED ON THE DECLARED FINITE DOMAIN.
+
+**T27 — Wrong-inverse negative control.** Supplying the incompatible rotation operator as the inverse of \(\sigma_1\) produces an inverse failure and the representation report returns FAIL. VERIFIED NEGATIVE CONTROL.
+
+### Promotion terminology
+
+When T22--T27 pass on a declared finite invariant test domain, the correct wording is: **validated braid representation on the declared finite domain**. Global or faithful braid-group representation remains a stronger claim requiring proof beyond finite regression.
+
+
+## Multi-h cross-repository ARPL corpus v0.2
+
+**T28 — Multi-h artifact identity.** The canonical bridge corpus arpl_multih_corpus_v1.json is byte-identical in On-Primes and BIONTOLOGY, with Git blob SHA 7093262e1a8f737e583e890f9f48c3ff3a4ae068. The corpus contains 5 base separations and 26 active channel records. VALIDATED / CROSS-REPO ARTIFACT IDENTITY.
+
+**T29 — Multi-h finite commuting validation.** For
+\[
+h\in\{6,12,18,30,42\},
+\]
+the declared active-channel records were independently recomputed from the ARPL definitions. All 26 tuples
+\[
+(p,e_p,\rho_p,w_p)
+\]
+match the corpus exactly, as do every declared cumulative LCM modulus, branching factor, and probe hit vector. VALIDATED ON THE DECLARED 5-CASE / 26-CHANNEL CORPUS.
+
+**T30 — Self-checking case validation.** BIONTOLOGY now reconstructs each imported case from its channel records and verifies declared prime labels, refinement moduli, branching factors, and boolean probe hit vectors. Corrupted clock and probe negative controls return explicit validation failures. EXECUTABLE / FAIL-CLOSED.
+
+**H6 status update.** The cross-repository bridge is now validated on a multi-h, multi-channel finite corpus rather than a single fixture. A universal all-h, all-active-channel commuting theorem remains OPEN.
+
+
+## Phase-selected operator word graph v0.2
+
+**D13 — Phase word graph.** For a finite phase law with common modulus \(L\) and a matched phase-word controller, the exact word orbit is the length-\(L\) sequence of operator-occurrence permutations selected at integer phase ticks \(r=0,\ldots,L-1\).
+
+**T31 — Finite exact word dynamics.** The phase-selected operator-order sequence is periodic with period dividing the common phase modulus \(L\). The executable graph computes its minimal period, distinct permutation nodes, cyclic one-step transition edges, and exact rational node/edge masses. EXECUTABLE / FINITE EXACT.
+
+**T32 — Word-graph mass normalization.** Over one common phase clock, node occurrence masses and cyclic transition masses each sum exactly to \(1\). EXECUTABLE / BY COUNTING.
+
+**T33 — Canonical ARPL three-channel graph.** For the validated \(h=6\) channels \(p=5,7,11\), periods \(2,3,5\), targets \(1,1,2\), and one operator occurrence bound to each channel, the reference phase-ranking policy produces common modulus \(30\), minimal word period \(30\), and exactly four operator permutations with counts \(9,6,9,6\), hence masses \(3/10,1/5,3/10,1/5\). VERIFIED REFERENCE RESULT.
+
+**T34 — Phase-clock compression is observable-dependent.** A nontrivial phase clock need not generate equally complex operator-word dynamics: with one bound operator and modulus \(5\), the phase clock has \(L=5\) while the operator-word orbit has minimal period \(1\). VERIFIED REFERENCE RESULT.
+
+### Graph interpretation boundary
+
+The phase word graph is a finite deterministic quotient of the declared modular phase clock under a declared controller policy. It is not automatically a physical state graph, a biological mechanism, or a faithful representation of the underlying phase space.
+
+
+## Finite-domain behavioral quotient of the phase word graph v0.2
+
+**D14 — Behavioral equivalence on a declared validation domain.** Two phase-selected operator-occurrence permutations are behaviorally equivalent on a finite validation state set when they produce identical structural signatures on every supplied state.
+
+**T35 — Behavioral quotient construction.** The executable quotient groups phase-word nodes by this finite-domain behavioral equivalence relation and aggregates exact node and transition masses between the resulting classes. EXECUTABLE / FINITE-DOMAIN EXACT.
+
+**T36 — Syntactic diversity can collapse completely.** In the three-channel reference word graph with four distinct phase-selected permutations, replacing the bound operators by structural identity operators yields one behavioral class with total mass \(1\). VERIFIED REFERENCE RESULT.
+
+**T37 — Noncommuting path memory survives behavioral quotienting.** For a two-operator ADD/BRIDGE fixture on a declared relational state, the phase clock produces the two permutations \(AB\) and \(BA\) with equal mass \(1/2\), and the two words remain in distinct behavioral classes because their structural outcomes differ. VERIFIED REFERENCE RESULT.
+
+**T38 — Behavioral compression is domain-dependent.** The ratio
+\[
+\frac{\#\text{behavior classes}}{\#\text{distinct phase-selected words}}
+\]
+is computed only relative to the supplied validation states. A finite-domain collapse does not prove global operator equivalence, while finite-domain separation is sufficient to witness path-sensitive behavior on that domain.
+
+### Quotient boundary
+
+Behavioral equivalence is an observational equivalence on the declared validation domain. It must not be promoted to equality of operators, algebraic identities on unrestricted states, or biological/physical equivalence without a separate proof.
+
+
+## Phase-driven braid-word graph gate v0.2
+
+**D15 — Phase-braid word gate.** A phase-selected operator word is admitted to braid terminology on a declared validation domain only when every bound operator occurrence is identity-equal to a member of a generator family that passes the finite-domain Artin, distant-commutation, and supplied-inverse representation gate.
+
+**T39 — Combined representation/word/behavior report.** The executable phase-braid validator returns the finite-domain braid representation report, the exact phase-selected word graph, the behavioral quotient on the same validation states, and explicit generator-binding failures. PASS requires the braid representation gate and zero binding failures. EXECUTABLE / FAIL-CLOSED.
+
+**T40 — Reference phase-driven braid orbit.** Binding the validated adjacent swaps \(\sigma_1,\sigma_2,\sigma_3\) to the canonical \(2,3,5\) phase channels produces a common clock \(L=30\), four distinct phase-selected braid words, and four distinct behavioral classes on the declared four-segment chromosome validation states. VERIFIED FINITE-DOMAIN RESULT.
+
+**T41 — Unvalidated binding rejection.** If a phase controller binds an operator occurrence that is not identity-equal to any generator in the validated braid family, the phase-braid report returns FAIL even when the supplied generator representation itself passes. VERIFIED NEGATIVE CONTROL.
+
+### Braid-word boundary
+
+This gate licenses the wording phase-selected braid words only relative to the declared finite-domain representation. It does not establish faithfulness, global representation on arbitrary states, physical braiding, quasiparticles, or a biological braid mechanism.
+
+
+## Phase-to-behavior addressing v0.2
+
+**D16 — Behavioral phase address.** On a declared finite validation domain, every phase tick in the common clock is assigned to the behavioral equivalence class of its phase-selected operator word.
+
+**T42 — Exact tick-to-behavior map.** The behavioral quotient now records the class identifier at every phase tick and computes the minimal period of this class sequence. The behavioral period divides the full common phase modulus. EXECUTABLE / FINITE EXACT.
+
+**T43 — Complete behavioral clock collapse.** In the canonical three-channel reference controller with structural identity operators, the phase clock has modulus \(30\), the syntactic word period is \(30\), but every tick belongs to one behavioral class and the behavioral period is \(1\). VERIFIED REFERENCE RESULT.
+
+**T44 — Partial behavioral clock compression under path memory.** In the two-channel ADD/BRIDGE reference fixture, the common phase clock has modulus \(6\), two word/behavior classes alternate, and the behavioral period is \(2\). Thus the finite-domain behavior clock compresses by \(2/6=1/3\) while still witnessing path-sensitive dynamics. VERIFIED REFERENCE RESULT.
+
+**T45 — No behavioral period compression in the reference phase-braid fixture.** For the validated \(\sigma_1,\sigma_2,\sigma_3\) adjacent-swap representation bound to the canonical \(2,3,5\) channels, the common phase modulus, syntactic word period, and finite-domain behavioral period are all \(30\). VERIFIED REFERENCE RESULT.
+
+### Addressing boundary
+
+A behavioral phase address is defined relative to a declared controller and validation state set. It is not a universal memory address, a physical phase register, or a biological code without a separate domain theorem.
+
+
+## Invariant-domain braid representation correction v0.2
+
+**T46 — Finite-domain invariance gate.** A BIONTOLOGY braid representation report now requires the supplied finite domain to be closed under every declared generator and supplied inverse at the structural-signature level. Closure failures are reported explicitly as \((\text{state index},\text{generator index},\text{direction})\). EXECUTABLE / FAIL-CLOSED.
+
+**T47 — Exhaustive 24-state adjacent-swap representation PASS.** For the complete permutation domain of four distinct chromosome segments, containing all \(4!=24\) ordered states, the adjacent transpositions \(\sigma_1,\sigma_2,\sigma_3\) satisfy the Artin relations, distant commutation, two-sided self-inverse identities, and finite-domain closure. VERIFIED EXHAUSTIVELY ON THE DECLARED INVARIANT DOMAIN.
+
+**T48 — Wrong-inverse isolation on the invariant domain.** On the same 24-state domain, using the rotation operator as the supplied inverse of \(\sigma_1\) preserves domain closure but fails the inverse relation on all 24 states. This isolates inverse failure from closure failure. VERIFIED NEGATIVE CONTROL.
+
+**T49 — Sampled relation checks do not imply a representation on the sample set.** A singleton chromosome state passes the vacuous one-generator Artin relation and the structural two-sided self-inverse check for \(\sigma_1\), but fails the invariant-domain closure gate because \(\sigma_1(x)\) leaves the singleton set. VERIFIED NEGATIVE CONTROL.
+
+### Terminology correction
+
+The phrase validated braid representation on a declared finite domain is reserved for domains that pass T46 in addition to Artin, distant-commutation, and inverse checks. Earlier finite-state relation checks remain valid relation tests but are not by themselves representation-on-domain proofs.
