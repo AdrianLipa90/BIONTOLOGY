@@ -1,0 +1,299 @@
+# BIONTOLOGY v0.2 — Current Status
+
+Date: 2026-09-28
+Branch: feat/relational-phase-core-v0.2
+
+This file is the compact state map for the current v0.2 branch.
+Detailed proofs, tests, receipts, and boundaries remain in their dedicated files.
+
+## 1. Architecture
+
+Current executable flow:
+
+\[
+\boxed{
+\text{RelationalState}
+\leftrightarrow
+\text{Operator word}
+}
+\]
+
+with the phase/control extension
+
+\[
+\boxed{
+\text{domain record}
+\to
+\text{PhaseObservation}
+\to
+\text{matched operator permutation}
+\to
+\text{RelationalState}.
+}
+\]
+
+The current modules are:
+
+- src/biontology/core.py — relational states, operators, ordered histories;
+- src/biontology/phase.py — exact modular phases, CRT, common-clock refinement, finite orbit tracing;
+- src/biontology/adapters.py — typed one-way domain adapters;
+- src/biontology/control.py — matched phase-word ordering and A/B control;
+- src/biontology/integrations/arpl.py — versioned On-Primes record ingestion and self-checking case validation;
+- src/biontology/word_graph.py — phase-selected word graph, behavioral quotient, behavioral addressing;
+- src/biontology/braid.py — Artin, distant-commutation, inverse, invariant-domain, and phase-braid admission gates;
+- src/biontology/chromosome_phase.py — finite D/I/T/R reference experiments.
+
+## 2. Validated exact representation layer
+
+Validated:
+
+- exact modular phase states in \(\mathbb Z/q\mathbb Z\);
+- generalized CRT compatibility;
+- exact finite joint-hit density;
+- cumulative LCM phase clocks;
+- exact branching factors;
+- finite deterministic prefix/cycle decomposition;
+- exact rational channel weights;
+- typed fail-closed domain adapter boundary.
+
+These results are representation/dynamics infrastructure. They are not claims about physical carriers or universal biology.
+
+## 3. On-Primes / ARPL bridge
+
+Current direction:
+
+\[
+\boxed{
+\text{On-Primes}
+\longrightarrow
+\text{versioned plain records}
+\longrightarrow
+\text{BIONTOLOGY}.
+}
+\]
+
+No reverse package dependency is introduced.
+
+Shared record schema:
+
+biontology.arpl-channel-record/v1
+
+The shared multi-h corpus is byte-identical across both repositories:
+
+Git blob SHA:
+
+7093262e1a8f737e583e890f9f48c3ff3a4ae068
+
+Coverage:
+
+\[
+h\in\{6,12,18,30,42\}
+\]
+
+with 26 active channel records.
+
+Validated on that corpus:
+
+- every \((p,e_p,\rho_p,w_p)\) record;
+- cumulative LCM moduli;
+- refinement branching;
+- selected phase-hit probe vectors;
+- fail-closed detection of corrupted clock/probe payloads.
+
+Status:
+
+\[
+\boxed{
+\text{finite multi-}h\text{ commuting record bridge: VALIDATED}
+}
+\]
+
+Universal all-\(h\), all-active-channel commuting theorem:
+
+\[
+\boxed{\text{OPEN}}.
+\]
+
+## 4. Matched phase-word control
+
+The controller may only permute a frozen multiset of concrete operator occurrences.
+
+Therefore a phase-selected word and its null control must satisfy:
+
+\[
+\boxed{
+\operatorname{Multiset}(w_{\phi})
+=
+\operatorname{Multiset}(w_0).
+}
+\]
+
+Unmatched controls fail closed.
+
+Validated:
+
+- exact circular phase-to-target ranking;
+- duplicate operator occurrence preservation;
+- append-only execution history;
+- exhaustive matched-permutation controls under the declared factorial cap;
+- explicit metric-direction preregistration boundary.
+
+Phase utility itself remains an empirical hypothesis:
+
+\[
+\boxed{\text{H5 OPEN}}.
+\]
+
+## 5. Three distinct finite periods
+
+The executable stack tracks separately:
+
+\[
+\boxed{
+P_{\rm phase}
+\to
+P_{\rm word}
+\to
+P_{\rm behavior}.
+}
+\]
+
+They can differ.
+
+Validated examples include:
+
+- one-operator clock: nontrivial phase period but word period \(1\);
+- identity three-operator fixture: phase/word period \(30\), behavioral period \(1\);
+- path-memory ADD/BRIDGE fixture: phase modulus \(6\), behavioral period \(2\);
+- validated phase-braid fixture: all three periods equal \(30\).
+
+This distinction is mandatory in later claims.
+
+## 6. Behavioral quotient
+
+Operator words are grouped only relative to a declared validation state domain.
+
+Validated:
+
+- syntactically distinct words may collapse to one behavioral class;
+- noncommuting path-memory words may remain behaviorally distinct;
+- behavioral phase addresses can be computed exactly over the finite common clock.
+
+Finite-domain behavioral equivalence is not global operator equality.
+
+## 7. Braid gate
+
+Braid terminology is admitted only after all of the following pass on the same declared finite invariant domain:
+
+1. adjacent Artin relations;
+2. distant-generator commutation;
+3. two-sided supplied inverses;
+4. generator/inverse closure of the domain;
+5. phase-word bindings refer only to validated generators.
+
+Reference invariant domain:
+
+all
+
+\[
+4!=24
+\]
+
+permutations of four distinct chromosome segments.
+
+Adjacent transpositions
+
+\[
+\sigma_1,\sigma_2,\sigma_3
+\]
+
+pass exhaustively on this domain.
+
+Negative controls isolate:
+
+- Artin failure;
+- inverse failure;
+- invariant-domain closure failure;
+- unvalidated phase binding.
+
+Correct terminology:
+
+\[
+\boxed{
+\text{validated braid representation on the declared finite invariant domain}.
+}
+\]
+
+Not established:
+
+- faithfulness;
+- unrestricted global representation;
+- physical braiding;
+- biological braid mechanism.
+
+## 8. Current no-go boundaries
+
+The active no-go ledger forbids promotion from:
+
+- graph encodability to dynamical isomorphism;
+- numerical similarity to theorem;
+- software phase code to physical carrier;
+- structural toy model to biological evidence;
+- unmatched controls to order claims;
+- post-hoc metric direction to phase utility;
+- syntactic word diversity to behavioral diversity;
+- phase-clock size to behavioral complexity;
+- finite relation checks without invariant-domain closure to representation language.
+
+## 9. Current open research gates
+
+### O1 — General ARPL bridge theorem
+
+Upgrade the finite multi-h corpus to a generated property theorem or broader systematically generated corpus.
+
+### O2 — Phase-order utility
+
+Identify a preregistered domain metric and test the phase policy against exhaustive or matched stochastic order controls.
+
+### O3 — Operator-layer commuting diagrams
+
+A shared phase encoding is not enough. Test whether translated operator actions commute across candidate domains.
+
+### O4 — Behavioral-layer commuting diagrams
+
+Test whether corresponding operator words preserve the declared behavioral quotient under cross-domain maps.
+
+### O5 — Global braid algebra
+
+Move beyond finite invariant regression only if generator action, closure, relations, inverses, and representation properties are proved on a mathematically declared unrestricted domain.
+
+## 10. Validation / infrastructure status
+
+Local and independent reconstructed slices recorded in the repository are PASS for the modules they declare.
+
+Observed GitHub Actions jobs on the current feature work repeatedly terminate before checkout/install/test and expose empty step arrays.
+
+Therefore:
+
+GITHUB_ACTIONS_EXECUTION = STARTUP_BLOCKED
+
+and no GitHub CI PASS is claimed from those runs.
+
+## 11. Source-of-truth files
+
+Use these in this order:
+
+1. docs/STATUS_V0_2.md — compact current state;
+2. CLAIMS.md — claim ledger;
+3. docs/NO_GO_LEDGER_V0_1.md — promotion/firewall rules;
+4. docs/ISOMORPHISM_PROGRAM_V0_1.md — cross-domain evidence ladder;
+5. docs/ARPL_BRIDGE_V0_2.md — arithmetic bridge;
+6. docs/PHASE_ORDER_CONTROL_V0_2.md — matched control;
+7. docs/BRAID_VALIDATION_V0_2.md — braid gate;
+8. validation receipts — concrete finite checks.
+
+## 12. Merge boundary
+
+This branch remains a feature branch.
+
+No merge to main is implied by this status file.
