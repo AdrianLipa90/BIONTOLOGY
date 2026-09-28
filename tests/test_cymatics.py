@@ -19,6 +19,7 @@ from biontology.cymatics import (
     coupling_residual_phase_profile,
     cyclic_support_sumset,
     cymatic_response_tensor,
+    exact_invariant_sector_harmonic_decomposition,
     exact_invariant_sector_harmonic_support,
     exact_matrix_harmonic_support,
     gram_harmonic_transfer_report,
@@ -1975,3 +1976,92 @@ def test_gram_harmonic_closure_exhaustive_small_scalar_fields():
                 residual_support.mixing_component_size
                 == residual_support.minimal_period
             )
+
+
+def test_exact_invariant_sector_decomposition_reconstructs_arpl30_global_support():
+    identity = Operator("I", lambda current: current)
+    left = permutation_operator("A", {0: 1, 1: 0, 2: 2})
+    right = permutation_operator("B", {0: 0, 1: 2, 2: 1})
+    law = RelationalPhaseLaw(
+        (
+            PhaseChannel("p5", 2, target=1),
+            PhaseChannel("p7", 3, target=1),
+            PhaseChannel("p11", 5, target=2),
+        )
+    )
+    controller = MatchedPhaseWordController(
+        law,
+        (
+            PhaseOrderBinding(left, 0),
+            PhaseOrderBinding(right, 1),
+            PhaseOrderBinding(identity, 2),
+        ),
+    )
+    report = phase_operator_coupling_report(
+        controller,
+        (state(0), state(1), state(2)),
+    )
+    profile = coupling_energy_phase_profile(report)
+    trivial, standard = three_state_permutation_irrep_projectors()
+
+    decomposition = exact_invariant_sector_harmonic_decomposition(
+        profile.phase_blocks,
+        (trivial, standard),
+    )
+
+    assert decomposition.global_support.minimal_period == 2
+    assert decomposition.sector_period_lcm == 2
+    assert tuple(
+        support.minimal_period
+        for support in decomposition.sector_supports
+    ) == (1, 2)
+    assert decomposition.support_union_indices == (0, 15)
+    assert decomposition.global_support.lifted_clock_indices == (0, 15)
+
+    assert decomposition.sector_supports[0].zero_field
+    assert decomposition.sector_supports[1].active_period_indices == (0, 1)
+
+
+def test_exact_invariant_sector_decomposition_fails_on_incomplete_or_overlapping_family():
+    field = (
+        (
+            (1, 0),
+            (0, 2),
+        ),
+        (
+            (2, 0),
+            (0, 3),
+        ),
+    )
+    left = (
+        (1, 0),
+        (0, 0),
+    )
+    right = (
+        (0, 0),
+        (0, 1),
+    )
+
+    try:
+        exact_invariant_sector_harmonic_decomposition(
+            field,
+            (left,),
+        )
+    except ValueError as exc:
+        assert "resolution of identity" in str(exc)
+    else:
+        raise AssertionError(
+            "incomplete projector family must fail closed"
+        )
+
+    try:
+        exact_invariant_sector_harmonic_decomposition(
+            field,
+            (left, left, right),
+        )
+    except ValueError as exc:
+        assert "orthogonal" in str(exc)
+    else:
+        raise AssertionError(
+            "overlapping projector family must fail closed"
+        )
