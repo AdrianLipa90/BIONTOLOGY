@@ -530,3 +530,134 @@ Its project-level consequence is sharper: the spectral compression problem is no
 ]
 
 Harmonic sparsity determines allowed selection edges, while the true component size is fixed by the reduced minimal period of the relevant invariant state sector.
+
+
+## 12. Complete invariant-sector direct sum
+
+Let
+
+[
+{P_a}
+]
+
+be a complete family of non-zero exact state projectors satisfying
+
+[
+P_a=P_a^T=P_a^2,
+]
+
+[
+P_aP_b=0
+quad(a
+e b),
+]
+
+[
+sum_aP_a=I,
+]
+
+and
+
+[
+[P_a,C_t]=0
+]
+
+for every phase block.
+
+Then
+
+[
+C_t
+=
+igoplus_a C_t^{(a)},
+qquad
+C_t^{(a)}=P_aC_tP_a.
+]
+
+Because the Fourier transform respects this direct sum,
+
+[
+oxed{
+S_{m global}
+=
+igcup_aS_a.
+}
+]
+
+If the sector fields have minimal periods (q_a), their common time sequence repeats exactly when every sector repeats. Hence
+
+[
+oxed{
+q_{m global}
+=
+operatorname{lcm}_a(q_a).
+}
+]
+
+The implementation exposes
+
+`InvariantSectorHarmonicDecomposition`
+
+and
+
+`exact_invariant_sector_harmonic_decomposition`.
+
+It verifies exact reconstruction of both the support union and period LCM, and fails closed for incomplete or overlapping projector families.
+
+### Generic control
+
+A two-dimensional diagonal matrix field was constructed with:
+
+[
+q_1=2,
+qquad
+q_2=3.
+]
+
+The complete projector decomposition gives
+
+[
+oxed{
+q_{m global}
+=
+operatorname{lcm}(2,3)
+=
+6.
+}
+]
+
+The global exact harmonic support equals the union of the two sector supports.
+
+### ARPL-30 control
+
+For the trivial and standard projectors,
+
+[
+(q_{m triv},q_{m std})
+=
+(1,2),
+]
+
+hence
+
+[
+q_{m global}
+=
+operatorname{lcm}(1,2)
+=
+2.
+]
+
+The exact support union is
+
+[
+arnothing
+cup
+{0,15}
+=
+{0,15}.
+]
+
+Thus the full period-two coupling is carried entirely by the standard state irrep.
+
+This is the exact state-space reason the protected trivial sector can have singleton Fourier blocks while the complete coupled system retains period two.
