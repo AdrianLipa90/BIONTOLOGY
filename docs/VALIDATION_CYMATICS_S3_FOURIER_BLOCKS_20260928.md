@@ -520,30 +520,36 @@ The block formula reproduces the same spectrum.
 
 ## 10. Executable tests
 
-Four new branch tests were added for:
+Seven block-decomposition tests are now present.
 
-1. exact (S_3) trivial/standard state decomposition;
-2. exact commutation of the odd projector with the (6	o30) refinement-detail projector;
-3. Fourier selection rule (kleftrightarrow k+15) against the full composite matrix;
-4. closed-form (2	imes2) standard-sector eigenvectors/eigenvalues against the full composite matrix.
+Four directly validate the full-matrix decomposition:
 
-A local compatible reconstruction of the complete cymatics suite gives
+1. exact S3 trivial/standard state decomposition;
+2. exact commutation of the odd projector with the 6→30 refinement-detail projector;
+3. Fourier selection rule k↔k+15 against the full composite matrix;
+4. closed-form 2×2 standard-sector eigenvectors/eigenvalues against the full composite matrix.
 
-[
-oxed{
-22/22	ext{ PASS}
-}
-]
+Three additional helper-level tests validate:
 
-in approximately (0.85) s.
+5. exact trivial/standard projectors for the natural three-state permutation representation;
+6. refinement-origin preservation under parity Fourier pairing;
+7. analytic block metadata, off-diagonal coupling, and block-trace accounting.
 
-The four new block tests separately give
+A local compatible reconstruction of the current cymatics suite gives
 
 [
-oxed{
-4/4	ext{ PASS}.
-}
+oxed{25/25	ext{ PASS}}
 ]
+
+in approximately 0.95 s.
+
+The four direct full-matrix block tests separately give
+
+[
+oxed{4/4	ext{ PASS}}.
+]
+
+The three helper-level block tests also pass.
 
 The entire BIONTOLOGY branch-wide regression remains a separate gate.
 
