@@ -21,3 +21,5 @@ See:
 - `src/biontology/phase.py` — executable domain-neutral phase core.
 
 Status: **FOUNDATION CANDIDATE / NOT YET CANONICAL**.
+
+Version 0.2 also includes a **matched phase-word controller**. A phase observation may reorder a frozen operator multiset by exact circular phase-to-target distance, while the executable A/B comparator rejects controls that change the operator multiset. This operationalizes the repository's matched-null requirement for order-sensitive experiments.
