@@ -744,9 +744,19 @@ while retaining distinct directed residual blocks. Therefore equal (K^TK) does n
 
 Current cymatics test-file size:
 
-[
-oxed{34	ext{ tests}}.
-]
+\[
+\boxed{36\text{ tests}}
+\]
+
+The phase-origin conjugacy layer is also executable:
+
+\[
+T_{\rm joint}^{(s)}=G_sT_{\rm joint}G_s^T,
+\qquad
+\mathcal C^{(s)}=G_s\mathcal CG_s^T.
+\]
+
+For the ARPL-30 synthetic carrier, shifts \(s\in\{1,2,7,13\}\) are checked entry-by-entry. Directed-residual and coupling-energy phase profiles rotate cyclically by the same shift, while \(P_R\), \(P_E\), and the full period hierarchy remain invariant.
 
 Receipt:
 
