@@ -197,6 +197,7 @@ __all__ += [
 from .cymatics import (
     CouplingEnergyPhaseProfile,
     CouplingResidualPhaseProfile,
+    ExactHarmonicSupport,
     CymaticResponseTensor,
     ParityCoupledFourierBlock,
     FractalOrbitalCymaticOperator,
@@ -211,6 +212,8 @@ from .cymatics import (
     commutator_residual,
     coupling_energy_phase_profile,
     coupling_residual_phase_profile,
+    exact_invariant_sector_harmonic_support,
+    exact_matrix_harmonic_support,
     cyclic_laplacian_eigenvalue,
     cymatic_response_tensor,
     fixed_word_transition_matrix,
@@ -258,6 +261,7 @@ from .cymatics import (
 __all__ += [
     "CouplingEnergyPhaseProfile",
     "CouplingResidualPhaseProfile",
+    "ExactHarmonicSupport",
     "CymaticResponseTensor",
     "ParityCoupledFourierBlock",
     "FractalOrbitalCymaticOperator",
@@ -272,6 +276,8 @@ __all__ += [
     "commutator_residual",
     "coupling_energy_phase_profile",
     "coupling_residual_phase_profile",
+    "exact_invariant_sector_harmonic_support",
+    "exact_matrix_harmonic_support",
     "cyclic_laplacian_eigenvalue",
     "cymatic_response_tensor",
     "fixed_word_transition_matrix",
