@@ -2350,3 +2350,189 @@ def multi_lag_orientation_spectrum(
             mean_lag_field,
         ),
     )
+
+
+def _exact_matrix_rank(
+    matrix: Sequence[Sequence[Scalar]],
+) -> int:
+    """Exact row rank over Q for integer/Fraction matrices."""
+
+    if not matrix:
+        return 0
+    width = len(matrix[0])
+    if any(len(row) != width for row in matrix):
+        raise ValueError("matrix rows must have equal length")
+
+    rows = [
+        [_exact_fraction(value) for value in row]
+        for row in matrix
+    ]
+    row_count = len(rows)
+    rank = 0
+    column = 0
+
+    while rank < row_count and column < width:
+        pivot = next(
+            (
+                row
+                for row in range(rank, row_count)
+                if rows[row][column] != 0
+            ),
+            None,
+        )
+        if pivot is None:
+            column += 1
+            continue
+
+        rows[rank], rows[pivot] = rows[pivot], rows[rank]
+        pivot_value = rows[rank][column]
+        rows[rank] = [
+            value / pivot_value
+            for value in rows[rank]
+        ]
+
+        for row in range(row_count):
+            if row == rank:
+                continue
+            factor = rows[row][column]
+            if factor == 0:
+                continue
+            rows[row] = [
+                current - factor * pivot_entry
+                for current, pivot_entry in zip(
+                    rows[row],
+                    rows[rank],
+                )
+            ]
+
+        rank += 1
+        column += 1
+
+    return rank
+
+
+@dataclass(frozen=True, slots=True)
+class ResidualRelationalGramProfile:
+    """Complete cross-time Gram representation of a directed residual sequence."""
+
+    clock_modulus: int
+    state_count: int
+    cross_blocks: tuple[tuple[Matrix, ...], ...]
+    block_gram: Matrix
+    exact_rank: int
+    instantaneous_grams: tuple[Matrix, ...]
+
+    @property
+    def block_dimension(self) -> int:
+        return self.clock_modulus * self.state_count
+
+
+def residual_relational_gram_profile(
+    residual_profile: CouplingResidualPhaseProfile,
+) -> ResidualRelationalGramProfile:
+    """Build all R_t^T R_s and the complete block Gram matrix.
+
+    If W = [R_0 R_1 ... R_{L-1}] is the horizontal concatenation, the returned
+    block matrix is exactly W^T W.  It is therefore invariant under one common
+    left orthogonal transformation R_t -> Q R_t.
+    """
+
+    clock = int(residual_profile.clock_modulus)
+    state_count = int(residual_profile.state_count)
+    blocks = _validate_exact_square_matrix_field(
+        residual_profile.phase_blocks,
+    )
+
+    if len(blocks) != clock:
+        raise ValueError(
+            "residual profile block count must match clock modulus"
+        )
+    if len(blocks[0]) != state_count:
+        raise ValueError(
+            "residual profile state count must match block dimension"
+        )
+
+    cross_blocks = tuple(
+        tuple(
+            matrix_multiply(
+                transpose(blocks[left_phase]),
+                blocks[right_phase],
+            )
+            for right_phase in range(clock)
+        )
+        for left_phase in range(clock)
+    )
+
+    block_dimension = clock * state_count
+    block_gram: Matrix = tuple(
+        tuple(
+            cross_blocks[
+                row // state_count
+            ][
+                column // state_count
+            ][
+                row % state_count
+            ][
+                column % state_count
+            ]
+            for column in range(block_dimension)
+        )
+        for row in range(block_dimension)
+    )
+
+    if transpose(block_gram) != block_gram:
+        raise RuntimeError(
+            "residual relational Gram matrix lost exact symmetry"
+        )
+
+    instantaneous_grams = tuple(
+        cross_blocks[phase][phase]
+        for phase in range(clock)
+    )
+
+    return ResidualRelationalGramProfile(
+        clock_modulus=clock,
+        state_count=state_count,
+        cross_blocks=cross_blocks,
+        block_gram=block_gram,
+        exact_rank=_exact_matrix_rank(block_gram),
+        instantaneous_grams=instantaneous_grams,
+    )
+
+
+def left_transform_residual_profile(
+    residual_profile: CouplingResidualPhaseProfile,
+    transform: Sequence[Sequence[Scalar]],
+) -> CouplingResidualPhaseProfile:
+    """Apply one common exact left transform to every residual block."""
+
+    blocks = _validate_exact_square_matrix_field(
+        residual_profile.phase_blocks,
+    )
+    state_count = int(residual_profile.state_count)
+    if _require_square(transform, name="left transform") != state_count:
+        raise ValueError(
+            "left transform dimension must match residual state dimension"
+        )
+
+    exact_transform: Matrix = tuple(
+        tuple(_exact_fraction(value) for value in row)
+        for row in transform
+    )
+
+    transformed = tuple(
+        matrix_multiply(
+            exact_transform,
+            block,
+        )
+        for block in blocks
+    )
+
+    return CouplingResidualPhaseProfile(
+        clock_modulus=residual_profile.clock_modulus,
+        state_count=state_count,
+        phase_blocks=transformed,
+        minimal_period=_matrix_field_minimal_period(
+            transformed,
+        ),
+    )
