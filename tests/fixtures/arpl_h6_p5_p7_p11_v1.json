@@ -1,0 +1,34 @@
+{
+  "schema": "biontology.arpl-fixture/v1",
+  "h": 6,
+  "source_ref": "fixture-ref",
+  "records": [
+    {
+      "schema": "biontology.arpl-channel-record/v1",
+      "prime": 5,
+      "period": 2,
+      "target_phase": 1,
+      "correction_numerator": 2,
+      "correction_denominator": 1,
+      "provenance": "AdrianLipa90/On-Primes@fixture-ref:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+    },
+    {
+      "schema": "biontology.arpl-channel-record/v1",
+      "prime": 7,
+      "period": 3,
+      "target_phase": 1,
+      "correction_numerator": 4,
+      "correction_denominator": 3,
+      "provenance": "AdrianLipa90/On-Primes@fixture-ref:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+    },
+    {
+      "schema": "biontology.arpl-channel-record/v1",
+      "prime": 11,
+      "period": 5,
+      "target_phase": 2,
+      "correction_numerator": 8,
+      "correction_denominator": 7,
+      "provenance": "AdrianLipa90/On-Primes@fixture-ref:quadruplet_observable_period/twin_quadratic_hit_phase/twin_special_correction_ratio"
+    }
+  ]
+}
