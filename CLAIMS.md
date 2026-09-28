@@ -2170,3 +2170,25 @@ Each arrow may discard structure unless the corresponding quotient ambiguity is 
 ### Information-hierarchy boundary
 
 “Complete” always means complete only modulo the explicitly stated representation symmetry. The block relational Gram is complete modulo a common left orthogonal frame; the full Frobenius phase kernel is complete modulo a larger orthogonal action on vectorized residual space; distance geometry additionally removes common translation; lag autocorrelation and lag distance are lossy spectral summaries.
+
+
+**T161 — Residual information hierarchy cross-validates all implemented projections.** The executable \`ResidualInformationHierarchyReport\` rebuilds the matrix relational Gram, Frobenius phase kernel, reference-free distance geometry, centered geometry, and multi-lag orientation family from one directed residual profile. It fails closed unless the exact identities
+\[
+\kappa_{ts}
+=
+\operatorname{Tr}\big((\mathcal G_R)_{ts}\big),
+\]
+\[
+D^2_{ts}
+=
+\kappa_{tt}+\kappa_{ss}-2\kappa_{ts},
+\]
+and
+\[
+B_{\rm centered}
+=
+H\kappa H
+=
+-\frac12HD^2H
+\]
+all agree, while the period and rank bounds remain mutually consistent. VERIFIED BY EXECUTABLE CROSS-CONTRACTS.
