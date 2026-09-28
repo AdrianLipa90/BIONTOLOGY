@@ -226,10 +226,17 @@ def validate_exported_arpl_case(
         for r_text, expected_hits in probes.items():
             try:
                 r = int(r_text)
-                expected = tuple(bool(x) for x in expected_hits)  # type: ignore[arg-type]
             except (TypeError, ValueError):
-                failures.append(f"malformed probe at {r_text!r}")
+                failures.append(f"malformed probe time {r_text!r}")
                 continue
+            if (
+                not isinstance(expected_hits, Sequence)
+                or isinstance(expected_hits, (str, bytes))
+                or not all(isinstance(x, bool) for x in expected_hits)
+            ):
+                failures.append(f"malformed probe hits at r={r}")
+                continue
+            expected = tuple(expected_hits)
             actual = bridge.observe_dyadic_time(r).hits
             if actual != expected:
                 failures.append(f"probe mismatch at r={r}: {actual!r} != {expected!r}")
