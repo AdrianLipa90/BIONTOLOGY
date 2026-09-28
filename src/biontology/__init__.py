@@ -195,13 +195,16 @@ __all__ += [
 
 
 from .cymatics import (
+    CouplingEnergyPhaseProfile,
     CymaticResponseTensor,
     ParityCoupledFourierBlock,
     FractalOrbitalCymaticOperator,
     PhaseOperatorCouplingReport,
     build_fractal_orbital_cymatic_operator,
     build_parity_coupled_fourier_block,
+    combined_periodic_fourier_cosets,
     commutator_residual,
+    coupling_energy_phase_profile,
     cyclic_laplacian_eigenvalue,
     cymatic_response_tensor,
     fixed_word_transition_matrix,
@@ -223,6 +226,8 @@ from .cymatics import (
     parity_refinement_is_compatible,
     parity_refinement_commutator_frobenius_squared,
     parity_projector_fourier_block,
+    periodic_fourier_cosets,
+    periodic_mask_refinement_is_compatible,
     quadratic_form,
     refinement_character_is_inherited,
     refinement_character_origin,
@@ -242,13 +247,16 @@ from .cymatics import (
 )
 
 __all__ += [
+    "CouplingEnergyPhaseProfile",
     "CymaticResponseTensor",
     "ParityCoupledFourierBlock",
     "FractalOrbitalCymaticOperator",
     "PhaseOperatorCouplingReport",
     "build_fractal_orbital_cymatic_operator",
     "build_parity_coupled_fourier_block",
+    "combined_periodic_fourier_cosets",
     "commutator_residual",
+    "coupling_energy_phase_profile",
     "cyclic_laplacian_eigenvalue",
     "cymatic_response_tensor",
     "fixed_word_transition_matrix",
@@ -270,6 +278,8 @@ __all__ += [
     "parity_refinement_is_compatible",
     "parity_refinement_commutator_frobenius_squared",
     "parity_projector_fourier_block",
+    "periodic_fourier_cosets",
+    "periodic_mask_refinement_is_compatible",
     "quadratic_form",
     "refinement_character_is_inherited",
     "refinement_character_origin",
