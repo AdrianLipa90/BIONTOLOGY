@@ -1903,3 +1903,75 @@ def test_matched_arpl30_gram_harmonic_transfer_retains_full_period_two_support()
     assert transfer.residual_only_indices == ()
     assert transfer.energy_only_indices == ()
     assert transfer.quadratic_support_gate_passes
+
+
+def test_exact_harmonic_layer_rejects_zero_dimension_and_zero_sector():
+    try:
+        exact_matrix_harmonic_support(
+            ((),),
+        )
+    except ValueError as exc:
+        assert "dimension" in str(exc)
+    else:
+        raise AssertionError(
+            "zero-dimensional matrix field must fail closed"
+        )
+
+    field = (
+        (
+            (1, 0),
+            (0, 1),
+        ),
+    )
+    zero_projector = (
+        (0, 0),
+        (0, 0),
+    )
+
+    try:
+        exact_invariant_sector_harmonic_support(
+            field,
+            zero_projector,
+        )
+    except ValueError as exc:
+        assert "non-zero" in str(exc)
+    else:
+        raise AssertionError(
+            "zero sector projector must fail closed"
+        )
+
+
+def test_gram_harmonic_closure_exhaustive_small_scalar_fields():
+    alphabet = (-1, 0, 1)
+
+    for clock in range(1, 8):
+        for values in product(alphabet, repeat=clock):
+            residual_field = tuple(
+                ((value,),)
+                for value in values
+            )
+            energy_field = tuple(
+                ((value * value,),)
+                for value in values
+            )
+
+            residual_support = exact_matrix_harmonic_support(
+                residual_field,
+            )
+            energy_support = exact_matrix_harmonic_support(
+                energy_field,
+            )
+            quadratic_closure = cyclic_support_sumset(
+                residual_support.lifted_clock_indices,
+                clock,
+            )
+
+            assert set(
+                energy_support.lifted_clock_indices
+            ).issubset(
+                set(quadratic_closure)
+            )
+            assert (
+                residual_support.mixing_component_size
+                == residual_support.minimal_period
+            )
