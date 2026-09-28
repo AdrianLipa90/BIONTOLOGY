@@ -138,6 +138,27 @@ class RelationalPhaseLaw:
         )
 
 
+    def retarget_time_origin(self, delta: int) -> "RelationalPhaseLaw":
+        """Shift the declared time origin by delta ticks.
+
+        A target a mod q becomes a-delta mod q.  Consequently, observation at
+        tick r in the shifted law has exactly the same target-relative phase
+        offsets as observation at tick r+delta in the original law.
+        """
+        delta = int(delta)
+        return RelationalPhaseLaw(
+            tuple(
+                PhaseChannel(
+                    name=channel.name,
+                    modulus=channel.modulus,
+                    target=channel.target - delta,
+                    weight=channel.weight,
+                )
+                for channel in self.channels
+            )
+        )
+
+
 @dataclass(frozen=True, slots=True)
 class Congruence:
     residue: int
