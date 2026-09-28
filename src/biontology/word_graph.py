@@ -265,9 +265,16 @@ def quotient_phase_word_graph_by_behavior(
         for (source, target), count in sorted(edge_counts.items())
     )
 
+    tick_classes = tuple(
+        permutation_to_class[permutation]
+        for permutation in graph.permutations
+    )
+
     return BehaviorQuotientGraph(
         word_graph=graph,
         validation_state_count=len(validation_states),
         classes=classes,
         edges=edges,
+        tick_classes=tick_classes,
+        behavioral_period=_minimal_period(tuple(tick_classes)),
     )
