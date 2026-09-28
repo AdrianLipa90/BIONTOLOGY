@@ -742,7 +742,7 @@ PASS at their respective snapshots.
 The current branch test file now contains
 
 \[
-\boxed{37\text{ cymatics tests}}.
+\boxed{39\text{ cymatics tests}}.
 \]
 
 The newer tests include period hierarchy, generic periodic masks, directed-residual/Gram separation, phase-origin conjugacy, and spectral-gap/multiplicity contracts.
@@ -763,7 +763,7 @@ Because the current execution container still cannot obtain an exact full GitHub
 
 \[
 \boxed{
-\text{EXACT CURRENT-BLOB 37/37 PYTEST = OPEN}_{\rm INFRA}
+\text{EXACT CURRENT-BLOB 39/39 PYTEST = OPEN}_{\rm INFRA}
 }
 \]
 
@@ -775,7 +775,55 @@ Because the current execution container still cannot obtain an exact full GitHub
 
 GitHub Actions are not used or claimed.
 
-### 14.10 Merge boundary
+### 14.10 Periodic selector refinement activation
+
+For a nested refinement tower
+
+\[
+L_1\mid L_2\mid\cdots\mid L_n
+\]
+
+and a periodic coefficient field with minimal period \(q\mid L_n\), define
+
+\[
+\boxed{
+L_*(q)=\min\{L_j:q\mid L_j\}.
+}
+\]
+
+This is the earliest declared refinement level whose canonical coarse/detail projector commutes with that periodic field.
+
+The selector preserves every nested refinement-origin class iff
+
+\[
+\boxed{
+q\mid L_1.
+}
+\]
+
+For several selector periods \(q_i\), their joint harmonic period is
+
+\[
+Q=\operatorname{lcm}(q_i),
+\]
+
+and the joint activation level is \(L_*(Q)\).
+
+For the canonical tower \(2\to6\to30\):
+
+- periods \(1,2\) activate at \(2\);
+- periods \(3,6\) activate at \(6\);
+- periods \(5,10,15,30\) activate at \(30\).
+
+The branch tests verify the rule through explicit Fourier-coset/origin enumeration on the towers \((2,6,30)\), \((3,6,12)\), and \((4,12,24)\).
+
+Receipt:
+
+`docs/VALIDATION_PERIODIC_SELECTOR_REFINEMENT_ACTIVATION_20260928.md`.
+
+“Activation” here is representation compatibility only, not a physical onset scale.
+
+### 14.11 Merge boundary
 
 The feature branch remains ahead of \`main\` and is not merge-ready until the exact current test blob and the complete BIONTOLOGY regression suite execute successfully.
 
