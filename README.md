@@ -12,6 +12,8 @@ Version 0.2 adds an executable **relational phase core** for exact modular phase
 
 See:
 
+- `docs/STATUS_V0_2.md` — compact current state and active research gates;
+
 - `docs/FOUNDATIONS_V0_1.md` — definitions and axioms;
 - `docs/RELATIONAL_PHASE_CORE_V0_2.md` — exact modular phase, CRT, refinement, and orbit layer;
 - `docs/ISOMORPHISM_PROGRAM_V0_1.md` — cross-domain equivalence programme;
