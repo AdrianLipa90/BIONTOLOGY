@@ -2197,6 +2197,8 @@ class MultiLagOrientationSpectrum:
     activity_by_lag: tuple[bool, ...]
     activity_period: int
     mean_orientation_period: int
+    orientation_family_period: int
+    mean_lag_harmonic_support: ExactHarmonicSupport
 
     def profile_for_lag(self, lag: int) -> LaggedCrossResponseProfile:
         resolved = int(lag) % self.clock_modulus
@@ -2295,6 +2297,44 @@ def multi_lag_orientation_spectrum(
                 "reverse-lag orientation magnitude invariance failed"
             )
 
+    zero_matrix: Matrix = tuple(
+        tuple(Fraction(0, 1) for _ in range(state_count))
+        for _ in range(state_count)
+    )
+    orientation_family = (
+        tuple(zero_matrix for _ in range(clock)),
+        *tuple(
+            profile.orientation_tensors
+            for profile in profiles
+        ),
+    )
+
+    activity_period = _minimal_period_sequence(
+        activity_by_lag,
+    )
+    mean_orientation_period = _minimal_period_sequence(
+        mean_orientation_by_lag,
+    )
+    orientation_family_period = _minimal_period_sequence(
+        orientation_family,
+    )
+
+    residual_period = int(residual_profile.minimal_period)
+    for label, period in (
+        ("activity", activity_period),
+        ("mean orientation", mean_orientation_period),
+        ("orientation family", orientation_family_period),
+    ):
+        if residual_period % period:
+            raise RuntimeError(
+                f"{label} lag period must divide directed residual period"
+            )
+
+    mean_lag_field = tuple(
+        ((value,),)
+        for value in mean_orientation_by_lag
+    )
+
     return MultiLagOrientationSpectrum(
         clock_modulus=clock,
         state_count=state_count,
@@ -2303,10 +2343,10 @@ def multi_lag_orientation_spectrum(
         inactive_lags=inactive_lags,
         mean_orientation_by_lag=mean_orientation_by_lag,
         activity_by_lag=activity_by_lag,
-        activity_period=_minimal_period_sequence(
-            activity_by_lag,
-        ),
-        mean_orientation_period=_minimal_period_sequence(
-            mean_orientation_by_lag,
+        activity_period=activity_period,
+        mean_orientation_period=mean_orientation_period,
+        orientation_family_period=orientation_family_period,
+        mean_lag_harmonic_support=exact_matrix_harmonic_support(
+            mean_lag_field,
         ),
     )
