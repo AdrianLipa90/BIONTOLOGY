@@ -1182,6 +1182,8 @@ def test_phase_operator_period_hierarchy_closes_exactly_on_arpl30_controls():
         behavior_period=1,
         coupling_period=1,
     )
+    assert identity_hierarchy.directed_residual_period == 1
+    assert identity_hierarchy.coupling_energy_period == 1
     assert identity_hierarchy.spectral_phase_block_size_bound == 1
 
     identity = Operator("I", lambda current: current)
@@ -1206,6 +1208,8 @@ def test_phase_operator_period_hierarchy_closes_exactly_on_arpl30_controls():
         behavior_period=2,
         coupling_period=2,
     )
+    assert coupled_hierarchy.directed_residual_period == 2
+    assert coupled_hierarchy.coupling_energy_period == 2
     assert coupled_hierarchy.spectral_phase_block_size_bound == 2
 
 
