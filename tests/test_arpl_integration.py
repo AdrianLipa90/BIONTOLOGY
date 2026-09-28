@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from fractions import Fraction
 
 from biontology.integrations.arpl import ARPLChannelRecord, ARPLPhaseBridge, ARPL_RECORD_SCHEMA
@@ -190,3 +193,27 @@ def test_malformed_export_record_fails_closed():
         assert "malformed" in str(exc)
     else:
         raise AssertionError("malformed bridge record must fail closed")
+
+
+
+def test_canonical_cross_repo_fixture_reconstructs_exact_clock_and_hits():
+    fixture_path = Path(__file__).parent / "fixtures" / "arpl_h6_p5_p7_p11_v1.json"
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+
+    bridge = ARPLPhaseBridge.from_exported_records(
+        fixture["h"],
+        fixture["records"],
+        source_ref=fixture["source_ref"],
+    )
+
+    assert bridge.refinement_tower.moduli == (2, 6, 30)
+    assert bridge.refinement_tower.branching == (2, 3, 5)
+    assert bridge.observe_dyadic_time(1).hits == (True, True, False)
+    assert bridge.observe_dyadic_time(2).hits == (False, False, True)
+    assert tuple(
+        channel.weight for channel in bridge.law.channels
+    ) == (
+        Fraction(2, 1),
+        Fraction(4, 3),
+        Fraction(8, 7),
+    )
